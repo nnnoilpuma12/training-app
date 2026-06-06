@@ -163,7 +163,17 @@ export default function App() {
     >
       {ready && (
         <>
-          <div key={viewKey} style={{ flex: 1, minHeight: 0, animation: `${animName} .26s ease` }}>
+          <div
+            key={viewKey}
+            style={{
+              flex: 1,
+              minHeight: 0,
+              paddingTop: 'var(--safe-top)',
+              paddingLeft: 'var(--safe-left)',
+              paddingRight: 'var(--safe-right)',
+              animation: `${animName} .26s ease`,
+            }}
+          >
             {content}
           </div>
           <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} />

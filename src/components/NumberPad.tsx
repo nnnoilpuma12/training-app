@@ -52,7 +52,7 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
           position: 'relative',
           background: tk.card,
           borderTop: `1px solid ${tk.line}`,
-          padding: '18px 14px 16px',
+          padding: '18px 14px calc(16px + var(--safe-bottom))',
           animation: 'fadeUp .22s',
         }}
       >

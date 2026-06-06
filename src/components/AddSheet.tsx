@@ -43,7 +43,7 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
         style={{
           position: 'relative',
           background: tk.card,
-          padding: '22px 18px 28px',
+          padding: '22px 18px calc(28px + var(--safe-bottom))',
           borderTop: `1px solid ${tk.line}`,
           animation: 'fadeUp .22s',
         }}

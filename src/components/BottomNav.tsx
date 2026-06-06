@@ -22,6 +22,7 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
         display: 'flex',
         background: tk.card,
         borderTop: `1px solid ${tk.line}`,
+        paddingBottom: 'var(--safe-bottom)',
       }}
     >
       {ITEMS.map(([k, label, icon]) => {

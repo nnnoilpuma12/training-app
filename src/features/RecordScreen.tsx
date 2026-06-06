@@ -216,7 +216,14 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
         </button>
         <div style={{ height: 4 }} />
       </div>
-      <div style={{ flexShrink: 0, padding: '12px 18px 14px', background: tk.bg, borderTop: `1px solid ${tk.line}` }}>
+      <div
+        style={{
+          flexShrink: 0,
+          padding: '12px 18px calc(14px + var(--safe-bottom))',
+          background: tk.bg,
+          borderTop: `1px solid ${tk.line}`,
+        }}
+      >
         <button
           data-nodrag
           onClick={() => onSave(sets)}
