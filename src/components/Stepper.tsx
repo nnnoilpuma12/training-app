@@ -37,6 +37,8 @@ export function Stepper({
   )
   const decH = useHoldRepeat(dec)
   const incH = useHoldRepeat(inc)
+  const decStop = decH.onPointerLeave
+  const incStop = incH.onPointerLeave
 
   const dims = {
     sm: { btn: 40, glyph: 18, num: 23, gap: 6 },
@@ -74,7 +76,7 @@ export function Stepper({
         aria-label="減らす"
         onPointerDownCapture={(e) => (e.currentTarget.style.transform = 'scale(0.92)')}
         onPointerUpCapture={(e) => (e.currentTarget.style.transform = '')}
-        onPointerLeave={(e) => (e.currentTarget.style.transform = '')}
+        onPointerLeave={(e) => { decStop(); e.currentTarget.style.transform = '' }}
       >
         {Ic.minus(tk.onAccentBtn, dims.glyph)}
       </button>
@@ -119,7 +121,7 @@ export function Stepper({
         aria-label="増やす"
         onPointerDownCapture={(e) => (e.currentTarget.style.transform = 'scale(0.92)')}
         onPointerUpCapture={(e) => (e.currentTarget.style.transform = '')}
-        onPointerLeave={(e) => (e.currentTarget.style.transform = '')}
+        onPointerLeave={(e) => { incStop(); e.currentTarget.style.transform = '' }}
       >
         {Ic.plus(tk.onAccentBtn, dims.glyph)}
       </button>
