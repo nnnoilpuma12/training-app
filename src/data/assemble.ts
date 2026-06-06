@@ -1,0 +1,38 @@
+import type { Exercise } from '@/domain/types'
+import type { ExerciseRow, SessionRow } from './types'
+
+/**
+ * 正規化行 → ドメインのネスト構造（Exercise{history}）へ再構成（ARC-15）。
+ * 論理削除済みを除外し、history を date 昇順（古い→新しい）に整える。
+ * 純粋関数なので IndexedDB なしで単体テストできる。
+ */
+export function assembleExercises(
+  exRows: ExerciseRow[],
+  sessRows: SessionRow[],
+): Exercise[] {
+  const byExercise = new Map<string, SessionRow[]>()
+  for (const s of sessRows) {
+    if (s.deletedAt) continue
+    const arr = byExercise.get(s.exerciseId)
+    if (arr) arr.push(s)
+    else byExercise.set(s.exerciseId, [s])
+  }
+
+  const result: Exercise[] = []
+  for (const ex of exRows) {
+    if (ex.deletedAt) continue
+    const history = (byExercise.get(ex.id) ?? [])
+      .slice()
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      .map((s) => ({ id: s.id, date: s.date, sets: s.sets }))
+    result.push({
+      id: ex.id,
+      name: ex.name,
+      reading: ex.reading,
+      muscle: ex.muscle,
+      weightStep: ex.weightStep,
+      history,
+    })
+  }
+  return result
+}

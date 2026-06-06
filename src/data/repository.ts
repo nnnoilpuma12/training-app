@@ -1,0 +1,91 @@
+import { db } from './db'
+import { assembleExercises } from './assemble'
+import { seedExercises } from './seed'
+import type { DateKey, Exercise, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type { SessionRow } from './types'
+
+function uuid(): string {
+  return crypto.randomUUID()
+}
+function nowISO(): string {
+  return new Date().toISOString()
+}
+/** 永続化対象は {weight,reps} のみ（DM-03）。UI 都合の派生値を落とす。 */
+function cleanSets(sets: SetEntry[]): SetEntry[] {
+  return sets.map((s) => ({ weight: s.weight, reps: s.reps }))
+}
+
+/** 全種目をネスト構造（domain 形）で読み出す。アプリ状態の正はこれ（ARC-01）。 */
+export async function loadExercises(): Promise<Exercise[]> {
+  const [exRows, sessRows] = await Promise.all([
+    db.exercises.toArray(),
+    db.sessions.toArray(),
+  ])
+  return assembleExercises(exRows, sessRows)
+}
+
+/** 空のときだけ初期データを投入（再起動では何もしない）。 */
+export async function seedIfEmpty(): Promise<void> {
+  const count = await db.exercises.count()
+  if (count > 0) return
+  const { exercises, sessions } = seedExercises()
+  await db.transaction('rw', db.exercises, db.sessions, async () => {
+    await db.exercises.bulkAdd(exercises)
+    await db.sessions.bulkAdd(sessions)
+  })
+}
+
+export interface NewExerciseInput {
+  name: string
+  muscle: Muscle
+  weightStep: WeightStep
+  reading?: string
+}
+
+/** 種目を追加し、追加した種目 id を返す（FR-ADD-01）。 */
+export async function addExercise(input: NewExerciseInput): Promise<string> {
+  const ts = nowISO()
+  const id = uuid()
+  await db.exercises.add({
+    id,
+    name: input.name,
+    reading: input.reading?.trim() || input.name,
+    muscle: input.muscle,
+    weightStep: input.weightStep,
+    createdAt: ts,
+    updatedAt: ts,
+    deletedAt: null,
+  })
+  return id
+}
+
+/** 新規セッションを保存（FR-REC-09）。 */
+export async function addSession(
+  exerciseId: string,
+  date: DateKey,
+  sets: SetEntry[],
+): Promise<SessionRow> {
+  const ts = nowISO()
+  const row: SessionRow = {
+    id: uuid(),
+    exerciseId,
+    date,
+    sets: cleanSets(sets),
+    createdAt: ts,
+    updatedAt: ts,
+    deletedAt: null,
+  }
+  await db.sessions.add(row)
+  return row
+}
+
+/** 既存セッションのセットを更新（編集保存。FR-REC-09）。 */
+export async function updateSession(id: string, sets: SetEntry[]): Promise<void> {
+  await db.sessions.update(id, { sets: cleanSets(sets), updatedAt: nowISO() })
+}
+
+/** セッションを論理削除（DM-06 / FR-DEL-01）。 */
+export async function deleteSession(id: string): Promise<void> {
+  const ts = nowISO()
+  await db.sessions.update(id, { deletedAt: ts, updatedAt: ts })
+}
