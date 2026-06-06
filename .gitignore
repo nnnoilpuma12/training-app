@@ -4,6 +4,11 @@ node_modules/
 # Build output
 dist/
 build/
+dev-dist/
+coverage/
+
+# Porting reference (extracted from prototype HTML; not product source)
+_prototype-src/
 
 # Logs
 *.log
@@ -18,3 +23,4 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
+*.local
