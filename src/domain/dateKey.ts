@@ -29,3 +29,11 @@ export function partsOfDateKey(key: DateKey): { year: number; month: number; day
   const [year, month, day] = key.split('-').map(Number)
   return { year, month, day }
 }
+
+/** 曜日ラベル（日〜土。NFR-08）。 */
+export const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'] as const
+
+/** key の曜日インデックス（0=日 … 6=土）。 */
+export function weekdayIndex(key: DateKey): number {
+  return fromDateKey(key).getDay()
+}

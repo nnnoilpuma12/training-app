@@ -1,8 +1,175 @@
+import { useEffect, useMemo } from 'react'
+import { useAppStore } from '@/store/appStore'
+import { useSettings } from '@/store/settings'
+import { makeTokens } from '@/theme/tokens'
+import { todayKey } from '@/lib/time'
+import { BottomNav } from '@/components/BottomNav'
+import { AddSheet } from '@/components/AddSheet'
+import { ConfirmSheet } from '@/components/ConfirmSheet'
+import { TodayLogScreen } from '@/features/TodayLogScreen'
+import { PickerScreen } from '@/features/PickerScreen'
+import { RecordScreen } from '@/features/RecordScreen'
+import { SaveScreen } from '@/features/SaveScreen'
+import { DetailScreen } from '@/features/DetailScreen'
+import { ProgressScreen } from '@/features/ProgressScreen'
+import { CalendarScreen } from '@/features/CalendarScreen'
+
+const OVERLAY_SCREENS = ['record', 'save', 'detail', 'picker'] as const
+
 export default function App() {
+  const settings = useSettings()
+  const tk = useMemo(() => makeTokens(settings), [settings])
+
+  const {
+    exercises,
+    ready,
+    tab,
+    view,
+    anim,
+    calSel,
+    confirmDel,
+    addOpen,
+    init,
+    go,
+    setTab,
+    setCalSel,
+    openAdd,
+    closeAdd,
+    askDelete,
+    cancelDelete,
+    liveEx,
+    backFromRecord,
+    save,
+    confirmRemove,
+    createExercise,
+  } = useAppStore()
+
+  useEffect(() => {
+    void init()
+  }, [init])
+
+  const overlay = view !== null && OVERLAY_SCREENS.includes(view.screen as (typeof OVERLAY_SCREENS)[number])
+
+  let content
+  if (overlay && view) {
+    if (view.screen === 'record') {
+      const ex = liveEx(view.ex!)
+      content = (
+        <RecordScreen
+          ex={ex}
+          settings={settings}
+          tk={tk}
+          editSession={view.editSession}
+          date={view.date}
+          onBack={backFromRecord}
+          onSave={(sets) => void save(ex, sets)}
+        />
+      )
+    } else if (view.screen === 'picker') {
+      content = (
+        <PickerScreen
+          exercises={exercises}
+          tk={tk}
+          onBack={() => {
+            if (view.origin === 'calendar') setTab('calendar')
+            go(null, 'back')
+          }}
+          onPick={(ex) => go({ screen: 'record', ex, date: view.date, from: 'picker', origin: view.origin })}
+          onAdd={openAdd}
+        />
+      )
+    } else if (view.screen === 'save' && view.result) {
+      content = (
+        <SaveScreen
+          result={{ ...view.result, ex: liveEx(view.result.ex) }}
+          settings={settings}
+          tk={tk}
+          onHome={() => {
+            setTab('home')
+            go(null, 'back')
+          }}
+          onDetail={(ex) => go({ screen: 'detail', ex })}
+        />
+      )
+    } else if (view.screen === 'detail') {
+      content = (
+        <DetailScreen
+          ex={liveEx(view.ex!)}
+          tk={tk}
+          onBack={() => go(null, 'back')}
+          onRecord={(ex) => go({ screen: 'record', ex, from: 'detail' })}
+        />
+      )
+    }
+  } else {
+    let screen
+    if (tab === 'home') {
+      screen = (
+        <TodayLogScreen
+          exercises={exercises}
+          tk={tk}
+          onPick={(ex) => go({ screen: 'record', ex, date: todayKey(), from: 'log' })}
+          onOpenPicker={() => go({ screen: 'picker', origin: 'home' })}
+          onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
+          onAskDelete={askDelete}
+        />
+      )
+    } else if (tab === 'progress') {
+      screen = <ProgressScreen exercises={exercises} tk={tk} onDetail={(ex) => go({ screen: 'detail', ex })} />
+    } else {
+      screen = (
+        <CalendarScreen
+          exercises={exercises}
+          tk={tk}
+          sel={calSel}
+          onSel={setCalSel}
+          onAdd={(d) => {
+            setCalSel(d)
+            go({ screen: 'picker', date: d, origin: 'calendar' })
+          }}
+          onEdit={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'calendar' })}
+          onAskDelete={askDelete}
+        />
+      )
+    }
+    content = (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <div className="app-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+          {screen}
+        </div>
+        <BottomNav tab={tab} onTab={setTab} tk={tk} />
+      </div>
+    )
+  }
+
+  const animName = anim === 'back' ? 'screenBack' : 'screenIn'
+  const viewKey =
+    overlay && view ? view.screen + (view.ex ? view.ex.id : '') + (view.editSession ? view.editSession.id : '') : tab
+
   return (
-    <div style={{ padding: 24, fontFamily: 'system-ui' }}>
-      <h1>筋トレ記録アプリ</h1>
-      <p>MVP scaffold — Phase 0</p>
+    <div
+      style={{
+        fontFamily: tk.font,
+        background: tk.bg,
+        color: tk.ink,
+        height: '100dvh',
+        maxWidth: 480,
+        margin: '0 auto',
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {ready && (
+        <>
+          <div key={viewKey} style={{ flex: 1, minHeight: 0, animation: `${animName} .26s ease` }}>
+            {content}
+          </div>
+          <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} />
+          <ConfirmSheet data={confirmDel} tk={tk} onConfirm={confirmRemove} onClose={cancelDelete} />
+        </>
+      )}
     </div>
   )
 }
