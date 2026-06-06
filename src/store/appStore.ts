@@ -69,6 +69,9 @@ interface AppState {
   createExercise: (input: NewExerciseInput) => Promise<void>
 }
 
+// StrictMode の二重呼び出しや並行呼び出しでも初回投入が一度だけになるようにガード。
+let initPromise: Promise<void> | null = null
+
 export const useAppStore = create<AppState>((set, get) => {
   const returnAfter = () => {
     const v = get().view
@@ -86,11 +89,15 @@ export const useAppStore = create<AppState>((set, get) => {
     confirmDel: null,
     addOpen: false,
 
-    init: async () => {
-      await requestPersistentStorage()
-      await seedIfEmpty()
-      const exercises = await loadExercises()
-      set({ exercises, ready: true, calSel: todayKey() })
+    init: () => {
+      if (initPromise) return initPromise
+      initPromise = (async () => {
+        await requestPersistentStorage()
+        await seedIfEmpty()
+        const exercises = await loadExercises()
+        set({ exercises, ready: true, calSel: todayKey() })
+      })()
+      return initPromise
     },
 
     reload: async () => {
