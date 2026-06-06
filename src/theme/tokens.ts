@@ -3,6 +3,7 @@ import { FONTS, type FontKey } from './fonts'
 
 /** UI 全体で参照する配色・装飾トークン（プロトタイプ makeTokens 由来）。 */
 export interface Tokens {
+  dark: boolean
   accent: string
   onAccent: string
   gold: string
@@ -35,6 +36,7 @@ export function makeTokens(t: TokenInput): Tokens {
 
   if (t.dark) {
     return {
+      dark: true,
       accent,
       onAccent: '#fff',
       gold,
@@ -54,6 +56,7 @@ export function makeTokens(t: TokenInput): Tokens {
     }
   }
   return {
+    dark: false,
     accent,
     onAccent: '#fff',
     gold,
