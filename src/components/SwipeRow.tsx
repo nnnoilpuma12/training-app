@@ -59,8 +59,8 @@ export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
         style={{
           position: 'absolute',
           inset: 0,
-          borderRadius: 16,
-          background: '#c4453a',
+          borderRadius: 0,
+          background: '#d30005',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',

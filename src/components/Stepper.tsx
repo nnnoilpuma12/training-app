@@ -15,7 +15,6 @@ interface StepperProps {
   prev?: number | null
 }
 
-/** ＋−ステッパー（大型タップ領域・長押し連続・前回値併記。FR-REC-02/03/05 / NFR-01）。 */
 export function Stepper({
   value,
   unit,
@@ -56,15 +55,14 @@ export function Stepper({
     width: dims.btn,
     height: dims.btn,
     flexShrink: 0,
-    borderRadius: 14,
+    borderRadius: 9999,
     background: tk.accentForBtn,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: tk.dark ? 'none' : '0 1px 0 rgba(0,0,0,0.04)',
     touchAction: 'none' as const,
     WebkitTapHighlightColor: 'transparent',
-    transition: 'transform .06s',
+    transition: 'opacity .06s',
   }
 
   return (
@@ -74,9 +72,9 @@ export function Stepper({
         style={btnStyle}
         onContextMenu={(e) => e.preventDefault()}
         aria-label="減らす"
-        onPointerDownCapture={(e) => (e.currentTarget.style.transform = 'scale(0.92)')}
-        onPointerUpCapture={(e) => (e.currentTarget.style.transform = '')}
-        onPointerLeave={(e) => { decStop(); e.currentTarget.style.transform = '' }}
+        onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
+        onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
+        onPointerLeave={(e) => { decStop(); e.currentTarget.style.opacity = '' }}
       >
         {Ic.minus(tk.onAccentBtn, dims.glyph)}
       </button>
@@ -119,9 +117,9 @@ export function Stepper({
         style={btnStyle}
         onContextMenu={(e) => e.preventDefault()}
         aria-label="増やす"
-        onPointerDownCapture={(e) => (e.currentTarget.style.transform = 'scale(0.92)')}
-        onPointerUpCapture={(e) => (e.currentTarget.style.transform = '')}
-        onPointerLeave={(e) => { incStop(); e.currentTarget.style.transform = '' }}
+        onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
+        onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
+        onPointerLeave={(e) => { incStop(); e.currentTarget.style.opacity = '' }}
       >
         {Ic.plus(tk.onAccentBtn, dims.glyph)}
       </button>

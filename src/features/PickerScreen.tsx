@@ -13,7 +13,6 @@ interface PickerScreenProps {
   onAdd: () => void
 }
 
-/** 種目選択（FR-PICK-01〜06）。 */
 export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScreenProps) {
   const [q, setQ] = useState('')
   const recents = useMemo(
@@ -34,37 +33,48 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
-      <div style={{ padding: '6px 14px 4px' }}>
+      <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <button onClick={onBack} style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
             {Ic.back(tk.ink)}
           </button>
         </div>
-        <h1 style={{ margin: '2px 4px 0', fontSize: 25, fontWeight: 900, color: tk.ink, letterSpacing: '-0.01em' }}>種目を選ぶ</h1>
+        <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>種目を選ぶ</h1>
       </div>
 
       {recents.length > 0 && (
-        <div style={{ padding: '14px 18px 6px' }}>
+        <div style={{ padding: '16px 18px 8px', borderBottom: `1px solid ${tk.line}` }}>
           <SectionLabel tk={tk}>最近やった種目</SectionLabel>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             {recents.map((e) => {
               const top = sessionBest(lastSession(e)!.sets)
               return (
                 <button
                   key={e.id}
                   onClick={() => onPick(e)}
-                  style={{ width: '100%', textAlign: 'left', background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 18, boxShadow: tk.shadow, padding: '16px 18px', display: 'flex', alignItems: 'center', gap: 14 }}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    background: 'transparent',
+                    border: 'none',
+                    borderTop: `1px solid ${tk.line}`,
+                    borderRadius: 0,
+                    padding: '14px 0',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 14,
+                  }}
                 >
-                  <div style={{ width: 46, height: 46, borderRadius: 13, background: tk.cardSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    {Ic.dumbbell(tk.ink, 24)}
+                  <div style={{ width: 44, height: 44, background: tk.cardSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    {Ic.dumbbell(tk.ink, 22)}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: tk.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
-                    <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 500, marginTop: 2 }}>
-                      前回 {mdLabel(lastSession(e)!.date)} ・ {top.weight}kg × {top.reps}
+                    <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
+                    <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginTop: 2 }}>
+                      前回 {mdLabel(lastSession(e)!.date)} · {top.weight}kg × {top.reps}
                     </div>
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: tk.onAccentBtn, background: tk.accentForBtn, padding: '8px 14px', borderRadius: 999, flexShrink: 0 }}>記録</div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: tk.onAccentBtn, background: tk.accentForBtn, padding: '8px 18px', borderRadius: 9999, flexShrink: 0 }}>記録</div>
                 </button>
               )
             })}
@@ -72,19 +82,19 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
         </div>
       )}
 
-      <div style={{ padding: '16px 18px 4px' }}>
+      <div style={{ padding: '16px 18px 8px' }}>
         <SectionLabel
           tk={tk}
           right={
-            <button onClick={onAdd} style={{ display: 'flex', alignItems: 'center', gap: 4, color: tk.accentForBtn, fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>
-              {Ic.plus(tk.accentForBtn, 16)} 新しい種目
+            <button onClick={onAdd} style={{ display: 'flex', alignItems: 'center', gap: 4, color: tk.accentForBtn, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>
+              {Ic.plus(tk.accentForBtn, 14)} 新しい種目
             </button>
           }
         >
           すべての種目
         </SectionLabel>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 13, padding: '0 12px', height: 46, marginBottom: 12 }}>
-          {Ic.search(tk.inkFaint, 20)}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: tk.cardSoft, borderRadius: 9999, padding: '0 16px', height: 44, marginBottom: 12, border: `1px solid ${tk.line}` }}>
+          {Ic.search(tk.inkFaint, 18)}
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -94,23 +104,23 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
         </div>
       </div>
       <div style={{ padding: '0 18px 8px' }}>
-        <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 16, overflow: 'hidden', boxShadow: tk.shadow }}>
+        <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 0, overflow: 'hidden' }}>
           {all.map((e, i) => (
             <button
               key={e.id}
               onClick={() => onPick(e)}
-              style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
+              style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
             >
-              <span style={{ fontSize: 11, fontWeight: 700, color: tk.inkFaint, background: tk.cardSoft, padding: '3px 8px', borderRadius: 999 }}>{e.muscle}</span>
-              <span style={{ flex: 1, fontSize: 16, fontWeight: 600, color: tk.ink }}>{e.name}</span>
-              {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkFaint, fontWeight: 600 }}>未記録</span>}
-              {Ic.chevR(tk.ghost, 18)}
+              <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.muscle}</span>
+              <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
+              {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkFaint, fontWeight: 500 }}>未記録</span>}
+              {Ic.chevR(tk.ghost, 16)}
             </button>
           ))}
           {all.length === 0 && (
             <div style={{ padding: '24px 16px', textAlign: 'center', color: tk.inkSoft }}>
               <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
-              <button onClick={onAdd} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 800, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
+              <button onClick={onAdd} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
             </div>
           )}
         </div>

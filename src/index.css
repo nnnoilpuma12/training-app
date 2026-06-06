@@ -12,8 +12,9 @@ body,
 }
 
 body {
-  font-family: 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
   overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 button {

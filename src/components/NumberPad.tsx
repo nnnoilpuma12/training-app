@@ -12,7 +12,6 @@ interface NumberPadProps {
   tk: Tokens
 }
 
-/** 数値キーパッド（ボトムシート・直接入力。FR-REC-04）。 */
 export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: NumberPadProps) {
   const [buf, setBuf] = useState(String(value ?? ''))
   useEffect(() => {
@@ -46,21 +45,19 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
     >
       <div
         onClick={onClose}
-        style={{ position: 'absolute', inset: 0, background: 'rgba(20,20,18,0.28)', animation: 'fadeUp .18s' }}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
         style={{
           position: 'relative',
           background: tk.card,
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
-          padding: '16px 14px 14px',
-          boxShadow: '0 -10px 40px rgba(0,0,0,0.18)',
+          borderTop: `1px solid ${tk.line}`,
+          padding: '18px 14px 16px',
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 8px 12px' }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: tk.inkSoft }}>{label}</span>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 8px 14px' }}>
+          <span style={{ fontSize: 14, fontWeight: 500, color: tk.inkSoft }}>{label}</span>
           <span style={{ fontSize: 30, fontWeight: 700, color: tk.ink, fontVariantNumeric: 'tabular-nums' }}>
             {buf || '0'}
             <span style={{ fontSize: 15, color: tk.inkSoft, marginLeft: 3 }}>{unit}</span>
@@ -73,11 +70,11 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
               onClick={() => press(k)}
               style={{
                 height: 52,
-                borderRadius: 12,
+                borderRadius: 0,
                 background: tk.cardSoft,
                 color: tk.ink,
                 fontSize: 22,
-                fontWeight: 600,
+                fontWeight: 500,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -90,14 +87,14 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
         <button
           onClick={onClose}
           style={{
-            marginTop: 8,
+            marginTop: 10,
             width: '100%',
-            height: 50,
-            borderRadius: 12,
+            height: 48,
+            borderRadius: 9999,
             background: tk.accentForBtn,
             color: tk.onAccentBtn,
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 500,
           }}
         >
           完了

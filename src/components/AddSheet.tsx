@@ -18,7 +18,6 @@ interface AddSheetProps {
 const MUSCLES: Muscle[] = ['胸', '背中', '脚', '肩', '腕', '腹']
 const STEPS: WeightStep[] = [1.25, 2.5, 5]
 
-/** 新規種目追加シート（FR-ADD-01/02）。 */
 export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
   const [name, setName] = useState('')
   const [muscle, setMuscle] = useState<Muscle>('胸')
@@ -38,20 +37,18 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
     >
       <div
         onClick={onClose}
-        style={{ position: 'absolute', inset: 0, background: 'rgba(20,20,18,0.3)', animation: 'fadeUp .18s' }}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
         style={{
           position: 'relative',
           background: tk.card,
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
-          padding: '18px 18px 22px',
-          boxShadow: '0 -10px 40px rgba(0,0,0,0.2)',
+          padding: '22px 18px 28px',
+          borderTop: `1px solid ${tk.line}`,
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ fontSize: 18, fontWeight: 900, color: tk.ink, marginBottom: 16 }}>新しい種目を追加</div>
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 20 }}>新しい種目を追加</div>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -59,51 +56,51 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
           autoFocus
           style={{
             width: '100%',
-            height: 50,
-            borderRadius: 12,
+            height: 48,
+            borderRadius: 9999,
             border: `1px solid ${tk.line}`,
-            background: tk.bg,
-            padding: '0 14px',
-            fontSize: 16,
+            background: tk.cardSoft,
+            padding: '0 20px',
+            fontSize: 15,
             color: tk.ink,
             fontFamily: 'inherit',
             outline: 'none',
-            marginBottom: 16,
+            marginBottom: 20,
           }}
         />
-        <div style={{ fontSize: 12, fontWeight: 700, color: tk.inkSoft, marginBottom: 8 }}>部位</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
           {MUSCLES.map((m) => (
             <button
               key={m}
               onClick={() => setMuscle(m)}
               style={{
-                padding: '8px 16px',
-                borderRadius: 999,
+                padding: '8px 18px',
+                borderRadius: 9999,
                 fontSize: 14,
-                fontWeight: 700,
+                fontWeight: 500,
                 background: muscle === m ? tk.accentForBtn : tk.cardSoft,
-                color: muscle === m ? tk.onAccentBtn : tk.inkSoft,
+                color: muscle === m ? tk.onAccentBtn : tk.ink,
               }}
             >
               {m}
             </button>
           ))}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 700, color: tk.inkSoft, marginBottom: 8 }}>重さの刻み</div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>重さの刻み</div>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
           {STEPS.map((s) => (
             <button
               key={s}
               onClick={() => setStep(s)}
               style={{
                 flex: 1,
-                height: 44,
-                borderRadius: 12,
+                height: 48,
+                borderRadius: 9999,
                 fontSize: 14,
-                fontWeight: 800,
+                fontWeight: 500,
                 background: step === s ? tk.accentForBtn : tk.cardSoft,
-                color: step === s ? tk.onAccentBtn : tk.inkSoft,
+                color: step === s ? tk.onAccentBtn : tk.ink,
               }}
             >
               {s}kg
@@ -115,12 +112,12 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
           onClick={() => onAdd({ name: name.trim(), muscle, weightStep: step })}
           style={{
             width: '100%',
-            height: 54,
-            borderRadius: 16,
-            background: name.trim() ? tk.accentForBtn : tk.ghost,
-            color: tk.onAccentBtn,
-            fontSize: 17,
-            fontWeight: 800,
+            height: 48,
+            borderRadius: 9999,
+            background: name.trim() ? tk.accentForBtn : tk.cardSoft,
+            color: name.trim() ? tk.onAccentBtn : tk.inkFaint,
+            fontSize: 16,
+            fontWeight: 500,
             cursor: name.trim() ? 'pointer' : 'default',
           }}
         >

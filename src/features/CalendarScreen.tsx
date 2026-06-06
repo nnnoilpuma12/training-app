@@ -4,7 +4,6 @@ import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
-import { SectionLabel } from '@/components/SectionLabel'
 
 interface CalendarScreenProps {
   exercises: Exercise[]
@@ -16,7 +15,6 @@ interface CalendarScreenProps {
   onAskDelete: (ex: Exercise, sess: Session) => void
 }
 
-/** カレンダー（FR-CAL-01〜05）。 */
 export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAskDelete }: CalendarScreenProps) {
   const [sy, smo] = sel.split('-').map(Number)
   const [month, setMonth] = useState(() => new Date(sy, smo - 1, 1))
@@ -35,28 +33,28 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
-      <div style={{ padding: '14px 18px 6px' }}>
-        <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, color: tk.ink }}>カレンダー</h1>
-        <div style={{ fontSize: 13, color: tk.inkSoft, marginTop: 2, fontWeight: 500 }}>
-          今月は <b style={{ color: tk.ink }}>{cnt}日</b> ジムに行きました
+      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}` }}>
+        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink }}>カレンダー</h1>
+        <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
+          今月は <b style={{ color: tk.ink, fontWeight: 600 }}>{cnt}日</b> トレーニングしました
         </div>
       </div>
 
-      <div style={{ margin: '12px 18px', background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 18, padding: '14px 14px 18px', boxShadow: tk.shadow }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 12px' }}>
-          <button onClick={() => setMonth(new Date(y, m - 1, 1))} style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
+      <div style={{ background: tk.card, borderBottom: `1px solid ${tk.line}`, padding: '16px 18px 20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+          <button onClick={() => setMonth(new Date(y, m - 1, 1))} style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
             {Ic.chevR(tk.inkSoft, 20)}
           </button>
-          <span style={{ fontSize: 16, fontWeight: 800, color: tk.ink, whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap' }}>
             {y}年 {m + 1}月
           </span>
-          <button onClick={() => setMonth(new Date(y, m + 1, 1))} style={{ width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={() => setMonth(new Date(y, m + 1, 1))} style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {Ic.chevR(tk.inkSoft, 20)}
           </button>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2, marginBottom: 4 }}>
           {WEEKDAYS_JA.map((d, i) => (
-            <div key={d} style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: i === 0 ? '#c4453a' : i === 6 ? tk.accent : tk.inkFaint, padding: '2px 0' }}>
+            <div key={d} style={{ textAlign: 'center', fontSize: 11, fontWeight: 500, color: i === 0 ? '#d30005' : tk.inkFaint, padding: '2px 0' }}>
               {d}
             </div>
           ))}
@@ -72,48 +70,63 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
               <button
                 key={i}
                 onClick={() => onSel(di)}
-                style={{ aspectRatio: '1', borderRadius: 11, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, background: isSel ? tk.accentForBtn : 'transparent', position: 'relative' }}
+                style={{
+                  aspectRatio: '1',
+                  borderRadius: isSel ? 9999 : 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 3,
+                  background: isSel ? tk.accentForBtn : 'transparent',
+                }}
               >
-                <span style={{ fontSize: 14, fontWeight: isToday ? 800 : 500, color: isSel ? tk.onAccentBtn : tk.ink }}>{d}</span>
-                <span style={{ width: 5, height: 5, borderRadius: 5, background: has ? (isSel ? tk.onAccentBtn : tk.accent) : 'transparent' }} />
+                <span style={{ fontSize: 14, fontWeight: isToday ? 700 : 400, color: isSel ? tk.onAccentBtn : tk.ink }}>{d}</span>
+                <span style={{ width: 4, height: 4, borderRadius: 9999, background: has ? (isSel ? tk.onAccentBtn : tk.ink) : 'transparent' }} />
               </button>
             )
           })}
         </div>
       </div>
 
-      <div style={{ padding: '0 18px 12px' }}>
-        <SectionLabel
-          tk={tk}
-          right={dayRecords.length > 0 ? <span style={{ fontSize: 11, color: tk.inkFaint, fontWeight: 600, whiteSpace: 'nowrap' }}>タップで編集</span> : null}
-        >
+      <div style={{ padding: '16px 18px 12px' }}>
+        <div style={{ fontSize: 14, fontWeight: 500, color: tk.inkSoft, marginBottom: 12 }}>
           {sel.replace(/-/g, '/')}（{WEEKDAYS_JA[fromDateKey(sel).getDay()]}）の記録
-        </SectionLabel>
+          {dayRecords.length > 0 && <span style={{ fontSize: 12, fontWeight: 400, color: tk.inkFaint, marginLeft: 8 }}>タップで編集</span>}
+        </div>
         {dayRecords.length === 0 ? (
-          <div style={{ background: tk.card, border: `1px dashed ${tk.line}`, borderRadius: 14, padding: '22px 16px', textAlign: 'center', color: tk.inkFaint, fontSize: 13 }}>
+          <div style={{ padding: '20px 0', textAlign: 'center', color: tk.inkFaint, fontSize: 14, borderTop: `1px solid ${tk.line}`, borderBottom: `1px solid ${tk.line}` }}>
             この日は記録がありません
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ borderTop: `1px solid ${tk.line}` }}>
             {dayRecords.map((r, i) => {
               const pb = sessionSetPB(r.ex, r.sess)
               return (
-                <div key={i} style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+                <div key={i} style={{ display: 'flex', alignItems: 'stretch', borderBottom: `1px solid ${tk.line}` }}>
                   <button
                     onClick={() => onEdit(r.ex, r.sess)}
-                    style={{ flex: 1, minWidth: 0, textAlign: 'left', background: tk.card, border: `1px solid ${pb ? tk.gold : tk.line}`, borderRadius: 14, padding: '12px 14px', boxShadow: tk.shadow }}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      textAlign: 'left',
+                      background: 'transparent',
+                      border: 'none',
+                      borderRadius: 0,
+                      padding: '14px 0',
+                    }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                      <span style={{ fontSize: 15, fontWeight: 800, color: tk.ink }}>{r.ex.name}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                      <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink }}>{r.ex.name}</span>
                       {pb && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 10.5, fontWeight: 800, color: tk.gold }}>
-                          {Ic.spark(tk.gold, 13)} ベスト
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600, color: tk.gold }}>
+                          {Ic.spark(tk.gold, 12)} ベスト
                         </span>
                       )}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {r.sess.sets.map((set, j) => (
-                        <span key={j} style={{ fontSize: 12.5, fontWeight: 600, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 9px', borderRadius: 8 }}>
+                        <span key={j} style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 10px', borderRadius: 9999 }}>
                           {set.weight}kg × {set.reps}
                         </span>
                       ))}
@@ -122,9 +135,9 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
                   <button
                     onClick={() => onAskDelete(r.ex, r.sess)}
                     aria-label="削除"
-                    style={{ width: 48, flexShrink: 0, background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: tk.shadow }}
+                    style={{ width: 48, flexShrink: 0, background: 'transparent', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                   >
-                    {Ic.del(tk.inkFaint, 20)}
+                    {Ic.del(tk.inkFaint, 18)}
                   </button>
                 </div>
               )
@@ -134,9 +147,9 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
         {!isFuture && (
           <button
             onClick={() => onAdd(sel)}
-            style={{ marginTop: 10, width: '100%', height: 50, borderRadius: 14, border: `1.5px dashed ${tk.ghost}`, background: 'transparent', color: tk.ink, fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            style={{ marginTop: 14, width: '100%', height: 48, borderRadius: 9999, border: `1px solid ${tk.line}`, background: 'transparent', color: tk.ink, fontSize: 15, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
           >
-            {Ic.plus(tk.ink, 18)} この日に種目を追加
+            {Ic.plus(tk.ink, 16)} この日に種目を追加
           </button>
         )}
       </div>

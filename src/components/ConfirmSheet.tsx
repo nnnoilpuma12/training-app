@@ -9,7 +9,6 @@ interface ConfirmSheetProps {
   onClose: () => void
 }
 
-/** 削除確認シート（取り消し不可を明示。FR-DEL-01）。 */
 export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps) {
   if (!data) return null
   return (
@@ -18,33 +17,31 @@ export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps
     >
       <div
         onClick={onClose}
-        style={{ position: 'absolute', inset: 0, background: 'rgba(20,20,18,0.34)', animation: 'fadeUp .18s' }}
+        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
         style={{
           position: 'relative',
           background: tk.card,
-          borderTopLeftRadius: 22,
-          borderTopRightRadius: 22,
-          padding: '20px 18px 22px',
-          boxShadow: '0 -10px 40px rgba(0,0,0,0.2)',
+          padding: '22px 18px 28px',
+          borderTop: `1px solid ${tk.line}`,
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ fontSize: 18, fontWeight: 900, color: tk.ink, marginBottom: 8 }}>記録を削除しますか？</div>
-        <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 20 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>記録を削除しますか？</div>
+        <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
           {data.ex.name}（{mdLabel(data.sess.date)}）の記録を削除します。この操作は取り消せません。
         </div>
         <button
           onClick={onConfirm}
           style={{
             width: '100%',
-            height: 52,
-            borderRadius: 14,
-            background: '#c4453a',
+            height: 48,
+            borderRadius: 9999,
+            background: '#d30005',
             color: '#fff',
             fontSize: 16,
-            fontWeight: 800,
+            fontWeight: 500,
             marginBottom: 10,
           }}
         >
@@ -52,7 +49,7 @@ export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps
         </button>
         <button
           onClick={onClose}
-          style={{ width: '100%', height: 50, borderRadius: 14, background: tk.cardSoft, color: tk.ink, fontSize: 15, fontWeight: 700 }}
+          style={{ width: '100%', height: 48, borderRadius: 9999, background: tk.cardSoft, color: tk.ink, fontSize: 15, fontWeight: 500 }}
         >
           キャンセル
         </button>

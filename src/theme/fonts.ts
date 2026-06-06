@@ -1,8 +1,8 @@
-/** 日本語フォント（NFR-04）。設定既定は Noto。 */
+/** UIフォント。設定既定は Noto（Inter で Latin を補完）。 */
 export const FONTS = {
-  noto: "'Noto Sans JP', system-ui, sans-serif",
-  maru: "'Zen Maru Gothic', system-ui, sans-serif",
-  kaku: "'Zen Kaku Gothic New', system-ui, sans-serif",
+  noto: "'Inter', 'Noto Sans JP', system-ui, sans-serif",
+  maru: "'Inter', 'Zen Maru Gothic', system-ui, sans-serif",
+  kaku: "'Inter', 'Zen Kaku Gothic New', system-ui, sans-serif",
 } as const
 
 export type FontKey = keyof typeof FONTS

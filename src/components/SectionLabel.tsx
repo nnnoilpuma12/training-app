@@ -9,13 +9,13 @@ interface SectionLabelProps {
 
 export function SectionLabel({ children, tk, right }: SectionLabelProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 4px 10px' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 0 10px' }}>
       <span
         style={{
-          fontSize: 13,
-          fontWeight: 800,
-          color: tk.inkSoft,
-          letterSpacing: '0.04em',
+          fontSize: 16,
+          fontWeight: 500,
+          color: tk.ink,
+          letterSpacing: 0,
           whiteSpace: 'nowrap',
         }}
       >

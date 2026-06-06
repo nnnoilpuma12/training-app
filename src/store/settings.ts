@@ -20,7 +20,7 @@ export interface Settings {
  */
 export const DEFAULT_SETTINGS: Omit<Settings, 'dark'> = {
   recordLayout: 'rows',
-  accent: '#2f5fd0',
+  accent: '#111111',
   celebration: 'medium',
   font: 'noto',
 }

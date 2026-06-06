@@ -1,7 +1,5 @@
-import { ACCENTS } from './colors'
 import { FONTS, type FontKey } from './fonts'
 
-/** UI 全体で参照する配色・装飾トークン（プロトタイプ makeTokens 由来）。 */
 export interface Tokens {
   dark: boolean
   accent: string
@@ -29,49 +27,48 @@ export interface TokenInput {
 }
 
 export function makeTokens(t: TokenInput): Tokens {
-  const accent = t.accent && t.accent[0] === '#' ? t.accent : ACCENTS.black
-  const isMono = accent.toLowerCase() === '#1a1a1a'
-  const gold = '#b07d2e'
   const font = FONTS[t.font] || FONTS.noto
+  const gold = '#b07d2e'
 
   if (t.dark) {
     return {
       dark: true,
-      accent,
-      onAccent: '#fff',
+      accent: '#ffffff',
+      onAccent: '#111111',
       gold,
-      bg: '#16161a',
-      card: '#212127',
-      cardSoft: '#1c1c21',
-      ink: '#f3f2ef',
-      inkSoft: '#a3a29d',
-      inkFaint: '#6e6d68',
-      line: '#33333a',
-      lineSoft: '#2a2a30',
-      ghost: '#5b5a56',
-      shadow: '0 6px 22px rgba(0,0,0,0.5)',
-      accentForBtn: isMono ? '#f3f2ef' : accent,
-      onAccentBtn: isMono ? '#16161a' : '#fff',
+      bg: '#111111',
+      card: '#1a1a1a',
+      cardSoft: '#222222',
+      ink: '#ffffff',
+      inkSoft: '#9e9ea0',
+      inkFaint: '#707072',
+      line: '#333333',
+      lineSoft: '#2a2a2a',
+      ghost: '#4b4b4d',
+      shadow: 'none',
+      accentForBtn: '#ffffff',
+      onAccentBtn: '#111111',
       font,
     }
   }
+
   return {
     dark: false,
-    accent,
-    onAccent: '#fff',
+    accent: '#111111',
+    onAccent: '#ffffff',
     gold,
-    bg: '#faf9f7',
+    bg: '#ffffff',
     card: '#ffffff',
-    cardSoft: '#f3f1ec',
-    ink: '#1a1a1a',
-    inkSoft: '#73726c',
-    inkFaint: '#a7a59e',
-    line: '#e9e7e2',
-    lineSoft: '#f0eee9',
-    ghost: '#c7c5be',
-    shadow: '0 6px 22px rgba(40,38,32,0.08)',
-    accentForBtn: accent,
-    onAccentBtn: '#fff',
+    cardSoft: '#f5f5f5',
+    ink: '#111111',
+    inkSoft: '#707072',
+    inkFaint: '#9e9ea0',
+    line: '#cacacb',
+    lineSoft: '#e5e5e5',
+    ghost: '#9e9ea0',
+    shadow: 'none',
+    accentForBtn: '#111111',
+    onAccentBtn: '#ffffff',
     font,
   }
 }

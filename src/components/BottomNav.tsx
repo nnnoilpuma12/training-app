@@ -14,7 +14,6 @@ const ITEMS: [Tab, string, Icon][] = [
   ['calendar', 'カレンダー', Ic.cal],
 ]
 
-/** 下部ナビ3タブ（FR-NAV-01）。 */
 export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
   return (
     <div
@@ -23,7 +22,6 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
         display: 'flex',
         background: tk.card,
         borderTop: `1px solid ${tk.line}`,
-        paddingBottom: 2,
       }}
     >
       {ITEMS.map(([k, label, icon]) => {
@@ -32,22 +30,21 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
           <button
             key={k}
             onClick={() => onTab(k)}
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '9px 0 7px' }}
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 4,
+              padding: '10px 0 12px',
+              borderTop: `2px solid ${on ? tk.ink : 'transparent'}`,
+              marginTop: -1,
+            }}
           >
-            <div
-              style={{
-                width: 56,
-                height: 30,
-                borderRadius: 999,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: on ? (tk.dark ? 'rgba(243,242,239,0.12)' : tk.cardSoft) : 'transparent',
-              }}
-            >
-              {icon(on ? tk.ink : tk.inkFaint, 22)}
-            </div>
-            <span style={{ fontSize: 11, fontWeight: on ? 800 : 600, color: on ? tk.ink : tk.inkFaint }}>{label}</span>
+            {icon(on ? tk.ink : tk.inkFaint, 22)}
+            <span style={{ fontSize: 11, fontWeight: on ? 600 : 400, color: on ? tk.ink : tk.inkFaint, letterSpacing: '0.01em' }}>
+              {label}
+            </span>
           </button>
         )
       })}
