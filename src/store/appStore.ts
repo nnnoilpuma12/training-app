@@ -1,0 +1,176 @@
+import { create } from 'zustand'
+import type { DateKey, Exercise, Session, SetEntry } from '@/domain/types'
+import { est1RM, exercisePB, sessionBest } from '@/domain'
+import { todayKey } from '@/lib/time'
+import {
+  loadExercises,
+  seedIfEmpty,
+  addExercise,
+  addSession,
+  updateSession,
+  deleteSession,
+  type NewExerciseInput,
+} from '@/data/repository'
+import { requestPersistentStorage } from '@/data/persist'
+
+export type Tab = 'home' | 'progress' | 'calendar'
+export type ScreenName = 'record' | 'save' | 'detail' | 'picker'
+export type NavOrigin = 'home' | 'calendar'
+export type NavFrom = 'log' | 'picker' | 'detail' | 'calendar'
+
+export interface SaveResult {
+  ex: Exercise
+  pb: { weight: number; reps: number } | null
+}
+
+/** オーバーレイ画面の遷移状態（プロトタイプ App の `view` 相当）。 */
+export interface View {
+  screen: ScreenName
+  ex?: Exercise
+  editSession?: Session
+  date?: DateKey
+  from?: NavFrom
+  origin?: NavOrigin
+  result?: SaveResult
+}
+
+export interface ConfirmDelete {
+  ex: Exercise
+  sess: Session
+}
+
+interface AppState {
+  exercises: Exercise[]
+  ready: boolean
+  tab: Tab
+  view: View | null
+  anim: 'in' | 'back'
+  calSel: DateKey
+  confirmDel: ConfirmDelete | null
+  addOpen: boolean
+
+  /** 起動時: persist 要求 → 初回投入 → 読込（ARC-01: ローカルが正）。 */
+  init: () => Promise<void>
+  reload: () => Promise<void>
+  go: (view: View | null, dir?: 'in' | 'back') => void
+  setTab: (tab: Tab) => void
+  setCalSel: (date: DateKey) => void
+  openAdd: () => void
+  closeAdd: () => void
+  askDelete: (ex: Exercise, sess: Session) => void
+  cancelDelete: () => void
+
+  /** 最新の exercises から同 id の種目を引く（保存後の再読込でも崩れないように）。 */
+  liveEx: (ex: Exercise) => Exercise
+  backFromRecord: () => void
+
+  save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
+  confirmRemove: () => Promise<void>
+  createExercise: (input: NewExerciseInput) => Promise<void>
+}
+
+export const useAppStore = create<AppState>((set, get) => {
+  const returnAfter = () => {
+    const v = get().view
+    set({ tab: v?.from === 'calendar' || v?.origin === 'calendar' ? 'calendar' : 'home' })
+    get().go(null, 'back')
+  }
+
+  return {
+    exercises: [],
+    ready: false,
+    tab: 'home',
+    view: null,
+    anim: 'in',
+    calSel: todayKey(),
+    confirmDel: null,
+    addOpen: false,
+
+    init: async () => {
+      await requestPersistentStorage()
+      await seedIfEmpty()
+      const exercises = await loadExercises()
+      set({ exercises, ready: true, calSel: todayKey() })
+    },
+
+    reload: async () => {
+      set({ exercises: await loadExercises() })
+    },
+
+    go: (view, dir = 'in') => set({ anim: dir, view }),
+    setTab: (tab) => set({ tab, view: null }),
+    setCalSel: (date) => set({ calSel: date }),
+    openAdd: () => set({ addOpen: true }),
+    closeAdd: () => set({ addOpen: false }),
+    askDelete: (ex, sess) => set({ confirmDel: { ex, sess } }),
+    cancelDelete: () => set({ confirmDel: null }),
+
+    liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
+
+    backFromRecord: () => {
+      const v = get().view
+      const f = v?.from
+      if (f === 'picker') get().go({ screen: 'picker', date: v?.date, origin: v?.origin }, 'back')
+      else if (f === 'detail') get().go({ screen: 'detail', ex: v?.ex }, 'back')
+      else if (f === 'calendar') {
+        set({ tab: 'calendar' })
+        get().go(null, 'back')
+      } else {
+        set({ tab: 'home' })
+        get().go(null, 'back')
+      }
+    },
+
+    save: async (ex, sets) => {
+      const v = get().view
+      const editId = v?.editSession?.id
+      const date = v?.date ?? todayKey()
+
+      // 既存セッションの上書き（日付・id 据え置き。FR-REC-09）。
+      if (editId) {
+        await updateSession(editId, sets)
+        await get().reload()
+        returnAfter()
+        return
+      }
+
+      // 新規保存＋自己ベスト判定（BL-05）。
+      const prevPB = exercisePB(ex)
+      const best = sessionBest(sets)
+      const isPB = !prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001
+      await addSession(ex.id, date, sets)
+      await get().reload()
+
+      // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
+      const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
+      if (celebrate) {
+        const live = get().liveEx(ex)
+        get().go({
+          screen: 'save',
+          result: { ex: live, pb: isPB ? { weight: best.weight, reps: best.reps } : null },
+        })
+      } else {
+        returnAfter()
+      }
+    },
+
+    confirmRemove: async () => {
+      const cd = get().confirmDel
+      if (!cd) return
+      await deleteSession(cd.sess.id)
+      set({ confirmDel: null })
+      await get().reload()
+    },
+
+    createExercise: async (input) => {
+      const id = await addExercise(input)
+      await get().reload()
+      const ex = get().exercises.find((e) => e.id === id)
+      set({ addOpen: false })
+      if (ex) {
+        const v = get().view
+        get().go({ screen: 'record', ex, date: v?.date, from: 'picker', origin: v?.origin })
+      }
+    },
+  }
+})
