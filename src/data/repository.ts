@@ -113,3 +113,16 @@ export async function deleteSession(id: string): Promise<void> {
   const ts = nowISO()
   await db.sessions.update(id, { deletedAt: ts, updatedAt: ts })
 }
+
+/**
+ * 同一日のセッション群の手動並び順を保存（FUT 並び替え）。
+ * orderedIds はその日のセッション id を希望順に並べたもの。0..n-1 を order に割り当てる。
+ */
+export async function reorderSessions(orderedIds: string[]): Promise<void> {
+  const ts = nowISO()
+  await db.transaction('rw', db.sessions, async () => {
+    await Promise.all(
+      orderedIds.map((id, i) => db.sessions.update(id, { order: i, updatedAt: ts })),
+    )
+  })
+}

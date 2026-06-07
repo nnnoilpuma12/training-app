@@ -24,7 +24,7 @@ export function assembleExercises(
     const history = (byExercise.get(ex.id) ?? [])
       .slice()
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-      .map((s) => ({ id: s.id, date: s.date, sets: s.sets }))
+      .map((s) => ({ id: s.id, date: s.date, sets: s.sets, order: s.order, createdAt: s.createdAt }))
     result.push({
       id: ex.id,
       name: ex.name,

@@ -28,19 +28,27 @@ interface RecordScreenProps {
 
 type PadTarget = { idx: number; field: 'weight' | 'reps' } | null
 
+/** 行の安定キー。配列 index をキーにすると、中間セット削除時に SwipeRow の
+ *  内部状態(removing)が下のセットに引き継がれ、消したはずの行が残る不具合になる。 */
+let keySeq = 0
+const newKey = () => ++keySeq
+type KeyedSet = SetEntry & { _k: number }
+
 export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSave }: RecordScreenProps) {
   const recDate = date ?? todayKey()
   const isEdit = !!editSession
   const isToday = recDate === todayKey()
   const prevSession = prevSessionBefore(ex, recDate, editSession?.id)
   const prevSets = prevSession ? prevSession.sets : null
-  const [sets, setSets] = useState<SetEntry[]>(() => initialSetsForDate(ex, recDate, editSession))
+  const [sets, setSets] = useState<KeyedSet[]>(() =>
+    initialSetsForDate(ex, recDate, editSession).map((s) => ({ ...s, _k: newKey() })),
+  )
   const [pad, setPad] = useState<PadTarget>(null)
   const step = ex.weightStep
 
   const upd = (i: number, field: 'weight' | 'reps', v: number) =>
     setSets((s) => s.map((x, j) => (j === i ? { ...x, [field]: v } : x)))
-  const addSet = () => setSets((s) => [...s, { ...s[s.length - 1] }])
+  const addSet = () => setSets((s) => [...s, { ...s[s.length - 1], _k: newKey() }])
   const delSet = (i: number) => setSets((s) => (s.length > 1 ? s.filter((_, j) => j !== i) : s))
 
   const layout = settings.recordLayout
@@ -112,7 +120,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
   let body
   if (layout === 'cards') {
     body = sets.map((s, i) => (
-      <SwipeRow key={i} canDelete={sets.length > 1} onDelete={() => delSet(i)} tk={tk}>
+      <SwipeRow key={s._k} canDelete={sets.length > 1} onDelete={() => delSet(i)} tk={tk}>
         <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '16px 0' }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 14 }}>{i + 1}セット目</div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -140,7 +148,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
           <span style={{ textAlign: 'center' }}>回数</span>
         </div>
         {sets.map((s, i) => (
-          <div key={i} style={{ borderTop: `1px solid ${tk.lineSoft}` }}>
+          <div key={s._k} style={{ borderTop: `1px solid ${tk.lineSoft}` }}>
             <SwipeRow canDelete={sets.length > 1} onDelete={() => delSet(i)} tk={tk}>
               <div style={{ display: 'grid', gridTemplateColumns: '38px 1fr 1fr', alignItems: 'center', gap: 4, padding: '12px 10px', background: tk.card }}>
                 <span style={{ fontSize: 17, fontWeight: 600, color: tk.ink, textAlign: 'center' }}>{i + 1}</span>
@@ -154,7 +162,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
     )
   } else {
     body = sets.map((s, i) => (
-      <SwipeRow key={i} canDelete={sets.length > 1} onDelete={() => delSet(i)} tk={tk}>
+      <SwipeRow key={s._k} canDelete={sets.length > 1} onDelete={() => delSet(i)} tk={tk}>
         <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '14px 0' }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 10 }}>{i + 1}セット目</div>
           <div style={{ display: 'flex', gap: 10 }}>

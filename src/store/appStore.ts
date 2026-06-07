@@ -11,6 +11,7 @@ import {
   addSession,
   updateSession,
   deleteSession,
+  reorderSessions,
   type NewExerciseInput,
   type ExercisePatch,
 } from '@/data/repository'
@@ -68,6 +69,7 @@ interface AppState {
   backFromRecord: () => void
 
   save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
+  reorderDay: (orderedIds: string[]) => Promise<void>
   confirmRemove: () => Promise<void>
   createExercise: (input: NewExerciseInput) => Promise<void>
   editExercise: (id: string, patch: ExercisePatch) => Promise<void>
@@ -164,6 +166,11 @@ export const useAppStore = create<AppState>((set, get) => {
       } else {
         returnAfter()
       }
+    },
+
+    reorderDay: async (orderedIds) => {
+      await reorderSessions(orderedIds)
+      await get().reload()
     },
 
     confirmRemove: async () => {

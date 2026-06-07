@@ -20,6 +20,8 @@ export interface SessionRow {
   exerciseId: string
   date: DateKey
   sets: SetEntry[]
+  /** 同一日内の手動並び順（小さいほど上。未設定なら記録順=createdAt にフォールバック。FUT 並び替え）。 */
+  order?: number
   createdAt: string
   updatedAt: string
   deletedAt: string | null
