@@ -59,6 +59,30 @@ export async function addExercise(input: NewExerciseInput): Promise<string> {
   return id
 }
 
+export interface ExercisePatch {
+  name: string
+  muscle: Muscle
+  weightStep: WeightStep
+  reading?: string
+}
+
+/** 種目を編集（名前/部位/刻み。FUT-03）。reading は未指定なら name に追従。 */
+export async function updateExercise(id: string, patch: ExercisePatch): Promise<void> {
+  await db.exercises.update(id, {
+    name: patch.name,
+    reading: patch.reading?.trim() || patch.name,
+    muscle: patch.muscle,
+    weightStep: patch.weightStep,
+    updatedAt: nowISO(),
+  })
+}
+
+/** 種目を論理削除（DM-06 / FUT-03）。セッションは可逆性のため残す。 */
+export async function deleteExercise(id: string): Promise<void> {
+  const ts = nowISO()
+  await db.exercises.update(id, { deletedAt: ts, updatedAt: ts })
+}
+
 /** 新規セッションを保存（FR-REC-09）。 */
 export async function addSession(
   exerciseId: string,

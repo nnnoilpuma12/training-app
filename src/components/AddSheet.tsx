@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Muscle, WeightStep } from '@/domain/types'
+import type { Exercise, Muscle, WeightStep } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
 
 export interface AddExerciseInput {
@@ -13,22 +13,24 @@ interface AddSheetProps {
   tk: Tokens
   onClose: () => void
   onAdd: (input: AddExerciseInput) => void
+  /** 指定すると編集モード（プリセット＋「保存する」）になる（FUT-03）。 */
+  edit?: Exercise
 }
 
 const MUSCLES: Muscle[] = ['胸', '背中', '脚', '肩', '腕', '腹']
 const STEPS: WeightStep[] = [1.25, 2.5, 5]
 
-export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
+export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
   const [name, setName] = useState('')
   const [muscle, setMuscle] = useState<Muscle>('胸')
   const [step, setStep] = useState<WeightStep>(2.5)
   useEffect(() => {
     if (open) {
-      setName('')
-      setMuscle('胸')
-      setStep(2.5)
+      setName(edit?.name ?? '')
+      setMuscle(edit?.muscle ?? '胸')
+      setStep(edit?.weightStep ?? 2.5)
     }
-  }, [open])
+  }, [open, edit])
   if (!open) return null
 
   return (
@@ -48,7 +50,7 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 20 }}>新しい種目を追加</div>
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 20 }}>{edit ? '種目を編集' : '新しい種目を追加'}</div>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -121,7 +123,7 @@ export function AddSheet({ open, tk, onClose, onAdd }: AddSheetProps) {
             cursor: name.trim() ? 'pointer' : 'default',
           }}
         >
-          追加して記録する
+          {edit ? '保存する' : '追加して記録する'}
         </button>
       </div>
     </div>

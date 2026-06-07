@@ -6,10 +6,13 @@ import {
   loadExercises,
   seedIfEmpty,
   addExercise,
+  updateExercise,
+  deleteExercise,
   addSession,
   updateSession,
   deleteSession,
   type NewExerciseInput,
+  type ExercisePatch,
 } from '@/data/repository'
 import { requestPersistentStorage } from '@/data/persist'
 
@@ -67,6 +70,8 @@ interface AppState {
   save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
   confirmRemove: () => Promise<void>
   createExercise: (input: NewExerciseInput) => Promise<void>
+  editExercise: (id: string, patch: ExercisePatch) => Promise<void>
+  removeExercise: (id: string) => Promise<void>
 }
 
 // StrictMode の二重呼び出しや並行呼び出しでも初回投入が一度だけになるようにガード。
@@ -178,6 +183,17 @@ export const useAppStore = create<AppState>((set, get) => {
         const v = get().view
         get().go({ screen: 'record', ex, date: v?.date, from: 'picker', origin: v?.origin })
       }
+    },
+
+    editExercise: async (id, patch) => {
+      await updateExercise(id, patch)
+      await get().reload()
+    },
+
+    removeExercise: async (id) => {
+      await deleteExercise(id)
+      await get().reload()
+      get().go(null, 'back')
     },
   }
 })

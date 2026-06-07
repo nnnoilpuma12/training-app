@@ -1,6 +1,6 @@
 import { beforeAll, describe, it, expect } from 'vitest'
 import { db } from '../db'
-import { loadExercises, seedIfEmpty, addSession, updateSession, deleteSession } from '../repository'
+import { loadExercises, seedIfEmpty, addSession, updateSession, deleteSession, addExercise, updateExercise, deleteExercise } from '../repository'
 import { exportData, parseBackup, importData } from '../backup'
 import { todayKey } from '@/lib/time'
 
@@ -49,6 +49,27 @@ describe('repository integration (fake-indexeddb)', () => {
     await deleteSession(sess.id)
     const ex2 = (await loadExercises()).find((e) => e.id === ex.id)!
     expect(ex2.history.some((s) => s.id === sess.id)).toBe(false)
+  })
+
+  it('種目を編集できる（FUT-03）', async () => {
+    const id = await addExercise({ name: 'テスト種目', muscle: '胸', weightStep: 2.5 })
+    await updateExercise(id, { name: 'リネーム種目', muscle: '背中', weightStep: 5 })
+    const ex = (await loadExercises()).find((e) => e.id === id)!
+    expect(ex.name).toBe('リネーム種目')
+    expect(ex.muscle).toBe('背中')
+    expect(ex.weightStep).toBe(5)
+    expect(ex.reading).toBe('リネーム種目') // reading は name に追従
+  })
+
+  it('種目を論理削除すると一覧から消える（FUT-03）', async () => {
+    const id = await addExercise({ name: '消す種目', muscle: '脚', weightStep: 1.25 })
+    await addSession(id, todayKey(), [{ weight: 50, reps: 10 }])
+    await deleteExercise(id)
+    const list = await loadExercises()
+    expect(list.some((e) => e.id === id)).toBe(false)
+    // セッションは可逆性のため DB に残る（エクスポートには含まれる）
+    const exported = await exportData()
+    expect(exported.sessions.some((s) => s.exerciseId === id)).toBe(true)
   })
 
   it('エクスポート → インポートで往復する（ARC-19）', async () => {

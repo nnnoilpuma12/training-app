@@ -4,16 +4,24 @@ import { exercisePB, sessionTop1RM, mdLabel, partsOfDateKey } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
+import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
+import type { ExercisePatch } from '@/data/repository'
 
 interface DetailScreenProps {
   ex: Exercise
   tk: Tokens
   onBack: () => void
   onRecord: (ex: Exercise) => void
+  /** 種目編集（名前/部位/刻み。FUT-03）。 */
+  onUpdate: (id: string, patch: ExercisePatch) => Promise<void> | void
+  /** 種目の論理削除。完了後の画面遷移は呼び出し側が行う。 */
+  onDelete: (id: string) => Promise<void> | void
 }
 
-export function DetailScreen({ ex, tk, onBack, onRecord }: DetailScreenProps) {
+export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: DetailScreenProps) {
   const [tab, setTab] = useState<'graph' | 'history'>('graph')
+  const [editOpen, setEditOpen] = useState(false)
+  const [confirmDel, setConfirmDel] = useState(false)
   const pb = exercisePB(ex)
   const sessions = [...ex.history].reverse()
   const isPBRow = (s: Session) => pb && Math.abs(sessionTop1RM(s.sets) - pb.oneRM) < 0.05
@@ -21,10 +29,18 @@ export function DetailScreen({ ex, tk, onBack, onRecord }: DetailScreenProps) {
   return (
     <div style={{ background: tk.bg, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.line}` }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <button onClick={onBack} style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
             {Ic.back(tk.ink)}
           </button>
+          <div style={{ display: 'flex', gap: 2, marginRight: -8 }}>
+            <button onClick={() => setEditOpen(true)} aria-label="種目を編集" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {Ic.edit(tk.inkSoft)}
+            </button>
+            <button onClick={() => setConfirmDel(true)} aria-label="種目を削除" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {Ic.del(tk.inkSoft)}
+            </button>
+          </div>
         </div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>{ex.name}</h1>
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
@@ -114,6 +130,35 @@ export function DetailScreen({ ex, tk, onBack, onRecord }: DetailScreenProps) {
           この種目を記録する
         </button>
       </div>
+
+      <AddSheet
+        open={editOpen}
+        tk={tk}
+        edit={ex}
+        onClose={() => setEditOpen(false)}
+        onAdd={(input: AddExerciseInput) => {
+          void onUpdate(ex.id, input)
+          setEditOpen(false)
+        }}
+      />
+
+      {confirmDel && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <div onClick={() => setConfirmDel(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+          <div style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
+            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>種目を削除しますか？</div>
+            <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
+              「{ex.name}」を一覧から削除します。{ex.history.length > 0 && `この種目の記録 ${ex.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
+            </div>
+            <button onClick={() => { setConfirmDel(false); void onDelete(ex.id) }} style={{ width: '100%', height: 48, borderRadius: 9999, background: '#d30005', color: '#fff', fontSize: 16, fontWeight: 500, marginBottom: 10 }}>
+              削除する
+            </button>
+            <button onClick={() => setConfirmDel(false)} style={{ width: '100%', height: 48, borderRadius: 9999, background: tk.cardSoft, color: tk.ink, fontSize: 15, fontWeight: 500 }}>
+              キャンセル
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

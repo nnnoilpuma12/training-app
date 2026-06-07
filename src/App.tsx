@@ -44,6 +44,8 @@ export default function App() {
     save,
     confirmRemove,
     createExercise,
+    editExercise,
+    removeExercise,
   } = useAppStore()
 
   useEffect(() => {
@@ -100,6 +102,8 @@ export default function App() {
           tk={tk}
           onBack={() => go(null, 'back')}
           onRecord={(ex) => go({ screen: 'record', ex, from: 'detail' })}
+          onUpdate={editExercise}
+          onDelete={removeExercise}
         />
       )
     } else if (view.screen === 'settings') {
