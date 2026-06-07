@@ -40,6 +40,7 @@ export default function App() {
     askDelete,
     cancelDelete,
     liveEx,
+    openRecord,
     backFromRecord,
     save,
     confirmRemove,
@@ -79,7 +80,7 @@ export default function App() {
             if (view.origin === 'calendar') setTab('calendar')
             go(null, 'back')
           }}
-          onPick={(ex) => go({ screen: 'record', ex, date: view.date, from: 'picker', origin: view.origin })}
+          onPick={(ex) => openRecord(ex, view.date, 'picker', view.origin)}
           onAdd={openAdd}
         />
       )
@@ -102,7 +103,7 @@ export default function App() {
           ex={liveEx(view.ex!)}
           tk={tk}
           onBack={() => go(null, 'back')}
-          onRecord={(ex) => go({ screen: 'record', ex, from: 'detail' })}
+          onRecord={(ex) => openRecord(ex, undefined, 'detail')}
           onUpdate={editExercise}
           onDelete={removeExercise}
         />
@@ -126,7 +127,7 @@ export default function App() {
         <TodayLogScreen
           exercises={exercises}
           tk={tk}
-          onPick={(ex) => go({ screen: 'record', ex, date: todayKey(), from: 'log' })}
+          onPick={(ex) => openRecord(ex, todayKey(), 'log')}
           onOpenPicker={() => go({ screen: 'picker', origin: 'home' })}
           onOpenSettings={() => go({ screen: 'settings' })}
           onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}

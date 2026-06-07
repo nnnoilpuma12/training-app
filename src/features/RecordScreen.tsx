@@ -32,7 +32,9 @@ type PadTarget = { idx: number; field: 'weight' | 'reps' } | null
  *  内部状態(removing)が下のセットに引き継がれ、消したはずの行が残る不具合になる。 */
 let keySeq = 0
 const newKey = () => ++keySeq
-type KeyedSet = SetEntry & { _k: number }
+/** _dirty: ユーザーが操作/追加した行だけを保存対象にするためのフラグ。
+ *  前回値プリセット行は false（参照表示）、編集中の実データ・追加行は true。 */
+type KeyedSet = SetEntry & { _k: number; _dirty: boolean }
 
 export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSave }: RecordScreenProps) {
   const recDate = date ?? todayKey()
@@ -41,15 +43,22 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
   const prevSession = prevSessionBefore(ex, recDate, editSession?.id)
   const prevSets = prevSession ? prevSession.sets : null
   const [sets, setSets] = useState<KeyedSet[]>(() =>
-    initialSetsForDate(ex, recDate, editSession).map((s) => ({ ...s, _k: newKey() })),
+    initialSetsForDate(ex, recDate, editSession).map((s) => ({ ...s, _k: newKey(), _dirty: isEdit })),
   )
   const [pad, setPad] = useState<PadTarget>(null)
   const step = ex.weightStep
 
   const upd = (i: number, field: 'weight' | 'reps', v: number) =>
-    setSets((s) => s.map((x, j) => (j === i ? { ...x, [field]: v } : x)))
-  const addSet = () => setSets((s) => [...s, { ...s[s.length - 1], _k: newKey() }])
+    setSets((s) => s.map((x, j) => (j === i ? { ...x, [field]: v, _dirty: true } : x)))
+  const addSet = () => setSets((s) => [...s, { ...s[s.length - 1], _k: newKey(), _dirty: true }])
   const delSet = (i: number) => setSets((s) => (s.length > 1 ? s.filter((_, j) => j !== i) : s))
+
+  // 保存対象：何も触っていなければ全行（前回どおり記録）、触ったら最後に触れた行まで。
+  // 末尾の未操作プリセット行だけ落とし、前回値と同値のまま実施した中間行は残す。
+  const handleSave = () => {
+    const lastDirty = sets.reduce((m, s, i) => (s._dirty ? i : m), -1)
+    onSave(lastDirty < 0 ? sets : sets.slice(0, lastDirty + 1))
+  }
 
   const layout = settings.recordLayout
   const prevW = (i: number) => (prevSets && prevSets[i] ? prevSets[i].weight : null)
@@ -234,7 +243,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
       >
         <button
           data-nodrag
-          onClick={() => onSave(sets)}
+          onClick={handleSave}
           style={{
             width: '100%',
             height: 48,
