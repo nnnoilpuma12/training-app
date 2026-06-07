@@ -21,7 +21,7 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
   )
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
-      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}` }}>
+      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}`, position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink }}>推移</h1>
         <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>記録した種目の伸びを確認できます</div>
       </div>

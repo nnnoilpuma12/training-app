@@ -33,7 +33,7 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
-      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}` }}>
+      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}`, position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink }}>カレンダー</h1>
         <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
           今月は <b style={{ color: tk.ink, fontWeight: 600 }}>{cnt}日</b> トレーニングしました
