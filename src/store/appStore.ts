@@ -14,7 +14,7 @@ import {
 import { requestPersistentStorage } from '@/data/persist'
 
 export type Tab = 'home' | 'progress' | 'calendar'
-export type ScreenName = 'record' | 'save' | 'detail' | 'picker'
+export type ScreenName = 'record' | 'save' | 'detail' | 'picker' | 'settings'
 export type NavOrigin = 'home' | 'calendar'
 export type NavFrom = 'log' | 'picker' | 'detail' | 'calendar'
 

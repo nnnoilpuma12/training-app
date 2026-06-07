@@ -43,4 +43,13 @@ export const Ic = {
   bksp: (c: string, s = 24) => (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M9 5h11v14H9L3 12 9 5z" stroke={c} strokeWidth="2" strokeLinejoin="round" /><path d="M12 9.5l5 5M17 9.5l-5 5" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
   ),
+  gear: (c: string, s = 24) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke={c} strokeWidth="2" /><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
+  ),
+  download: (c: string, s = 22) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M12 3v12M7 10l5 5 5-5" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20h16" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
+  ),
+  upload: (c: string, s = 22) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20h16" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
+  ),
 }

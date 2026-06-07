@@ -10,11 +10,12 @@ interface TodayLogScreenProps {
   tk: Tokens
   onPick: (ex: Exercise) => void
   onOpenPicker: () => void
+  onOpenSettings: () => void
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
 }
 
-export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onEditSession, onAskDelete }: TodayLogScreenProps) {
+export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSettings, onEditSession, onAskDelete }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
   const isToday = viewDate === todayKey()
   const canNext = viewDate !== todayKey()
@@ -112,6 +113,11 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onEditSess
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
+        <button onClick={onOpenSettings} aria-label="設定" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {Ic.gear(tk.inkSoft, 22)}
+        </button>
+      </div>
       <div style={{ padding: '0 18px' }}>{pager}</div>
 
       {log.length === 0 ? (

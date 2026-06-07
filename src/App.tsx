@@ -13,8 +13,9 @@ import { SaveScreen } from '@/features/SaveScreen'
 import { DetailScreen } from '@/features/DetailScreen'
 import { ProgressScreen } from '@/features/ProgressScreen'
 import { CalendarScreen } from '@/features/CalendarScreen'
+import { SettingsScreen } from '@/features/SettingsScreen'
 
-const OVERLAY_SCREENS = ['record', 'save', 'detail', 'picker'] as const
+const OVERLAY_SCREENS = ['record', 'save', 'detail', 'picker', 'settings'] as const
 
 export default function App() {
   const settings = useSettings()
@@ -30,6 +31,7 @@ export default function App() {
     confirmDel,
     addOpen,
     init,
+    reload,
     go,
     setTab,
     setCalSel,
@@ -100,6 +102,17 @@ export default function App() {
           onRecord={(ex) => go({ screen: 'record', ex, from: 'detail' })}
         />
       )
+    } else if (view.screen === 'settings') {
+      content = (
+        <SettingsScreen
+          tk={tk}
+          onBack={() => {
+            setTab('home')
+            go(null, 'back')
+          }}
+          onDataChanged={reload}
+        />
+      )
     }
   } else {
     let screen
@@ -110,6 +123,7 @@ export default function App() {
           tk={tk}
           onPick={(ex) => go({ screen: 'record', ex, date: todayKey(), from: 'log' })}
           onOpenPicker={() => go({ screen: 'picker', origin: 'home' })}
+          onOpenSettings={() => go({ screen: 'settings' })}
           onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
           onAskDelete={askDelete}
         />
