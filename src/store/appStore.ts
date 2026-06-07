@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { est1RM, exercisePB, sessionBest } from '@/domain'
+import { est1RM, exercisePB, sessionBest, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
@@ -66,6 +66,8 @@ interface AppState {
 
   /** 最新の exercises から同 id の種目を引く（保存後の再読込でも崩れないように）。 */
   liveEx: (ex: Exercise) => Exercise
+  /** 追加導線から記録画面を開く。同日に既存記録があればそれを編集対象にする（重複防止）。 */
+  openRecord: (ex: Exercise, date: DateKey | undefined, from: NavFrom, origin?: NavOrigin) => void
   backFromRecord: () => void
 
   save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
@@ -120,6 +122,13 @@ export const useAppStore = create<AppState>((set, get) => {
     cancelDelete: () => set({ confirmDel: null }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
+
+    openRecord: (ex, date, from, origin) => {
+      const d = date ?? todayKey()
+      const live = get().liveEx(ex)
+      const existing = sessionOnDate(live, d)
+      get().go({ screen: 'record', ex: live, editSession: existing ?? undefined, date: d, from, origin })
+    },
 
     backFromRecord: () => {
       const v = get().view

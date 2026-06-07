@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   prevSessionBefore,
+  sessionOnDate,
   initialSetsForDate,
   initialSetsFor,
   sessionSetPB,
@@ -42,6 +43,25 @@ describe('prevSessionBefore (BL-07)', () => {
   it('excludeId で編集中の自分自身を除外', () => {
     // 06-04 の直前は通常 s2(06-03)。s2 を除外すると s1(06-01)。
     expect(prevSessionBefore(ex(), '2026-06-04', 's2')?.id).toBe('s1')
+  })
+})
+
+describe('sessionOnDate (追加導線の重複防止)', () => {
+  it('該当日のセッションを返す', () => {
+    expect(sessionOnDate(ex(), '2026-06-03')?.id).toBe('s2')
+  })
+  it('記録の無い日は null', () => {
+    expect(sessionOnDate(ex(), '2026-06-02')).toBeNull()
+  })
+  it('同日複数は createdAt 最大（最新）を返す', () => {
+    const e: Exercise = {
+      ...emptyEx(2.5),
+      history: [
+        { id: 'old', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T09:00:00Z' },
+        { id: 'new', date: '2026-06-10', sets: [{ weight: 2, reps: 2 }], createdAt: '2026-06-10T11:00:00Z' },
+      ],
+    }
+    expect(sessionOnDate(e, '2026-06-10')?.id).toBe('new')
   })
 })
 

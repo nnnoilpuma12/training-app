@@ -31,6 +31,19 @@ export function prevSessionBefore(
 }
 
 /**
+ * 指定日に記録済みのセッション（追加導線の重複防止用）。
+ * 同日に複数あるレガシーデータでは createdAt が最大（最新）のものを返す。
+ */
+export function sessionOnDate(ex: Exercise, date: DateKey): Session | null {
+  let best: Session | null = null
+  for (const s of ex.history) {
+    if (s.date !== date) continue
+    if (!best || (s.createdAt ?? '') > (best.createdAt ?? '')) best = s
+  }
+  return best
+}
+
+/**
  * 記録画面の初期セット（鉄則1「空欄で始めない」。要件 FR-REC-01）。
  * 編集中ならそのセット、新規なら指定日より前の前回値、無ければ既定値。
  */
