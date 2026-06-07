@@ -153,8 +153,8 @@ export default function App() {
       )
     }
     content = (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <div className="app-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
           {screen}
         </div>
         <BottomNav tab={tab} onTab={setTab} tk={tk} />
@@ -168,11 +168,11 @@ export default function App() {
 
   return (
     <div
+      className="app-root"
       style={{
         fontFamily: tk.font,
         background: tk.bg,
         color: tk.ink,
-        height: '100dvh',
         maxWidth: 480,
         margin: '0 auto',
         position: 'relative',
@@ -188,6 +188,8 @@ export default function App() {
             style={{
               flex: 1,
               minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
               paddingTop: 'var(--safe-top)',
               paddingLeft: 'var(--safe-left)',
               paddingRight: 'var(--safe-right)',
