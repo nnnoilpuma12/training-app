@@ -70,7 +70,11 @@ export interface DayLogEntry {
   sess: Session
 }
 
-/** 指定日(DateKey)に記録された {ex, sess} を記録順で返す。 */
+/**
+ * 指定日(DateKey)に記録された {ex, sess} を並び順で返す。
+ * 手動並び順 sess.order があればそれを優先（小さいほど上）。無いものは
+ * 記録順(createdAt)で末尾へ。これにより未並び替えの日は「やった順」で並ぶ。
+ */
 export function logForDate(exercises: Exercise[], dateKey: DateKey): DayLogEntry[] {
   const out: DayLogEntry[] = []
   for (const ex of exercises) {
@@ -78,6 +82,14 @@ export function logForDate(exercises: Exercise[], dateKey: DateKey): DayLogEntry
       if (sess.date === dateKey) out.push({ ex, sess })
     }
   }
+  out.sort((a, b) => {
+    const oa = a.sess.order ?? Number.MAX_SAFE_INTEGER
+    const ob = b.sess.order ?? Number.MAX_SAFE_INTEGER
+    if (oa !== ob) return oa - ob
+    const ca = a.sess.createdAt ?? ''
+    const cb = b.sess.createdAt ?? ''
+    return ca < cb ? -1 : ca > cb ? 1 : 0
+  })
   return out
 }
 

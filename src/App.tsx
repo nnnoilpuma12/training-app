@@ -46,6 +46,7 @@ export default function App() {
     createExercise,
     editExercise,
     removeExercise,
+    reorderDay,
   } = useAppStore()
 
   useEffect(() => {
@@ -130,6 +131,7 @@ export default function App() {
           onOpenSettings={() => go({ screen: 'settings' })}
           onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
           onAskDelete={askDelete}
+          onReorder={(orderedIds) => void reorderDay(orderedIds)}
         />
       )
     } else if (tab === 'progress') {

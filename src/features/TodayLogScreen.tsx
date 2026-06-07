@@ -4,6 +4,8 @@ import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateK
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { ReorderList } from '@/components/ReorderList'
+import type { DayLogEntry } from '@/domain'
 
 interface TodayLogScreenProps {
   exercises: Exercise[]
@@ -13,10 +15,12 @@ interface TodayLogScreenProps {
   onOpenSettings: () => void
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
+  onReorder: (orderedIds: string[]) => void
 }
 
-export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSettings, onEditSession, onAskDelete }: TodayLogScreenProps) {
+export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
+  const [reorder, setReorder] = useState(false)
   const isToday = viewDate === todayKey()
   const canNext = viewDate !== todayKey()
   const log = useMemo(() => logForDate(exercises, viewDate), [exercises, viewDate])
@@ -31,7 +35,10 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
 
   const shift = (n: number) => {
     const next = shiftDateKey(viewDate, n)
-    if (next <= todayKey()) setViewDate(next)
+    if (next <= todayKey()) {
+      setViewDate(next)
+      setReorder(false)
+    }
   }
   const totalSets = log.reduce((a, r) => a + r.sess.sets.length, 0)
   const wd = WEEKDAYS_JA[fromDateKey(viewDate).getDay()]
@@ -80,6 +87,23 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
     >
       {Ic.plus(big ? tk.onAccentBtn : tk.ink, 18)} 種目を追加
     </button>
+  )
+
+  const setChips = (sess: Session) => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {sess.sets.map((s, j) => (
+        <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
+          {s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
+        </span>
+      ))}
+    </div>
+  )
+
+  const reorderRow = (r: DayLogEntry) => (
+    <div>
+      <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>{r.ex.name}</div>
+      {setChips(r.sess)}
+    </div>
   )
 
   const recentChips = chips.length > 0 && (
@@ -138,6 +162,37 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
         </div>
       ) : (
         <div style={{ padding: '12px 18px 8px' }}>
+          {log.length >= 2 && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+              <button
+                onClick={() => setReorder((v) => !v)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  background: 'transparent',
+                  border: 'none',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: reorder ? tk.ink : tk.inkSoft,
+                  padding: '4px 2px',
+                }}
+              >
+                {reorder ? Ic.check(tk.ink, 16) : Ic.grip(tk.inkSoft, 16)}
+                {reorder ? '完了' : '並び替え'}
+              </button>
+            </div>
+          )}
+          {reorder ? (
+            <ReorderList
+              key={viewDate}
+              items={log}
+              keyOf={(r) => r.sess.id}
+              renderContent={reorderRow}
+              onReorder={onReorder}
+              tk={tk}
+            />
+          ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0, borderTop: `1px solid ${tk.line}` }}>
             {log.map((r, i) => {
               const pb = sessionSetPB(r.ex, r.sess)
@@ -192,7 +247,8 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
               )
             })}
           </div>
-          {isToday && (
+          )}
+          {isToday && !reorder && (
             <div style={{ marginTop: 16 }}>
               {addBtn(false)}
               {recentChips}

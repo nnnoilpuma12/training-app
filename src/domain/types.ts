@@ -25,6 +25,10 @@ export interface Session {
   id: string
   date: DateKey
   sets: SetEntry[]
+  /** 同一日内の手動並び順（小さいほど上。未設定なら createdAt 順=記録順）。 */
+  order?: number
+  /** 記録日時 ISO（手動並び順が無いときの既定の並びキー＝やった順）。 */
+  createdAt?: string
   /** 永続化メタ（将来同期用。ドメイン計算では不使用）。 */
   updatedAt?: string
   deletedAt?: string | null

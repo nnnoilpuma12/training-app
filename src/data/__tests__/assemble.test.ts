@@ -69,11 +69,16 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
   })
 
   it('ドメイン形に余計なメタ（exerciseId/updatedAt）を含めない', () => {
-    const out = assembleExercises([exRow('a')], [sessRow('s1', 'a', '2026-06-01')])
+    const out = assembleExercises([exRow('a')], [sessRow('s1', 'a', '2026-06-01', { order: 2 })])
     expect(out[0].history[0]).toEqual({
       id: 's1',
       date: '2026-06-01',
       sets: [{ weight: 50, reps: 8 }],
+      order: 2,
+      createdAt: 't',
     })
+    // 余計なメタは持ち込まない。
+    expect(out[0].history[0]).not.toHaveProperty('exerciseId')
+    expect(out[0].history[0]).not.toHaveProperty('updatedAt')
   })
 })

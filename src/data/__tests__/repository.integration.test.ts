@@ -1,6 +1,7 @@
 import { beforeAll, describe, it, expect } from 'vitest'
 import { db } from '../db'
-import { loadExercises, seedIfEmpty, addSession, updateSession, deleteSession, addExercise, updateExercise, deleteExercise } from '../repository'
+import { loadExercises, seedIfEmpty, addSession, updateSession, deleteSession, reorderSessions, addExercise, updateExercise, deleteExercise } from '../repository'
+import { logForDate } from '@/domain'
 import { exportData, parseBackup, importData } from '../backup'
 import { todayKey } from '@/lib/time'
 
@@ -49,6 +50,25 @@ describe('repository integration (fake-indexeddb)', () => {
     await deleteSession(sess.id)
     const ex2 = (await loadExercises()).find((e) => e.id === ex.id)!
     expect(ex2.history.some((s) => s.id === sess.id)).toBe(false)
+  })
+
+  it('同一日のセッションを手動並び替えできる（FUT 並び替え）', async () => {
+    const day = '2000-01-15'
+    const e1 = await addExercise({ name: '並び替えA', muscle: '胸', weightStep: 2.5 })
+    const e2 = await addExercise({ name: '並び替えB', muscle: '背中', weightStep: 2.5 })
+    const e3 = await addExercise({ name: '並び替えC', muscle: '脚', weightStep: 2.5 })
+    await addSession(e1, day, [{ weight: 1, reps: 1 }])
+    await addSession(e2, day, [{ weight: 1, reps: 1 }])
+    await addSession(e3, day, [{ weight: 1, reps: 1 }])
+
+    const before = logForDate(await loadExercises(), day)
+    const ids = before.map((r) => r.sess.id)
+    // 末尾を先頭へ
+    const desired = [ids[2], ids[0], ids[1]]
+    await reorderSessions(desired)
+
+    const after = logForDate(await loadExercises(), day)
+    expect(after.map((r) => r.sess.id)).toEqual(desired)
   })
 
   it('種目を編集できる（FUT-03）', async () => {

@@ -105,4 +105,46 @@ describe('logForDate / workoutDates', () => {
     const dates = workoutDates([ex()])
     expect(dates).toEqual(new Set(['2026-06-01', '2026-06-03', '2026-06-05']))
   })
+
+  it('同一日は手動並び順(order)昇順で並ぶ', () => {
+    const a: Exercise = {
+      ...emptyEx(2.5),
+      id: 'a',
+      history: [{ id: 'sa', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], order: 2 }],
+    }
+    const b: Exercise = {
+      ...emptyEx(2.5),
+      id: 'b',
+      history: [{ id: 'sb', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], order: 0 }],
+    }
+    const c: Exercise = {
+      ...emptyEx(2.5),
+      id: 'c',
+      history: [{ id: 'sc', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], order: 1 }],
+    }
+    const log = logForDate([a, b, c], '2026-06-10')
+    expect(log.map((r) => r.sess.id)).toEqual(['sb', 'sc', 'sa'])
+  })
+
+  it('order 未設定は createdAt(記録順)で並び、order 付きより後ろ', () => {
+    const a: Exercise = {
+      ...emptyEx(2.5),
+      id: 'a',
+      // createdAt 降順だが記録順(昇順)で並ぶべき
+      history: [{ id: 'sa', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T10:00:00Z' }],
+    }
+    const b: Exercise = {
+      ...emptyEx(2.5),
+      id: 'b',
+      history: [{ id: 'sb', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T09:00:00Z' }],
+    }
+    const pinned: Exercise = {
+      ...emptyEx(2.5),
+      id: 'p',
+      history: [{ id: 'sp', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], order: 0, createdAt: '2026-06-10T11:00:00Z' }],
+    }
+    const log = logForDate([a, b, pinned], '2026-06-10')
+    // order 付き(sp)が先頭、残りは createdAt 昇順(sb→sa)。
+    expect(log.map((r) => r.sess.id)).toEqual(['sp', 'sb', 'sa'])
+  })
 })
