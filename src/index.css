@@ -22,7 +22,14 @@ body,
 body {
   font-family: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
   overscroll-behavior: none;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* アプリ最外枠：viewport を確実にキャップ（dvh 非対応環境は 100vh フォールバック） */
+.app-root {
+  height: 100vh;
+  height: 100dvh;
 }
 
 button {
