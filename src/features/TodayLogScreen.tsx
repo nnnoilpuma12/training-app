@@ -137,12 +137,15 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
-        <button onClick={onOpenSettings} aria-label="設定" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {Ic.gear(tk.inkSoft, 22)}
-        </button>
+      {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
+          <button onClick={onOpenSettings} aria-label="設定" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {Ic.gear(tk.inkSoft, 22)}
+          </button>
+        </div>
+        <div style={{ padding: '0 18px' }}>{pager}</div>
       </div>
-      <div style={{ padding: '0 18px' }}>{pager}</div>
 
       {log.length === 0 ? (
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '30px 26px 40px', textAlign: 'center' }}>
