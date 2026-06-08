@@ -14,6 +14,7 @@ const ex = (): Exercise => ({
   id: 'x',
   name: 'ベンチプレス',
   reading: 'ベンチプレス',
+  type: '筋トレ',
   muscle: '胸',
   weightStep: 2.5,
   history: [
@@ -27,6 +28,7 @@ const emptyEx = (weightStep: 1.25 | 2.5 | 5): Exercise => ({
   id: 'e',
   name: 'new',
   reading: 'new',
+  type: '筋トレ',
   muscle: '胸',
   weightStep,
   history: [],

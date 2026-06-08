@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { exercisePB, sessionTop1RM, mdLabel, partsOfDateKey } from '@/domain'
+import { exercisePB, sessionTop1RM, mdLabel, partsOfDateKey, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
@@ -19,10 +19,12 @@ interface DetailScreenProps {
 }
 
 export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: DetailScreenProps) {
-  const [tab, setTab] = useState<'graph' | 'history'>('graph')
+  // 有酸素はグラフ/PB が未定（FR-CARDIO-03）。履歴一覧のみ表示する。
+  const isCardio = ex.type === '有酸素'
+  const [tab, setTab] = useState<'graph' | 'history'>(isCardio ? 'history' : 'graph')
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
-  const pb = exercisePB(ex)
+  const pb = isCardio ? null : exercisePB(ex)
   const sessions = [...ex.history].reverse()
   const isPBRow = (s: Session) => pb && Math.abs(sessionTop1RM(s.sets) - pb.oneRM) < 0.05
 
@@ -43,6 +45,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
           </div>
         </div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>{ex.name}</h1>
+        {!isCardio && (
         <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
           {(['graph', 'history'] as const).map((k) => (
             <button
@@ -63,6 +66,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
             </button>
           ))}
         </div>
+        )}
       </div>
 
       <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 8px' }}>
@@ -112,13 +116,19 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                     </span>
                   )}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {s.sets.map((set, j) => (
-                    <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
-                      {set.weight}<span style={{ opacity: 0.6 }}>kg</span> × {set.reps}
-                    </span>
-                  ))}
-                </div>
+                {isCardio && s.cardio ? (
+                  <span style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999, display: 'inline-block' }}>
+                    {cardioLabel(s.cardio)}
+                  </span>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {s.sets.map((set, j) => (
+                      <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
+                        {set.weight}<span style={{ opacity: 0.6 }}>kg</span> × {set.reps}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>

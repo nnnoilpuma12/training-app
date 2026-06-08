@@ -24,11 +24,13 @@ export function assembleExercises(
     const history = (byExercise.get(ex.id) ?? [])
       .slice()
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-      .map((s) => ({ id: s.id, date: s.date, sets: s.sets, order: s.order, createdAt: s.createdAt }))
+      .map((s) => ({ id: s.id, date: s.date, sets: s.sets, cardio: s.cardio, order: s.order, createdAt: s.createdAt }))
     result.push({
       id: ex.id,
       name: ex.name,
       reading: ex.reading,
+      // 旧データ（type 無し）は念のため '筋トレ' とみなす（DB upgrade のフォールバック）。
+      type: ex.type ?? '筋トレ',
       muscle: ex.muscle,
       weightStep: ex.weightStep,
       history,

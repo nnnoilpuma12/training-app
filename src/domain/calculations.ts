@@ -1,4 +1,4 @@
-import type { SetEntry, Session, Exercise, PB } from './types'
+import type { SetEntry, Session, Exercise, PB, CardioEntry } from './types'
 
 /**
  * Epley 式の推定1RM（要件 BL-01）。小数第1位に丸める。
@@ -38,4 +38,39 @@ export function exercisePB(ex: Exercise): PB | null {
     }
   }
   return best
+}
+
+// ── 有酸素の表示ヘルパー（FR-CARDIO-03）。いずれも純粋関数。ベスト/グラフは現状未定。 ──
+
+/** 秒数を時間ラベルに（1時間未満は m:ss、以上は h:mm:ss）。 */
+export function durationLabel(durationSec: number): string {
+  const s = Math.max(0, Math.round(durationSec))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = s % 60
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`
+}
+
+/** 距離ラベル（最大小数1位。例 5km / 5.3km）。 */
+export function distanceLabel(distanceKm: number): string {
+  const v = Math.round(distanceKm * 10) / 10
+  return `${Number.isInteger(v) ? v : v.toFixed(1)}km`
+}
+
+/** ペースラベル（分'秒"/km）。距離が0なら null。 */
+export function paceLabel(c: CardioEntry): string | null {
+  if (!c.distanceKm || c.distanceKm <= 0) return null
+  const secPerKm = Math.round(c.durationSec / c.distanceKm)
+  const m = Math.floor(secPerKm / 60)
+  const s = secPerKm % 60
+  return `${m}'${String(s).padStart(2, '0')}"/km`
+}
+
+/** 有酸素1本のまとめラベル（例「30:00 · 5km · 6'00"/km」）。 */
+export function cardioLabel(c: CardioEntry): string {
+  const parts = [durationLabel(c.durationSec), distanceLabel(c.distanceKm)]
+  const pace = paceLabel(c)
+  if (pace) parts.push(pace)
+  return parts.join(' · ')
 }

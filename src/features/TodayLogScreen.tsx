@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA } from '@/domain'
+import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA, cardioLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
@@ -89,20 +89,26 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
     </button>
   )
 
-  const setChips = (sess: Session) => (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-      {sess.sets.map((s, j) => (
-        <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
-          {s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
-        </span>
-      ))}
-    </div>
-  )
+  // 種目タイプで表示を分岐（FR-CARDIO-03）。有酸素は時間/距離/ペース、筋トレは重さ×回数のチップ。
+  const sessionChips = (ex: Exercise, sess: Session) =>
+    ex.type === '有酸素' && sess.cardio ? (
+      <span style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999, display: 'inline-block' }}>
+        {cardioLabel(sess.cardio)}
+      </span>
+    ) : (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {sess.sets.map((s, j) => (
+          <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
+            {s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
+          </span>
+        ))}
+      </div>
+    )
 
   const reorderRow = (r: DayLogEntry) => (
     <div>
       <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>{r.ex.name}</div>
-      {setChips(r.sess)}
+      {sessionChips(r.ex, r.sess)}
     </div>
   )
 
@@ -198,7 +204,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
           ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0, borderTop: `1px solid ${tk.line}` }}>
             {log.map((r, i) => {
-              const pb = sessionSetPB(r.ex, r.sess)
+              const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
               return (
                 <div key={i} style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: `1px solid ${tk.line}` }}>
                   <button
@@ -222,13 +228,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
                         </span>
                       )}
                     </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {r.sess.sets.map((s, j) => (
-                        <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
-                          {s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
-                        </span>
-                      ))}
-                    </div>
+                    {sessionChips(r.ex, r.sess)}
                   </button>
                   <button
                     onClick={() => onAskDelete(r.ex, r.sess)}

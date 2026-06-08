@@ -9,6 +9,7 @@ import { ConfirmSheet } from '@/components/ConfirmSheet'
 import { TodayLogScreen } from '@/features/TodayLogScreen'
 import { PickerScreen } from '@/features/PickerScreen'
 import { RecordScreen } from '@/features/RecordScreen'
+import { CardioRecordScreen } from '@/features/CardioRecordScreen'
 import { SaveScreen } from '@/features/SaveScreen'
 import { DetailScreen } from '@/features/DetailScreen'
 import { ProgressScreen } from '@/features/ProgressScreen'
@@ -43,6 +44,7 @@ export default function App() {
     openRecord,
     backFromRecord,
     save,
+    saveCardio,
     confirmRemove,
     createExercise,
     editExercise,
@@ -60,7 +62,16 @@ export default function App() {
   if (overlay && view) {
     if (view.screen === 'record') {
       const ex = liveEx(view.ex!)
-      content = (
+      content = ex.type === '有酸素' ? (
+        <CardioRecordScreen
+          ex={ex}
+          tk={tk}
+          editSession={view.editSession}
+          date={view.date}
+          onBack={backFromRecord}
+          onSave={(cardio) => void saveCardio(ex, cardio)}
+        />
+      ) : (
         <RecordScreen
           ex={ex}
           settings={settings}

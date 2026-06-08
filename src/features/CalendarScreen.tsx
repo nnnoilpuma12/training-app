@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
-import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from '@/domain'
+import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey, cardioLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
@@ -101,7 +101,7 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
         ) : (
           <div style={{ borderTop: `1px solid ${tk.line}` }}>
             {dayRecords.map((r, i) => {
-              const pb = sessionSetPB(r.ex, r.sess)
+              const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
               return (
                 <div key={i} style={{ display: 'flex', alignItems: 'stretch', borderBottom: `1px solid ${tk.line}` }}>
                   <button
@@ -124,13 +124,19 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
                         </span>
                       )}
                     </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {r.sess.sets.map((set, j) => (
-                        <span key={j} style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 10px', borderRadius: 9999 }}>
-                          {set.weight}kg × {set.reps}
-                        </span>
-                      ))}
-                    </div>
+                    {r.ex.type === '有酸素' && r.sess.cardio ? (
+                      <span style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 10px', borderRadius: 9999, display: 'inline-block' }}>
+                        {cardioLabel(r.sess.cardio)}
+                      </span>
+                    ) : (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {r.sess.sets.map((set, j) => (
+                          <span key={j} style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 10px', borderRadius: 9999 }}>
+                            {set.weight}kg × {set.reps}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </button>
                   <button
                     onClick={() => onAskDelete(r.ex, r.sess)}

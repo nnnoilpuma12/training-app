@@ -1,7 +1,7 @@
 import { db } from './db'
 import { assembleExercises } from './assemble'
 import { seedExercises } from './seed'
-import type { DateKey, Exercise, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type { CardioEntry, DateKey, Exercise, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
 import type { SessionRow } from './types'
 
 function uuid(): string {
@@ -13,6 +13,10 @@ function nowISO(): string {
 /** 永続化対象は {weight,reps} のみ（DM-03）。UI 都合の派生値を落とす。 */
 function cleanSets(sets: SetEntry[]): SetEntry[] {
   return sets.map((s) => ({ weight: s.weight, reps: s.reps }))
+}
+/** 有酸素は {durationSec, distanceKm} のみ（DM-03）。ペースなど派生は保存しない。 */
+function cleanCardio(c: CardioEntry): CardioEntry {
+  return { durationSec: c.durationSec, distanceKm: c.distanceKm }
 }
 
 /** 全種目をネスト構造（domain 形）で読み出す。アプリ状態の正はこれ（ARC-01）。 */
@@ -37,21 +41,26 @@ export async function seedIfEmpty(): Promise<void> {
 
 export interface NewExerciseInput {
   name: string
-  muscle: Muscle
-  weightStep: WeightStep
+  type: ExerciseType
+  /** 筋トレのみ。有酸素では未指定。 */
+  muscle?: Muscle
+  /** 筋トレのみ。有酸素では未指定。 */
+  weightStep?: WeightStep
   reading?: string
 }
 
-/** 種目を追加し、追加した種目 id を返す（FR-ADD-01）。 */
+/** 種目を追加し、追加した種目 id を返す（FR-ADD-01）。有酸素は muscle/weightStep を持たない。 */
 export async function addExercise(input: NewExerciseInput): Promise<string> {
   const ts = nowISO()
   const id = uuid()
+  const isCardio = input.type === '有酸素'
   await db.exercises.add({
     id,
     name: input.name,
     reading: input.reading?.trim() || input.name,
-    muscle: input.muscle,
-    weightStep: input.weightStep,
+    type: input.type,
+    muscle: isCardio ? undefined : input.muscle,
+    weightStep: isCardio ? undefined : input.weightStep,
     createdAt: ts,
     updatedAt: ts,
     deletedAt: null,
@@ -61,18 +70,21 @@ export async function addExercise(input: NewExerciseInput): Promise<string> {
 
 export interface ExercisePatch {
   name: string
-  muscle: Muscle
-  weightStep: WeightStep
+  type: ExerciseType
+  muscle?: Muscle
+  weightStep?: WeightStep
   reading?: string
 }
 
 /** 種目を編集（名前/部位/刻み。FUT-03）。reading は未指定なら name に追従。 */
 export async function updateExercise(id: string, patch: ExercisePatch): Promise<void> {
+  const isCardio = patch.type === '有酸素'
   await db.exercises.update(id, {
     name: patch.name,
     reading: patch.reading?.trim() || patch.name,
-    muscle: patch.muscle,
-    weightStep: patch.weightStep,
+    type: patch.type,
+    muscle: isCardio ? undefined : patch.muscle,
+    weightStep: isCardio ? undefined : patch.weightStep,
     updatedAt: nowISO(),
   })
 }
@@ -106,6 +118,32 @@ export async function addSession(
 /** 既存セッションのセットを更新（編集保存。FR-REC-09）。 */
 export async function updateSession(id: string, sets: SetEntry[]): Promise<void> {
   await db.sessions.update(id, { sets: cleanSets(sets), updatedAt: nowISO() })
+}
+
+/** 有酸素セッションを新規保存（1本。FR-CARDIO-02）。sets は空で cardio に記録を持つ。 */
+export async function addCardioSession(
+  exerciseId: string,
+  date: DateKey,
+  cardio: CardioEntry,
+): Promise<SessionRow> {
+  const ts = nowISO()
+  const row: SessionRow = {
+    id: uuid(),
+    exerciseId,
+    date,
+    sets: [],
+    cardio: cleanCardio(cardio),
+    createdAt: ts,
+    updatedAt: ts,
+    deletedAt: null,
+  }
+  await db.sessions.add(row)
+  return row
+}
+
+/** 既存の有酸素セッションを更新（編集保存。FR-CARDIO-02）。 */
+export async function updateCardioSession(id: string, cardio: CardioEntry): Promise<void> {
+  await db.sessions.update(id, { cardio: cleanCardio(cardio), updatedAt: nowISO() })
 }
 
 /** セッションを論理削除（DM-06 / FR-DEL-01）。 */

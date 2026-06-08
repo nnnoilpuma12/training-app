@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Exercise } from '@/domain/types'
-import { lastSession, sessionBest, mdLabel } from '@/domain'
+import { lastSession, sessionBest, mdLabel, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
@@ -47,7 +47,16 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
           <SectionLabel tk={tk}>最近やった種目</SectionLabel>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {recents.map((e) => {
-              const top = sessionBest(lastSession(e)!.sets)
+              const last = lastSession(e)!
+              const summary =
+                e.type === '有酸素'
+                  ? last.cardio
+                    ? cardioLabel(last.cardio)
+                    : ''
+                  : (() => {
+                      const top = sessionBest(last.sets)
+                      return `${top.weight}kg × ${top.reps}`
+                    })()
               return (
                 <button
                   key={e.id}
@@ -71,7 +80,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
                     <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginTop: 2 }}>
-                      前回 {mdLabel(lastSession(e)!.date)} · {top.weight}kg × {top.reps}
+                      前回 {mdLabel(last.date)}{summary && ` · ${summary}`}
                     </div>
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 500, color: tk.onAccentBtn, background: tk.accentForBtn, padding: '8px 18px', borderRadius: 9999, flexShrink: 0 }}>記録</div>
@@ -111,7 +120,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
               onClick={() => onPick(e)}
               style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
             >
-              <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.muscle}</span>
+              <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
               <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
               {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkFaint, fontWeight: 500 }}>未記録</span>}
               {Ic.chevR(tk.ghost, 16)}

@@ -54,9 +54,9 @@ describe('repository integration (fake-indexeddb)', () => {
 
   it('同一日のセッションを手動並び替えできる（FUT 並び替え）', async () => {
     const day = '2000-01-15'
-    const e1 = await addExercise({ name: '並び替えA', muscle: '胸', weightStep: 2.5 })
-    const e2 = await addExercise({ name: '並び替えB', muscle: '背中', weightStep: 2.5 })
-    const e3 = await addExercise({ name: '並び替えC', muscle: '脚', weightStep: 2.5 })
+    const e1 = await addExercise({ name: '並び替えA', type: '筋トレ', muscle: '胸', weightStep: 2.5 })
+    const e2 = await addExercise({ name: '並び替えB', type: '筋トレ', muscle: '背中', weightStep: 2.5 })
+    const e3 = await addExercise({ name: '並び替えC', type: '筋トレ', muscle: '脚', weightStep: 2.5 })
     await addSession(e1, day, [{ weight: 1, reps: 1 }])
     await addSession(e2, day, [{ weight: 1, reps: 1 }])
     await addSession(e3, day, [{ weight: 1, reps: 1 }])
@@ -72,8 +72,8 @@ describe('repository integration (fake-indexeddb)', () => {
   })
 
   it('種目を編集できる（FUT-03）', async () => {
-    const id = await addExercise({ name: 'テスト種目', muscle: '胸', weightStep: 2.5 })
-    await updateExercise(id, { name: 'リネーム種目', muscle: '背中', weightStep: 5 })
+    const id = await addExercise({ name: 'テスト種目', type: '筋トレ', muscle: '胸', weightStep: 2.5 })
+    await updateExercise(id, { name: 'リネーム種目', type: '筋トレ', muscle: '背中', weightStep: 5 })
     const ex = (await loadExercises()).find((e) => e.id === id)!
     expect(ex.name).toBe('リネーム種目')
     expect(ex.muscle).toBe('背中')
@@ -82,7 +82,7 @@ describe('repository integration (fake-indexeddb)', () => {
   })
 
   it('種目を論理削除すると一覧から消える（FUT-03）', async () => {
-    const id = await addExercise({ name: '消す種目', muscle: '脚', weightStep: 1.25 })
+    const id = await addExercise({ name: '消す種目', type: '筋トレ', muscle: '脚', weightStep: 1.25 })
     await addSession(id, todayKey(), [{ weight: 50, reps: 10 }])
     await deleteExercise(id)
     const list = await loadExercises()

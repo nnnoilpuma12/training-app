@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { Exercise, Muscle, WeightStep } from '@/domain/types'
+import type { Exercise, ExerciseType, Muscle, WeightStep } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
 
 export interface AddExerciseInput {
   name: string
-  muscle: Muscle
-  weightStep: WeightStep
+  type: ExerciseType
+  muscle?: Muscle
+  weightStep?: WeightStep
 }
 
 interface AddSheetProps {
@@ -17,21 +18,32 @@ interface AddSheetProps {
   edit?: Exercise
 }
 
+const TYPES: ExerciseType[] = ['筋トレ', '有酸素']
 const MUSCLES: Muscle[] = ['胸', '背中', '脚', '肩', '腕', '腹']
 const STEPS: WeightStep[] = [1.25, 2.5, 5]
 
 export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
   const [name, setName] = useState('')
+  const [type, setType] = useState<ExerciseType>('筋トレ')
   const [muscle, setMuscle] = useState<Muscle>('胸')
   const [step, setStep] = useState<WeightStep>(2.5)
   useEffect(() => {
     if (open) {
       setName(edit?.name ?? '')
+      setType(edit?.type ?? '筋トレ')
       setMuscle(edit?.muscle ?? '胸')
       setStep(edit?.weightStep ?? 2.5)
     }
   }, [open, edit])
   if (!open) return null
+
+  const isCardio = type === '有酸素'
+  const submit = () =>
+    onAdd(
+      isCardio
+        ? { name: name.trim(), type }
+        : { name: name.trim(), type, muscle, weightStep: step },
+    )
 
   return (
     <div
@@ -70,48 +82,77 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
             marginBottom: 20,
           }}
         />
-        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-          {MUSCLES.map((m) => (
+        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>種類</div>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+          {TYPES.map((t) => (
             <button
-              key={m}
-              onClick={() => setMuscle(m)}
-              style={{
-                padding: '8px 18px',
-                borderRadius: 9999,
-                fontSize: 14,
-                fontWeight: 500,
-                background: muscle === m ? tk.accentForBtn : tk.cardSoft,
-                color: muscle === m ? tk.onAccentBtn : tk.ink,
-              }}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>重さの刻み</div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
-          {STEPS.map((s) => (
-            <button
-              key={s}
-              onClick={() => setStep(s)}
+              key={t}
+              onClick={() => setType(t)}
               style={{
                 flex: 1,
                 height: 48,
                 borderRadius: 9999,
                 fontSize: 14,
                 fontWeight: 500,
-                background: step === s ? tk.accentForBtn : tk.cardSoft,
-                color: step === s ? tk.onAccentBtn : tk.ink,
+                background: type === t ? tk.accentForBtn : tk.cardSoft,
+                color: type === t ? tk.onAccentBtn : tk.ink,
               }}
             >
-              {s}kg
+              {t}
             </button>
           ))}
         </div>
+        {!isCardio && (
+          <>
+            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+              {MUSCLES.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMuscle(m)}
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: 9999,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    background: muscle === m ? tk.accentForBtn : tk.cardSoft,
+                    color: muscle === m ? tk.onAccentBtn : tk.ink,
+                  }}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>重さの刻み</div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
+              {STEPS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setStep(s)}
+                  style={{
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 9999,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    background: step === s ? tk.accentForBtn : tk.cardSoft,
+                    color: step === s ? tk.onAccentBtn : tk.ink,
+                  }}
+                >
+                  {s}kg
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {isCardio && (
+          <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, marginBottom: 24, lineHeight: 1.6 }}>
+            時間と距離を記録する種目です。記録画面で1本ぶんの時間・距離を入力します。
+          </div>
+        )}
         <button
           disabled={!name.trim()}
-          onClick={() => onAdd({ name: name.trim(), muscle, weightStep: step })}
+          onClick={submit}
           style={{
             width: '100%',
             height: 48,

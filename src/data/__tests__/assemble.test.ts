@@ -6,6 +6,7 @@ const exRow = (id: string, over: Partial<ExerciseRow> = {}): ExerciseRow => ({
   id,
   name: id,
   reading: id,
+  type: '筋トレ',
   muscle: '胸',
   weightStep: 2.5,
   createdAt: 't',
@@ -66,6 +67,24 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
   it('履歴の無い種目は空の history を持つ', () => {
     const out = assembleExercises([exRow('a')], [])
     expect(out[0].history).toEqual([])
+  })
+
+  it('有酸素種目: type と cardio を保持し、sets は空のまま通す（FR-CARDIO-02）', () => {
+    const out = assembleExercises(
+      [exRow('run', { type: '有酸素', muscle: undefined, weightStep: undefined })],
+      [sessRow('c1', 'run', '2026-06-01', { sets: [], cardio: { durationSec: 1800, distanceKm: 5 } })],
+    )
+    expect(out[0].type).toBe('有酸素')
+    expect(out[0].history[0].sets).toEqual([])
+    expect(out[0].history[0].cardio).toEqual({ durationSec: 1800, distanceKm: 5 })
+  })
+
+  it('type 無しの旧データは 筋トレ にフォールバックする（DB upgrade 互換）', () => {
+    const out = assembleExercises(
+      [exRow('legacy', { type: undefined as unknown as ExerciseRow['type'] })],
+      [],
+    )
+    expect(out[0].type).toBe('筋トレ')
   })
 
   it('ドメイン形に余計なメタ（exerciseId/updatedAt）を含めない', () => {
