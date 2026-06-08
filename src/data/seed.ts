@@ -1,17 +1,22 @@
 import { shiftDateKey } from '@/domain/dateKey'
 import { todayKey } from '@/lib/time'
-import type { Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type { CardioEntry, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
 import type { ExerciseRow, SessionRow } from './types'
 
 interface SeedSession {
   daysAgo: number
-  sets: SetEntry[]
+  /** 筋トレのセット群（有酸素では空 or 省略）。 */
+  sets?: SetEntry[]
+  /** 有酸素の記録（筋トレでは省略）。 */
+  cardio?: CardioEntry
 }
 interface SeedExercise {
   name: string
   reading: string
-  muscle: Muscle
-  weightStep: WeightStep
+  /** 省略時は '筋トレ'。 */
+  type?: ExerciseType
+  muscle?: Muscle
+  weightStep?: WeightStep
   history: SeedSession[]
 }
 
@@ -86,6 +91,15 @@ const SEED: SeedExercise[] = [
   { name: 'レッグエクステンション', reading: 'レッグエクステンション', muscle: '脚', weightStep: 2.5, history: [] },
   { name: 'レッグカール', reading: 'レッグカール', muscle: '脚', weightStep: 2.5, history: [] },
   { name: 'インクラインベンチプレス', reading: 'インクラインベンチプレス', muscle: '胸', weightStep: 2.5, history: [] },
+  // 有酸素（FR-CARDIO-01）。時間×距離を1本記録する種目。
+  {
+    name: 'ランニング', reading: 'らんにんぐ', type: '有酸素',
+    history: [
+      { daysAgo: 21, cardio: { durationSec: 30 * 60, distanceKm: 5 } },
+      { daysAgo: 14, cardio: { durationSec: 32 * 60, distanceKm: 5.5 } },
+      { daysAgo: 5, cardio: { durationSec: 35 * 60, distanceKm: 6 } },
+    ],
+  },
 ]
 
 /** 投入用の行（UUID 採番・日付は今日基準）を生成する。 */
@@ -101,6 +115,7 @@ export function seedExercises(): { exercises: ExerciseRow[]; sessions: SessionRo
       id: exId,
       name: se.name,
       reading: se.reading,
+      type: se.type ?? '筋トレ',
       muscle: se.muscle,
       weightStep: se.weightStep,
       createdAt: ts,
@@ -112,7 +127,8 @@ export function seedExercises(): { exercises: ExerciseRow[]; sessions: SessionRo
         id: crypto.randomUUID(),
         exerciseId: exId,
         date: shiftDateKey(today, -s.daysAgo),
-        sets: s.sets,
+        sets: s.sets ?? [],
+        cardio: s.cardio,
         createdAt: ts,
         updatedAt: ts,
         deletedAt: null,

@@ -5,6 +5,10 @@ import {
   sessionBest,
   lastSession,
   exercisePB,
+  durationLabel,
+  distanceLabel,
+  paceLabel,
+  cardioLabel,
 } from '../calculations'
 import type { Exercise } from '../types'
 
@@ -44,6 +48,7 @@ const exFixture = (): Exercise => ({
   id: 'x',
   name: 'ベンチプレス',
   reading: 'ベンチプレス',
+  type: '筋トレ',
   muscle: '胸',
   weightStep: 2.5,
   history: [
@@ -69,5 +74,27 @@ describe('exercisePB (BL-04)', () => {
   })
   it('履歴が空なら null', () => {
     expect(exercisePB({ ...exFixture(), history: [] })).toBeNull()
+  })
+})
+
+describe('有酸素の表示ヘルパー (FR-CARDIO-03)', () => {
+  it('durationLabel: 1時間未満は m:ss', () => {
+    expect(durationLabel(0)).toBe('0:00')
+    expect(durationLabel(65)).toBe('1:05')
+    expect(durationLabel(1800)).toBe('30:00')
+  })
+  it('durationLabel: 1時間以上は h:mm:ss', () => {
+    expect(durationLabel(3665)).toBe('1:01:05')
+  })
+  it('distanceLabel: 整数はそのまま、端数は小数1位', () => {
+    expect(distanceLabel(5)).toBe('5km')
+    expect(distanceLabel(5.25)).toBe('5.3km')
+  })
+  it('paceLabel: 距離0なら null、それ以外は分\'秒"/km', () => {
+    expect(paceLabel({ durationSec: 1800, distanceKm: 0 })).toBeNull()
+    expect(paceLabel({ durationSec: 1800, distanceKm: 5 })).toBe('6\'00"/km')
+  })
+  it('cardioLabel: 時間・距離・ペースを · で連結', () => {
+    expect(cardioLabel({ durationSec: 1800, distanceKm: 5 })).toBe('30:00 · 5km · 6\'00"/km')
   })
 })

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { Exercise } from '@/domain/types'
-import { exercisePB, sessionBest, lastSession } from '@/domain'
+import { exercisePB, sessionBest, lastSession, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MiniSpark } from '@/components/MiniSpark'
@@ -26,9 +26,18 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
         <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>記録した種目の伸びを確認できます</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        {tracked.map((e, idx) => {
-          const pb = exercisePB(e)!
-          const top = sessionBest(lastSession(e)!.sets)
+        {tracked.map((e) => {
+          // 有酸素はベスト/グラフが未定（FR-CARDIO-03）。最新の時間/距離のみ表示し MiniSpark は出さない。
+          const isCardio = e.type === '有酸素'
+          const last = lastSession(e)!
+          let summary: string
+          if (isCardio) {
+            summary = last.cardio ? `最新 ${cardioLabel(last.cardio)}` : '最新 —'
+          } else {
+            const pb = exercisePB(e)!
+            const top = sessionBest(last.sets)
+            summary = `最新 ${top.weight}kg × ${top.reps} · ベスト ${pb.weight}kg × ${pb.reps}`
+          }
           return (
             <button
               key={e.id}
@@ -47,13 +56,13 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink }}>{e.name}</div>
-                <div style={{ fontSize: 12, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
-                  最新 {top.weight}kg × {top.reps} · ベスト {pb.weight}kg × {pb.reps}
+                <div style={{ fontSize: 12, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>{summary}</div>
+              </div>
+              {!isCardio && (
+                <div style={{ flexShrink: 0 }}>
+                  <MiniSpark history={e.history} tk={tk} />
                 </div>
-              </div>
-              <div style={{ flexShrink: 0 }}>
-                <MiniSpark history={e.history} tk={tk} />
-              </div>
+              )}
               {Ic.chevR(tk.ghost, 16)}
             </button>
           )

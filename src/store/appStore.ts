@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { DateKey, Exercise, Session, SetEntry } from '@/domain/types'
+import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
 import { est1RM, exercisePB, sessionBest, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
@@ -10,6 +10,8 @@ import {
   deleteExercise,
   addSession,
   updateSession,
+  addCardioSession,
+  updateCardioSession,
   deleteSession,
   reorderSessions,
   type NewExerciseInput,
@@ -71,6 +73,8 @@ interface AppState {
   backFromRecord: () => void
 
   save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
+  /** 有酸素の保存（1本。FR-CARDIO-02）。PB 判定・トロフィー演出はしない。 */
+  saveCardio: (ex: Exercise, cardio: CardioEntry) => Promise<void>
   reorderDay: (orderedIds: string[]) => Promise<void>
   confirmRemove: () => Promise<void>
   createExercise: (input: NewExerciseInput) => Promise<void>
@@ -172,6 +176,31 @@ export const useAppStore = create<AppState>((set, get) => {
           screen: 'save',
           result: { ex: live, pb: isPB ? { weight: best.weight, reps: best.reps } : null },
         })
+      } else {
+        returnAfter()
+      }
+    },
+
+    saveCardio: async (ex, cardio) => {
+      const v = get().view
+      const editId = v?.editSession?.id
+      const date = v?.date ?? todayKey()
+
+      if (editId) {
+        await updateCardioSession(editId, cardio)
+        await get().reload()
+        returnAfter()
+        return
+      }
+
+      await addCardioSession(ex.id, date, cardio)
+      await get().reload()
+
+      // 当日かつ通常追加のみ完了画面へ（有酸素は PB 演出なし＝pb:null）。
+      const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
+      if (celebrate) {
+        const live = get().liveEx(ex)
+        get().go({ screen: 'save', result: { ex: live, pb: null } })
       } else {
         returnAfter()
       }
