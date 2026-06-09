@@ -123,7 +123,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       style={{
         width: '100%',
         height: 52,
-        borderRadius: 14,
+        borderRadius: 9999,
         background: tk.cardSoft,
         color: tk.ink,
         fontSize: 15,

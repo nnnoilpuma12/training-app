@@ -68,7 +68,7 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: tk.bg } as CSSProperties}>
       <div style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button onClick={onBack} style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
+          <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
             {Ic.back(tk.ink)}
           </button>
           <div style={{ flex: 1 }} />
@@ -102,7 +102,7 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
       </div>
 
       <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0 18px 8px' }}>
-        <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, margin: '12px 0 10px' }}>
+        <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, margin: '12px 0 10px' }}>
           {isEdit ? 'この日に記録した時間・距離を修正できます。' : '1本ぶんの時間と距離を入力して保存しましょう。'}
         </div>
 

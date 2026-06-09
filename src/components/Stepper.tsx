@@ -109,7 +109,7 @@ export function Stepper({
           )}
         </div>
         {prev !== undefined && prev !== null && (
-          <span style={{ fontSize: 11, color: tk.inkFaint, marginTop: 2, fontWeight: 500 }}>前回 {prev}</span>
+          <span style={{ fontSize: 11, color: tk.inkSoft, marginTop: 2, fontWeight: 500 }}>前回 {prev}</span>
         )}
       </button>
       <button
