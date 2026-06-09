@@ -35,7 +35,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
     <div style={{ background: tk.bg, minHeight: '100%' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <button onClick={onBack} style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
+          <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
             {Ic.back(tk.ink)}
           </button>
         </div>
@@ -108,6 +108,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="種目を検索"
+            aria-label="種目を検索"
             style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', fontSize: 15, color: tk.ink, fontFamily: 'inherit' }}
           />
         </div>
@@ -122,7 +123,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
             >
               <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
               <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
-              {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkFaint, fontWeight: 500 }}>未記録</span>}
+              {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
               {Ic.chevR(tk.ghost, 16)}
             </button>
           ))}

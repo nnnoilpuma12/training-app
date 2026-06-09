@@ -45,6 +45,14 @@ button:disabled {
   cursor: default;
 }
 
+/* キーボード／スイッチ操作時のフォーカス表示（a11y）。
+   モノクロ設計を崩さないよう、機能的アフォーダンスとして info 系の青リングのみ使う。
+   :focus-visible なのでマウス/タップのクリック時には出ない。 */
+:focus-visible {
+  outline: 2px solid #1151ff;
+  outline-offset: 2px;
+}
+
 input {
   font-family: inherit;
 }
@@ -107,5 +115,18 @@ input {
   100% {
     transform: translateY(820px) rotate(540deg);
     opacity: 0;
+  }
+}
+
+/* OS の「視差効果を減らす／動きを減らす」設定を尊重（a11y）。
+   画面遷移・ポップ・紙吹雪などのアニメを実質無効化し、結果状態だけ見せる。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

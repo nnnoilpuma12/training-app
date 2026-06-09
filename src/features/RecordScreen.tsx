@@ -70,6 +70,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
         <button
           data-nodrag
           onClick={onBack}
+          aria-label="戻る"
           style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
         >
           {Ic.back(tk.ink)}
@@ -200,7 +201,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
     >
       {header}
       <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0 18px 8px' }}>
-        <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, margin: '12px 0 10px' }}>
+        <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, margin: '12px 0 10px' }}>
           {isEdit
             ? 'この日に記録した数値を修正できます。'
             : prevSession

@@ -42,13 +42,13 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
 
       <div style={{ background: tk.card, borderBottom: `1px solid ${tk.line}`, padding: '16px 18px 20px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <button onClick={() => setMonth(new Date(y, m - 1, 1))} style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
+          <button onClick={() => setMonth(new Date(y, m - 1, 1))} aria-label="前の月" style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
             {Ic.chevR(tk.inkSoft, 20)}
           </button>
           <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap' }}>
             {y}年 {m + 1}月
           </span>
-          <button onClick={() => setMonth(new Date(y, m + 1, 1))} style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={() => setMonth(new Date(y, m + 1, 1))} aria-label="次の月" style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {Ic.chevR(tk.inkSoft, 20)}
           </button>
         </div>
@@ -70,6 +70,8 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
               <button
                 key={i}
                 onClick={() => onSel(di)}
+                aria-pressed={isSel}
+                aria-label={`${m + 1}月${d}日${isToday ? '（今日）' : ''}${has ? ' 記録あり' : ''}`}
                 style={{
                   aspectRatio: '1',
                   borderRadius: isSel ? 9999 : 0,

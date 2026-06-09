@@ -45,14 +45,14 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
 
   const pager = (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0 6px' }}>
-      <button onClick={() => shift(-1)} style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
+      <button onClick={() => shift(-1)} aria-label="前の日" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
         {Ic.chevR(tk.inkSoft, 22)}
       </button>
       <div style={{ textAlign: 'center' }}>
         <div style={{ fontSize: 20, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>
           {isToday ? `今日 ${mdLabel(viewDate)}` : mdLabel(viewDate)}
         </div>
-        <div style={{ fontSize: 12, fontWeight: 400, color: tk.inkFaint, marginTop: 2, whiteSpace: 'nowrap' }}>
+        <div style={{ fontSize: 12, fontWeight: 400, color: tk.inkSoft, marginTop: 2, whiteSpace: 'nowrap' }}>
           {`${wd}曜日`}
           {log.length > 0 && ` · ${log.length}種目 ${totalSets}セット`}
         </div>
@@ -60,6 +60,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
       <button
         onClick={() => shift(1)}
         disabled={!canNext}
+        aria-label="次の日"
         style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: canNext ? 1 : 0.2, cursor: canNext ? 'pointer' : 'default' }}
       >
         {Ic.chevR(tk.inkSoft, 22)}
