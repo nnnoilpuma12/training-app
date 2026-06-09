@@ -10,10 +10,12 @@ interface SwipeRowProps {
   tk: Tokens
 }
 
-/** 左スワイプで削除（セットが2件以上のときのみ。FR-REC-07）。 */
+/** 左スワイプで削除（セットが2件以上のときのみ。FR-REC-07）。
+ *  削除は即時に onDelete を呼ぶ。遅延（setTimeout）させると「見た目は消えたが
+ *  state には残っている」時間窓ができ、その間の保存で消したはずのセットが
+ *  記録されるバグになるため、視覚と state を常に一致させる。 */
 export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
   const [tx, setTx] = useState(0)
-  const [removing, setRemoving] = useState(false)
   const st = useRef({ x: 0, y: 0, drag: false, decided: false })
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -37,10 +39,8 @@ export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
     }
   }
   const up = () => {
-    if (tx < -52) {
-      setRemoving(true)
-      setTimeout(onDelete, 200)
-    } else setTx(0)
+    if (tx < -52) onDelete()
+    else setTx(0)
     st.current.drag = false
   }
 
@@ -48,11 +48,8 @@ export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
     <div
       style={{
         position: 'relative',
-        maxHeight: removing ? 0 : 220,
-        opacity: removing ? 0 : 1,
         overflow: 'hidden',
-        transition: 'max-height .2s ease, opacity .2s ease',
-        marginBottom: removing ? 0 : 'var(--rowgap)',
+        marginBottom: 'var(--rowgap)',
       }}
     >
       <div
