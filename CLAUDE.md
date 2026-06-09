@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+開発フロー・ブランチ運用・PR の出し方は `CONTRIBUTING.md` を参照（`main` 直 push 禁止、トピックブランチ + PR + CI、Squash merge）。
+
 ## Project
 
 初心者向け筋トレ記録アプリ。重さ×回数をセット単位で記録し、伸びを可視化する **ローカルファースト PWA**（React + Vite + TypeScript）。アプリ状態の正は端末ローカル（IndexedDB）にあり、UI はネットワークを待たない。同期は将来の背景補助という位置づけ。コメント・ドキュメントは日本語。
