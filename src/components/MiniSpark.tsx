@@ -9,9 +9,9 @@ interface MiniSparkProps {
   h?: number
 }
 
-/** 推移一覧のミニスパークライン（FR-PROG-02）。 */
+/** 推移一覧のミニスパークライン（FR-PROG-02）。セットが空のセッションは描画対象外。 */
 export function MiniSpark({ history, tk, w = 64, h = 30 }: MiniSparkProps) {
-  const pts = history.map((s) => sessionTop1RM(s.sets))
+  const pts = history.filter((s) => s.sets.length > 0).map((s) => sessionTop1RM(s.sets))
   if (pts.length < 2) return <div style={{ width: w, height: h }} />
   const min = Math.min(...pts)
   const max = Math.max(...pts)

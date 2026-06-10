@@ -19,6 +19,9 @@ npm-debug.log*
 .vscode/
 .idea/
 
+# Claude Code ローカル設定・取り込みスキル（個人環境）
+.claude/
+
 # Env
 .env
 .env.local

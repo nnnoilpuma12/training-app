@@ -7,6 +7,7 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
+import { HistoryCopySheet } from '@/components/HistoryCopySheet'
 
 interface CardioRecordScreenProps {
   ex: Exercise
@@ -14,7 +15,7 @@ interface CardioRecordScreenProps {
   editSession?: Session
   date?: string
   onBack: () => void
-  onSave: (cardio: CardioEntry) => void
+  onSave: (cardio: CardioEntry) => Promise<void> | void
 }
 
 /** 入力用に時間を 分・秒 へ分解。 */
@@ -43,18 +44,31 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
   const [sec, setSec] = useState(initDur.sec)
   const [dist, setDist] = useState(init.distanceKm)
   const [pad, setPad] = useState<PadField>(null)
+  const [copyOpen, setCopyOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const copyable = ex.history.some((s) => s.id !== editSession?.id && s.cardio)
 
   const durationSec = min * 60 + sec
   const pace = durationSec > 0 && dist > 0 ? paceLabel({ durationSec, distanceKm: dist }) : null
   const prevMin = prevCardio ? splitDuration(prevCardio.durationSec).min : null
   const prevSec = prevCardio ? splitDuration(prevCardio.durationSec).sec : null
 
-  const handleSave = () => onSave({ durationSec, distanceKm: Math.round(dist * 100) / 100 })
+  // 連打による同日重複登録を防ぐため、書込完了まで再実行をブロックする（FR-CARDIO-02）。
+  const handleSave = async () => {
+    if (saving) return
+    setSaving(true)
+    try {
+      await onSave({ durationSec, distanceKm: Math.round(dist * 100) / 100 })
+    } finally {
+      setSaving(false)
+    }
+  }
 
+  // 分・秒は0以上の整数、距離は0以上に正規化（NumberPad の自由入力対策）。
   const padCfg: Record<Exclude<PadField, null>, { value: number; unit: string; label: string; set: (n: number) => void }> = {
-    min: { value: min, unit: '分', label: '時間（分）', set: setMin },
-    sec: { value: sec, unit: '秒', label: '時間（秒）', set: setSec },
-    dist: { value: dist, unit: 'km', label: '距離', set: setDist },
+    min: { value: min, unit: '分', label: '時間（分）', set: (n) => setMin(Math.max(0, Math.round(n))) },
+    sec: { value: sec, unit: '秒', label: '時間（秒）', set: (n) => setSec(Math.max(0, Math.round(n))) },
+    dist: { value: dist, unit: 'km', label: '距離', set: (n) => setDist(Math.max(0, n)) },
   }
 
   const row = (label: string, node: React.ReactNode) => (
@@ -106,6 +120,27 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
           {isEdit ? 'この日に記録した時間・距離を修正できます。' : '1本ぶんの時間と距離を入力して保存しましょう。'}
         </div>
 
+        {copyable && (
+          <button
+            onClick={() => setCopyOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              marginBottom: 12,
+              padding: '7px 14px',
+              borderRadius: 9999,
+              border: `1px solid ${tk.line}`,
+              background: 'transparent',
+              color: tk.inkSoft,
+              fontSize: 13,
+              fontWeight: 500,
+            }}
+          >
+            {Ic.cal(tk.inkSoft, 14)} 過去の記録からコピー
+          </button>
+        )}
+
         <div style={{ background: tk.card, border: `1px solid ${tk.line}`, padding: '18px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint }}>時間</div>
           {row('分', (
@@ -130,8 +165,8 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
 
       <div style={{ flexShrink: 0, padding: '12px 18px calc(14px + var(--safe-bottom))', background: tk.bg, borderTop: `1px solid ${tk.line}` }}>
         <button
-          onClick={handleSave}
-          disabled={durationSec <= 0 && dist <= 0}
+          onClick={() => void handleSave()}
+          disabled={saving || (durationSec <= 0 && dist <= 0)}
           style={{
             width: '100%',
             height: 48,
@@ -141,9 +176,10 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
             fontSize: 16,
             fontWeight: 500,
             letterSpacing: '0.01em',
+            opacity: saving ? 0.6 : 1,
           }}
         >
-          {isEdit ? '更新する' : '保存する'}
+          {saving ? '保存中…' : isEdit ? '更新する' : '保存する'}
         </button>
       </div>
 
@@ -155,6 +191,21 @@ export function CardioRecordScreen({ ex, tk, editSession, date, onBack, onSave }
         onInput={(n) => pad && padCfg[pad].set(n)}
         onClose={() => setPad(null)}
         tk={tk}
+      />
+
+      <HistoryCopySheet
+        open={copyOpen}
+        ex={ex}
+        tk={tk}
+        excludeId={editSession?.id}
+        onClose={() => setCopyOpen(false)}
+        onPick={(session) => {
+          if (!session.cardio) return
+          const d = splitDuration(session.cardio.durationSec)
+          setMin(d.min)
+          setSec(d.sec)
+          setDist(session.cardio.distanceKm)
+        }}
       />
     </div>
   )

@@ -5,10 +5,10 @@ export type RecordLayout = 'rows' | 'cards' | 'compact'
 export type Celebration = 'subtle' | 'medium' | 'big'
 export type DarkMode = 'system' | 'light' | 'dark'
 
-/** 永続化する設定（FUT-07）。`dark` は darkMode から算出するので保存しない。 */
+/** 永続化する設定（FUT-07）。`dark` は darkMode から算出するので保存しない。
+ *  注: 旧バージョンが保存した `accent` はモノクロ設計移行で廃止（読み飛ばす）。 */
 export interface StoredSettings {
   recordLayout: RecordLayout
-  accent: string
   celebration: Celebration
   font: FontKey
   darkMode: DarkMode
@@ -17,19 +17,17 @@ export interface StoredSettings {
 /** UI/テーマが参照する設定。`dark` は darkMode と端末設定から算出した実効値。 */
 export interface Settings {
   recordLayout: RecordLayout
-  accent: string
   celebration: Celebration
   font: FontKey
   dark: boolean
 }
 
 /**
- * 既定値（壁打ち決定: アクセント=黒 / フォント=Noto / レイアウト=標準(rows) / 演出=ほどよく(medium)）。
+ * 既定値（壁打ち決定: フォント=Noto / レイアウト=標準(rows) / 演出=ほどよく(medium)）。
  * darkMode は既定で端末のカラースキームに追従する。
  */
 export const DEFAULT_STORED: StoredSettings = {
   recordLayout: 'rows',
-  accent: '#111111',
   celebration: 'medium',
   font: 'noto',
   darkMode: 'system',
@@ -62,7 +60,7 @@ function computeDark(s: StoredSettings): boolean {
 }
 
 function buildSnapshot(s: StoredSettings): Settings {
-  return { recordLayout: s.recordLayout, accent: s.accent, celebration: s.celebration, font: s.font, dark: computeDark(s) }
+  return { recordLayout: s.recordLayout, celebration: s.celebration, font: s.font, dark: computeDark(s) }
 }
 
 /** サーバ/初回レンダ用の安定したスナップショット（dark 追従なし）。 */

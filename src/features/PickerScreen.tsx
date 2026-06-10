@@ -55,7 +55,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
                     : ''
                   : (() => {
                       const top = sessionBest(last.sets)
-                      return `${top.weight}kg × ${top.reps}`
+                      return top ? `${top.weight}kg × ${top.reps}` : ''
                     })()
               return (
                 <button

@@ -36,19 +36,51 @@ export function downloadBackup(data: BackupFile): void {
   URL.revokeObjectURL(url)
 }
 
-/** テキストをパースし、最低限の形式検証を行う。 */
+/** 行の最低限の形チェック（取込は全置換なので、壊れた行で現データを潰さない）。 */
+function isExerciseRow(r: unknown): r is ExerciseRow {
+  const row = r as ExerciseRow
+  return !!row && typeof row === 'object' && typeof row.id === 'string' && typeof row.name === 'string'
+}
+function isSessionRow(r: unknown): r is SessionRow {
+  const row = r as SessionRow
+  return (
+    !!row &&
+    typeof row === 'object' &&
+    typeof row.id === 'string' &&
+    typeof row.exerciseId === 'string' &&
+    typeof row.date === 'string' &&
+    Array.isArray(row.sets)
+  )
+}
+
+/**
+ * テキストをパースし、形式検証と旧版の正規化を行う。
+ * - 新しい schemaVersion（このアプリより未来の形式）は拒否する。
+ * - v1（type 無し）の種目は '筋トレ' を補完する（db.ts の upgrade 相当）。
+ */
 export function parseBackup(text: string): BackupFile {
-  const data: unknown = JSON.parse(text)
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    (data as BackupFile).app !== 'training-app' ||
-    !Array.isArray((data as BackupFile).exercises) ||
-    !Array.isArray((data as BackupFile).sessions)
-  ) {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
     throw new Error('対応していないバックアップ形式です')
   }
-  return data as BackupFile
+  const b = data as BackupFile
+  if (!data || typeof data !== 'object' || b.app !== 'training-app' || !Array.isArray(b.exercises) || !Array.isArray(b.sessions)) {
+    throw new Error('対応していないバックアップ形式です')
+  }
+  const version = typeof b.schemaVersion === 'number' ? b.schemaVersion : 1
+  if (version > SCHEMA_VERSION) {
+    throw new Error('新しいバージョンのバックアップです。アプリを更新してから読み込んでください')
+  }
+  if (!b.exercises.every(isExerciseRow) || !b.sessions.every(isSessionRow)) {
+    throw new Error('バックアップのデータが壊れています')
+  }
+  return {
+    ...b,
+    schemaVersion: version,
+    exercises: b.exercises.map((e) => ({ ...e, type: e.type ?? '筋トレ' })),
+  }
 }
 
 /** 全データを置換（インポート）。 */

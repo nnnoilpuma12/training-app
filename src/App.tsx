@@ -31,6 +31,8 @@ export default function App() {
     calSel,
     confirmDel,
     addOpen,
+    error,
+    clearError,
     init,
     reload,
     go,
@@ -60,8 +62,8 @@ export default function App() {
 
   let content
   if (overlay && view) {
-    if (view.screen === 'record') {
-      const ex = liveEx(view.ex!)
+    if (view.screen === 'record' && view.ex) {
+      const ex = liveEx(view.ex)
       content = ex.type === '有酸素' ? (
         <CardioRecordScreen
           ex={ex}
@@ -69,7 +71,7 @@ export default function App() {
           editSession={view.editSession}
           date={view.date}
           onBack={backFromRecord}
-          onSave={(cardio) => void saveCardio(ex, cardio)}
+          onSave={(cardio) => saveCardio(ex, cardio)}
         />
       ) : (
         <RecordScreen
@@ -79,7 +81,7 @@ export default function App() {
           editSession={view.editSession}
           date={view.date}
           onBack={backFromRecord}
-          onSave={(sets) => void save(ex, sets)}
+          onSave={(sets) => save(ex, sets)}
         />
       )
     } else if (view.screen === 'picker') {
@@ -108,10 +110,10 @@ export default function App() {
           onDetail={(ex) => go({ screen: 'detail', ex })}
         />
       )
-    } else if (view.screen === 'detail') {
+    } else if (view.screen === 'detail' && view.ex) {
       content = (
         <DetailScreen
-          ex={liveEx(view.ex!)}
+          ex={liveEx(view.ex)}
           tk={tk}
           onBack={() => go(null, 'back')}
           onRecord={(ex) => openRecord(ex, undefined, 'detail')}
@@ -212,6 +214,33 @@ export default function App() {
           </div>
           <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} />
           <ConfirmSheet data={confirmDel} tk={tk} onConfirm={confirmRemove} onClose={cancelDelete} />
+          {error && (
+            <div
+              role="alert"
+              style={{
+                position: 'absolute',
+                top: 'calc(var(--safe-top) + 10px)',
+                left: 16,
+                right: 16,
+                zIndex: 80,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                background: '#d30005',
+                color: '#fff',
+                fontSize: 13,
+                fontWeight: 500,
+                padding: '12px 16px',
+                borderRadius: 8,
+                animation: 'fadeUp .2s',
+              }}
+            >
+              <span style={{ flex: 1 }}>{error}</span>
+              <button onClick={clearError} aria-label="閉じる" style={{ color: '#fff', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+                閉じる
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

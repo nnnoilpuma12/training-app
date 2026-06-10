@@ -104,8 +104,8 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
           </>
         ) : (
           <div style={{ borderTop: `1px solid ${tk.line}` }}>
-            {sessions.map((s, i) => (
-              <div key={i} style={{ background: tk.card, borderBottom: `1px solid ${isPBRow(s) ? tk.gold : tk.line}`, padding: '14px 0' }}>
+            {sessions.map((s) => (
+              <div key={s.id} style={{ background: tk.card, borderBottom: `1px solid ${isPBRow(s) ? tk.gold : tk.line}`, padding: '14px 0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                   <span style={{ fontSize: 14, fontWeight: 500, color: tk.ink }}>
                     {partsOfDateKey(s.date).year}/{mdLabel(s.date)}

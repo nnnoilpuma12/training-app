@@ -93,7 +93,7 @@ const SEED: SeedExercise[] = [
   { name: 'インクラインベンチプレス', reading: 'インクラインベンチプレス', muscle: '胸', weightStep: 2.5, history: [] },
   // 有酸素（FR-CARDIO-01）。時間×距離を1本記録する種目。
   {
-    name: 'ランニング', reading: 'らんにんぐ', type: '有酸素',
+    name: 'ランニング', reading: 'ランニング', type: '有酸素',
     history: [
       { daysAgo: 21, cardio: { durationSec: 30 * 60, distanceKm: 5 } },
       { daysAgo: 14, cardio: { durationSec: 32 * 60, distanceKm: 5.5 } },

@@ -36,7 +36,7 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
       <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}`, position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink }}>カレンダー</h1>
         <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
-          今月は <b style={{ color: tk.ink, fontWeight: 600 }}>{cnt}日</b> トレーニングしました
+          {m + 1}月は <b style={{ color: tk.ink, fontWeight: 600 }}>{cnt}日</b> トレーニングしました
         </div>
       </div>
 
@@ -102,10 +102,10 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
           </div>
         ) : (
           <div style={{ borderTop: `1px solid ${tk.line}` }}>
-            {dayRecords.map((r, i) => {
+            {dayRecords.map((r) => {
               const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
               return (
-                <div key={i} style={{ display: 'flex', alignItems: 'stretch', borderBottom: `1px solid ${tk.line}` }}>
+                <div key={r.sess.id} style={{ display: 'flex', alignItems: 'stretch', borderBottom: `1px solid ${tk.line}` }}>
                   <button
                     onClick={() => onEdit(r.ex, r.sess)}
                     style={{

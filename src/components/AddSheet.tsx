@@ -38,6 +38,9 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
   if (!open) return null
 
   const isCardio = type === '有酸素'
+  // 記録がある種目のタイプ変更は不可（FR-CARDIO-01）。既存セッションの計測軸
+  // （sets / cardio）と食い違い、一覧・推移の表示が壊れるため。
+  const typeLocked = !!edit && edit.history.length > 0
   const submit = () =>
     onAdd(
       isCardio
@@ -83,11 +86,12 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
           }}
         />
         <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>種類</div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: typeLocked ? 8 : 20 }}>
           {TYPES.map((t) => (
             <button
               key={t}
               onClick={() => setType(t)}
+              disabled={typeLocked}
               style={{
                 flex: 1,
                 height: 48,
@@ -96,12 +100,18 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
                 fontWeight: 500,
                 background: type === t ? tk.accentForBtn : tk.cardSoft,
                 color: type === t ? tk.onAccentBtn : tk.ink,
+                opacity: typeLocked && type !== t ? 0.4 : 1,
               }}
             >
               {t}
             </button>
           ))}
         </div>
+        {typeLocked && (
+          <div style={{ fontSize: 12, color: tk.inkFaint, fontWeight: 400, marginBottom: 20, lineHeight: 1.5 }}>
+            記録がある種目の種類は変更できません。
+          </div>
+        )}
         {!isCardio && (
           <>
             <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>

@@ -8,13 +8,17 @@ export function est1RM(weight: number, reps: number): number {
   return Math.round(weight * (1 + reps / 30) * 10) / 10
 }
 
-/** セッションのトップ1RM（全セット中の推定1RM 最大。要件 BL-02）。 */
+/** セッションのトップ1RM（全セット中の推定1RM 最大。要件 BL-02）。
+ *  セットが空（有酸素セッション等）のときは 0（-Infinity を漏らさない）。 */
 export function sessionTop1RM(sets: SetEntry[]): number {
+  if (sets.length === 0) return 0
   return Math.max(...sets.map((s) => est1RM(s.weight, s.reps)))
 }
 
-/** セッションの代表セット（推定1RM が最大のセット。要件 BL-03）。 */
-export function sessionBest(sets: SetEntry[]): SetEntry {
+/** セッションの代表セット（推定1RM が最大のセット。要件 BL-03）。
+ *  セットが空（有酸素セッション等）のときは null。 */
+export function sessionBest(sets: SetEntry[]): SetEntry | null {
+  if (sets.length === 0) return null
   let best = sets[0]
   for (const s of sets) {
     if (est1RM(s.weight, s.reps) > est1RM(best.weight, best.reps)) best = s
