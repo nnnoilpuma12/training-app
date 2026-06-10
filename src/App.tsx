@@ -6,6 +6,7 @@ import { todayKey } from '@/lib/time'
 import { BottomNav } from '@/components/BottomNav'
 import { AddSheet } from '@/components/AddSheet'
 import { ConfirmSheet } from '@/components/ConfirmSheet'
+import { DayCopySheet } from '@/components/DayCopySheet'
 import { TodayLogScreen } from '@/features/TodayLogScreen'
 import { PickerScreen } from '@/features/PickerScreen'
 import { RecordScreen } from '@/features/RecordScreen'
@@ -42,6 +43,10 @@ export default function App() {
     closeAdd,
     askDelete,
     cancelDelete,
+    copyFrom,
+    askCopyDay,
+    cancelCopyDay,
+    copyDay,
     liveEx,
     openRecord,
     backFromRecord,
@@ -163,6 +168,7 @@ export default function App() {
           }}
           onEdit={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'calendar' })}
           onAskDelete={askDelete}
+          onAskCopy={askCopyDay}
         />
       )
     }
@@ -214,6 +220,7 @@ export default function App() {
           </div>
           <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} />
           <ConfirmSheet data={confirmDel} tk={tk} onConfirm={confirmRemove} onClose={cancelDelete} />
+          <DayCopySheet fromDate={copyFrom} exercises={exercises} tk={tk} onClose={cancelCopyDay} onCopy={(to) => void copyDay(to)} />
           {error && (
             <div
               role="alert"

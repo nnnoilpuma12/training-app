@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { est1RM, exercisePB, sessionBest, sessionOnDate } from '@/domain'
+import { est1RM, exercisePB, logForDate, sessionBest, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
@@ -14,6 +14,7 @@ import {
   updateCardioSession,
   deleteSession,
   reorderSessions,
+  copyDaySessions,
   type NewExerciseInput,
   type ExercisePatch,
 } from '@/data/repository'
@@ -54,6 +55,8 @@ interface AppState {
   calSel: DateKey
   confirmDel: ConfirmDelete | null
   addOpen: boolean
+  /** 日コピーのコピー元日付（null ならシート非表示。FUT 日コピー）。 */
+  copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
   error: string | null
 
@@ -67,6 +70,10 @@ interface AppState {
   closeAdd: () => void
   askDelete: (ex: Exercise, sess: Session) => void
   cancelDelete: () => void
+  askCopyDay: (date: DateKey) => void
+  cancelCopyDay: () => void
+  /** copyFrom の日の全記録を toDate へ丸ごと追加コピーする（FUT 日コピー）。 */
+  copyDay: (toDate: DateKey) => Promise<void>
   clearError: () => void
 
   /** 最新の exercises から同 id の種目を引く（保存後の再読込でも崩れないように）。 */
@@ -114,6 +121,7 @@ export const useAppStore = create<AppState>((set, get) => {
     calSel: todayKey(),
     confirmDel: null,
     addOpen: false,
+    copyFrom: null,
     error: null,
 
     init: () => {
@@ -138,6 +146,8 @@ export const useAppStore = create<AppState>((set, get) => {
     closeAdd: () => set({ addOpen: false }),
     askDelete: (ex, sess) => set({ confirmDel: { ex, sess } }),
     cancelDelete: () => set({ confirmDel: null }),
+    askCopyDay: (date) => set({ copyFrom: date }),
+    cancelCopyDay: () => set({ copyFrom: null }),
     clearError: () => set({ error: null }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
@@ -226,6 +236,30 @@ export const useAppStore = create<AppState>((set, get) => {
     reorderDay: (orderedIds) =>
       guard('並び替えの保存に失敗しました。', async () => {
         await reorderSessions(orderedIds)
+        await get().reload()
+      }),
+
+    copyDay: (toDate) =>
+      guard('コピーに失敗しました。もう一度お試しください。', async () => {
+        const from = get().copyFrom
+        if (!from || from === toDate) return
+        // 表示順（logForDate）のままコピーする。assemble 済みを使うので
+        // 論理削除された種目のセッションは自然に除外される。
+        const entries = logForDate(get().exercises, from)
+        if (entries.length === 0) {
+          set({ copyFrom: null })
+          return
+        }
+        await copyDaySessions(
+          entries.map(({ ex, sess }) =>
+            sess.cardio
+              ? { exerciseId: ex.id, sets: [], cardio: sess.cardio }
+              : { exerciseId: ex.id, sets: sess.sets },
+          ),
+          toDate,
+        )
+        // コピー先へジャンプして結果をその場で見せる（完了フィードバック）。
+        set({ copyFrom: null, calSel: toDate })
         await get().reload()
       }),
 

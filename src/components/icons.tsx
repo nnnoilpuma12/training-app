@@ -58,4 +58,7 @@ export const Ic = {
   upload: (c: string, s = 22) => (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 20h16" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
   ),
+  copy: (c: string, s = 22) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="12" height="12" rx="2" stroke={c} strokeWidth="2" /><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" stroke={c} strokeWidth="2" strokeLinecap="round" /></svg>
+  ),
 }
