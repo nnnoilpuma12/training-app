@@ -15,8 +15,9 @@ export default defineConfig({
         description:
           '重さ×回数をセット単位で記録し、伸びを可視化するローカルファースト筋トレ記録アプリ',
         lang: 'ja',
-        theme_color: '#2f5fd0',
-        background_color: '#faf9f7',
+        // モノクロ設計（DESIGN.md）に合わせる。index.html の theme-color とも一致させる。
+        theme_color: '#111111',
+        background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

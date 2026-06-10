@@ -15,6 +15,7 @@ import { Ic } from '@/components/icons'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { SwipeRow } from '@/components/SwipeRow'
+import { HistoryCopySheet } from '@/components/HistoryCopySheet'
 
 interface RecordScreenProps {
   ex: Exercise
@@ -23,7 +24,7 @@ interface RecordScreenProps {
   editSession?: Session
   date?: string
   onBack: () => void
-  onSave: (sets: SetEntry[]) => void
+  onSave: (sets: SetEntry[]) => Promise<void> | void
 }
 
 type PadTarget = { k: number; field: 'weight' | 'reps' } | null
@@ -52,15 +53,21 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
     initialSetsForDate(ex, recDate, editSession).map((s) => ({ ...s, _k: newKey(), _dirty: isEdit })),
   )
   const [pad, setPad] = useState<PadTarget>(null)
+  const [copyOpen, setCopyOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
   const step = ex.weightStep
+  const copyable = ex.history.some((s) => s.id !== editSession?.id)
 
   // 削除マーク済み（折りたたみ中）を除いた「生きている」行。保存・件数判定・
   // 行番号・前回値参照はすべてこちらを使う（tombstone 行が紛れ込まないように）。
   const alive = sets.filter((s) => !s._removed)
   const aliveIdx = new Map(alive.map((s, i) => [s._k, i]))
 
-  const upd = (k: number, field: 'weight' | 'reps', v: number) =>
-    setSets((s) => s.map((x) => (x._k === k ? { ...x, [field]: v, _dirty: true } : x)))
+  // 回数は1以上の整数、重さは0以上に正規化（NumberPad の自由入力対策。FR-REC-02）。
+  const upd = (k: number, field: 'weight' | 'reps', v: number) => {
+    const val = field === 'reps' ? Math.max(1, Math.round(v)) : Math.max(0, v)
+    setSets((s) => s.map((x) => (x._k === k ? { ...x, [field]: val, _dirty: true } : x)))
+  }
   const addSet = () =>
     setSets((s) => {
       const live = s.filter((x) => !x._removed)
@@ -80,9 +87,16 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
 
   // 保存対象：何も触っていなければ全行（前回どおり記録）、触ったら最後に触れた行まで。
   // 末尾の未操作プリセット行だけ落とし、前回値と同値のまま実施した中間行は残す。
-  const handleSave = () => {
-    const lastDirty = alive.reduce((m, s, i) => (s._dirty ? i : m), -1)
-    onSave(lastDirty < 0 ? alive : alive.slice(0, lastDirty + 1))
+  // 連打による同日重複登録を防ぐため、書込完了まで再実行をブロックする（FR-REC-09）。
+  const handleSave = async () => {
+    if (saving) return
+    setSaving(true)
+    try {
+      const lastDirty = alive.reduce((m, s, i) => (s._dirty ? i : m), -1)
+      await onSave(lastDirty < 0 ? alive : alive.slice(0, lastDirty + 1))
+    } finally {
+      setSaving(false)
+    }
   }
 
   const layout = settings.recordLayout
@@ -245,6 +259,27 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
               ? '前回の数値が入っています。伸びたぶんだけ＋を押してください。'
               : '数値を入力して保存しましょう。'}
         </div>
+        {copyable && (
+          <button
+            data-nodrag
+            onClick={() => setCopyOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              marginBottom: 10,
+              padding: '7px 14px',
+              borderRadius: 9999,
+              border: `1px solid ${tk.line}`,
+              background: 'transparent',
+              color: tk.inkSoft,
+              fontSize: 13,
+              fontWeight: 500,
+            }}
+          >
+            {Ic.cal(tk.inkSoft, 14)} 過去の記録からコピー
+          </button>
+        )}
         <div style={{ borderTop: `1px solid ${tk.line}` }}>
           {body}
         </div>
@@ -281,7 +316,8 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
       >
         <button
           data-nodrag
-          onClick={handleSave}
+          onClick={() => void handleSave()}
+          disabled={saving}
           style={{
             width: '100%',
             height: 48,
@@ -291,9 +327,10 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
             fontSize: 16,
             fontWeight: 500,
             letterSpacing: '0.01em',
+            opacity: saving ? 0.6 : 1,
           }}
         >
-          {isEdit ? '更新する' : '保存する'}
+          {saving ? '保存中…' : isEdit ? '更新する' : '保存する'}
         </button>
       </div>
       <NumberPad
@@ -304,6 +341,14 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
         onInput={(n) => pad && upd(pad.k, pad.field, n)}
         onClose={() => setPad(null)}
         tk={tk}
+      />
+      <HistoryCopySheet
+        open={copyOpen}
+        ex={ex}
+        tk={tk}
+        excludeId={editSession?.id}
+        onClose={() => setCopyOpen(false)}
+        onPick={(session) => setSets(session.sets.map((s) => ({ ...s, _k: newKey(), _dirty: true })))}
       />
     </div>
   )

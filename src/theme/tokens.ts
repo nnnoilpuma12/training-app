@@ -20,8 +20,8 @@ export interface Tokens {
   font: string
 }
 
+/** モノクロ設計（DESIGN.md）: パレットは dark/light の2択で、アクセント色設定は持たない。 */
 export interface TokenInput {
-  accent: string
   dark: boolean
   font: FontKey
 }

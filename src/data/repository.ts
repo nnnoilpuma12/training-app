@@ -164,3 +164,36 @@ export async function reorderSessions(orderedIds: string[]): Promise<void> {
     )
   })
 }
+
+/** 日コピーで複製する1件分の入力（コピー元セッションの計測値のみ）。 */
+export interface SessionCopyItem {
+  exerciseId: string
+  sets: SetEntry[]
+  /** 有酸素のみ。筋トレでは未設定。 */
+  cardio?: CardioEntry
+}
+
+/**
+ * 複数セッションを指定日へ一括追加（FUT 日コピー）。
+ * createdAt を 1ms ずつずらして items の相対順序を保つ（logForDate の
+ * createdAt タイブレークで「やった順」が再現される）。order は付けない
+ * ため、コピー先に既存の並びがあればその後ろへ続く。bulkAdd で
+ * 途中失敗時に中途半端なコピーが残らない。
+ */
+export async function copyDaySessions(items: SessionCopyItem[], date: DateKey): Promise<void> {
+  const base = Date.now()
+  const rows: SessionRow[] = items.map((it, i) => {
+    const ts = new Date(base + i).toISOString()
+    return {
+      id: uuid(),
+      exerciseId: it.exerciseId,
+      date,
+      sets: cleanSets(it.sets),
+      ...(it.cardio ? { cardio: cleanCardio(it.cardio) } : {}),
+      createdAt: ts,
+      updatedAt: ts,
+      deletedAt: null,
+    }
+  })
+  await db.sessions.bulkAdd(rows)
+}

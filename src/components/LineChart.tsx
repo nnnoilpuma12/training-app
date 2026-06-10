@@ -9,8 +9,9 @@ interface LineChartProps {
   h?: number
 }
 
-/** 推定1RM の折れ線グラフ（FR-DET-02）。 */
-export function LineChart({ history, tk, w = 320, h = 180 }: LineChartProps) {
+/** 推定1RM の折れ線グラフ（FR-DET-02）。セットが空のセッションは描画対象外。 */
+export function LineChart({ history: rawHistory, tk, w = 320, h = 180 }: LineChartProps) {
+  const history = rawHistory.filter((s) => s.sets.length > 0)
   if (history.length === 0) return null
   const pts = history.map((s) => sessionTop1RM(s.sets))
   const labels = history.map((s) => mdLabel(s.date))

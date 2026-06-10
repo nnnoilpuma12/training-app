@@ -34,9 +34,13 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
           if (isCardio) {
             summary = last.cardio ? `最新 ${cardioLabel(last.cardio)}` : '最新 —'
           } else {
-            const pb = exercisePB(e)!
+            // セットが空のセッションしか無い場合（タイプ変更後の旧データ等）に備えてガード。
+            const pb = exercisePB(e)
             const top = sessionBest(last.sets)
-            summary = `最新 ${top.weight}kg × ${top.reps} · ベスト ${pb.weight}kg × ${pb.reps}`
+            summary =
+              top && pb
+                ? `最新 ${top.weight}kg × ${top.reps} · ベスト ${pb.weight}kg × ${pb.reps}`
+                : '最新 —'
           }
           return (
             <button

@@ -24,7 +24,7 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
   const orderRef = useRef(order)
   orderRef.current = order
   const rows = useRef(new Map<string, HTMLDivElement>())
-  const drag = useRef<{ key: string; grabY: number; index: number } | null>(null)
+  const drag = useRef<{ key: string; grabY: number; index: number; moved: boolean } | null>(null)
 
   const setRef = (key: string) => (el: HTMLDivElement | null) => {
     if (el) rows.current.set(key, el)
@@ -34,7 +34,7 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
   const down = (key: string) => (e: ReactPointerEvent<HTMLDivElement>) => {
     const index = orderRef.current.findIndex((it) => keyOf(it) === key)
     if (index < 0) return
-    drag.current = { key, grabY: e.clientY, index }
+    drag.current = { key, grabY: e.clientY, index, moved: false }
     setDragKey(key)
     setDy(0)
     e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -58,6 +58,7 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
         ;[next[d.index], next[d.index + 1]] = [next[d.index + 1], next[d.index]]
         d.grabY += below.offsetHeight
         d.index += 1
+        d.moved = true
         setOrder(next)
       }
     }
@@ -68,6 +69,7 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
         ;[next[d.index], next[d.index - 1]] = [next[d.index - 1], next[d.index]]
         d.grabY -= above.offsetHeight
         d.index -= 1
+        d.moved = true
         setOrder(next)
       }
     }
@@ -76,10 +78,12 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
 
   const up = () => {
     if (!drag.current) return
+    const moved = drag.current.moved
     drag.current = null
     setDragKey(null)
     setDy(0)
-    onReorder(orderRef.current.map(keyOf))
+    // 実際に並びが変わったときだけ保存（タップしただけで DB 書込しない）。
+    if (moved) onReorder(orderRef.current.map(keyOf))
   }
 
   return (

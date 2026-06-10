@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Exercise, Session } from '@/domain/types'
 import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA, cardioLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
@@ -21,8 +21,20 @@ interface TodayLogScreenProps {
 export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
   const [reorder, setReorder] = useState(false)
-  const isToday = viewDate === todayKey()
-  const canNext = viewDate !== todayKey()
+  // 「今日」が日付を跨いで陳腐化しないよう、復帰時（PWA がフォアグラウンドに
+  // 戻ったとき）に再評価する。
+  const [today, setToday] = useState(() => todayKey())
+  useEffect(() => {
+    const refresh = () => setToday(todayKey())
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+  const isToday = viewDate === today
+  const canNext = viewDate !== today
   const log = useMemo(() => logForDate(exercises, viewDate), [exercises, viewDate])
   const chips = useMemo(
     () =>
@@ -35,7 +47,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
 
   const shift = (n: number) => {
     const next = shiftDateKey(viewDate, n)
-    if (next <= todayKey()) {
+    if (next <= today) {
       setViewDate(next)
       setReorder(false)
     }
@@ -204,10 +216,10 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
             />
           ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0, borderTop: `1px solid ${tk.line}` }}>
-            {log.map((r, i) => {
+            {log.map((r) => {
               const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
               return (
-                <div key={i} style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: `1px solid ${tk.line}` }}>
+                <div key={r.sess.id} style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: `1px solid ${tk.line}` }}>
                   <button
                     onClick={() => onEditSession(r.ex, r.sess)}
                     style={{

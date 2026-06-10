@@ -31,6 +31,9 @@ describe('sessionTop1RM (BL-02)', () => {
   it('全セット中の最大推定1RM', () => {
     expect(sessionTop1RM([{ weight: 60, reps: 8 }, { weight: 60, reps: 6 }])).toBe(76)
   })
+  it('空セット（有酸素セッション等）は 0（-Infinity を漏らさない）', () => {
+    expect(sessionTop1RM([])).toBe(0)
+  })
 })
 
 describe('sessionBest (BL-03)', () => {
@@ -41,6 +44,9 @@ describe('sessionBest (BL-03)', () => {
       { weight: 52.5, reps: 8 },
     ])
     expect(best).toEqual({ weight: 55, reps: 8 })
+  })
+  it('空セット（有酸素セッション等）は null', () => {
+    expect(sessionBest([])).toBeNull()
   })
 })
 

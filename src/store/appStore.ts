@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { est1RM, exercisePB, sessionBest, sessionOnDate } from '@/domain'
+import { est1RM, exercisePB, logForDate, sessionBest, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
@@ -14,6 +14,7 @@ import {
   updateCardioSession,
   deleteSession,
   reorderSessions,
+  copyDaySessions,
   type NewExerciseInput,
   type ExercisePatch,
 } from '@/data/repository'
@@ -54,6 +55,10 @@ interface AppState {
   calSel: DateKey
   confirmDel: ConfirmDelete | null
   addOpen: boolean
+  /** 日コピーのコピー元日付（null ならシート非表示。FUT 日コピー）。 */
+  copyFrom: DateKey | null
+  /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
+  error: string | null
 
   /** 起動時: persist 要求 → 初回投入 → 読込（ARC-01: ローカルが正）。 */
   init: () => Promise<void>
@@ -65,6 +70,11 @@ interface AppState {
   closeAdd: () => void
   askDelete: (ex: Exercise, sess: Session) => void
   cancelDelete: () => void
+  askCopyDay: (date: DateKey) => void
+  cancelCopyDay: () => void
+  /** copyFrom の日の全記録を toDate へ丸ごと追加コピーする（FUT 日コピー）。 */
+  copyDay: (toDate: DateKey) => Promise<void>
+  clearError: () => void
 
   /** 最新の exercises から同 id の種目を引く（保存後の再読込でも崩れないように）。 */
   liveEx: (ex: Exercise) => Exercise
@@ -92,6 +102,16 @@ export const useAppStore = create<AppState>((set, get) => {
     get().go(null, 'back')
   }
 
+  /** IndexedDB 書込を含む操作の共通ガード。失敗を握り潰さずバナーで知らせる（NFR系）。 */
+  const guard = async (msg: string, fn: () => Promise<void>): Promise<void> => {
+    try {
+      await fn()
+    } catch (e) {
+      console.error(e)
+      set({ error: msg })
+    }
+  }
+
   return {
     exercises: [],
     ready: false,
@@ -101,6 +121,8 @@ export const useAppStore = create<AppState>((set, get) => {
     calSel: todayKey(),
     confirmDel: null,
     addOpen: false,
+    copyFrom: null,
+    error: null,
 
     init: () => {
       if (initPromise) return initPromise
@@ -124,6 +146,9 @@ export const useAppStore = create<AppState>((set, get) => {
     closeAdd: () => set({ addOpen: false }),
     askDelete: (ex, sess) => set({ confirmDel: { ex, sess } }),
     cancelDelete: () => set({ confirmDel: null }),
+    askCopyDay: (date) => set({ copyFrom: date }),
+    cancelCopyDay: () => set({ copyFrom: null }),
+    clearError: () => set({ error: null }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
 
@@ -148,97 +173,128 @@ export const useAppStore = create<AppState>((set, get) => {
       }
     },
 
-    save: async (ex, sets) => {
-      const v = get().view
-      const editId = v?.editSession?.id
-      const date = v?.date ?? todayKey()
-
-      // 既存セッションの上書き（日付・id 据え置き。FR-REC-09）。
-      if (editId) {
-        await updateSession(editId, sets)
-        await get().reload()
-        returnAfter()
-        return
-      }
-
-      // 新規保存＋自己ベスト判定（BL-05）。
-      const prevPB = exercisePB(ex)
-      const best = sessionBest(sets)
-      const isPB = !prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001
-      await addSession(ex.id, date, sets)
-      await get().reload()
-
-      // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
-      const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
-      if (celebrate) {
-        const live = get().liveEx(ex)
-        get().go({
-          screen: 'save',
-          result: { ex: live, pb: isPB ? { weight: best.weight, reps: best.reps } : null },
-        })
-      } else {
-        returnAfter()
-      }
-    },
-
-    saveCardio: async (ex, cardio) => {
-      const v = get().view
-      const editId = v?.editSession?.id
-      const date = v?.date ?? todayKey()
-
-      if (editId) {
-        await updateCardioSession(editId, cardio)
-        await get().reload()
-        returnAfter()
-        return
-      }
-
-      await addCardioSession(ex.id, date, cardio)
-      await get().reload()
-
-      // 当日かつ通常追加のみ完了画面へ（有酸素は PB 演出なし＝pb:null）。
-      const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
-      if (celebrate) {
-        const live = get().liveEx(ex)
-        get().go({ screen: 'save', result: { ex: live, pb: null } })
-      } else {
-        returnAfter()
-      }
-    },
-
-    reorderDay: async (orderedIds) => {
-      await reorderSessions(orderedIds)
-      await get().reload()
-    },
-
-    confirmRemove: async () => {
-      const cd = get().confirmDel
-      if (!cd) return
-      await deleteSession(cd.sess.id)
-      set({ confirmDel: null })
-      await get().reload()
-    },
-
-    createExercise: async (input) => {
-      const id = await addExercise(input)
-      await get().reload()
-      const ex = get().exercises.find((e) => e.id === id)
-      set({ addOpen: false })
-      if (ex) {
+    save: (ex, sets) =>
+      guard('保存に失敗しました。もう一度お試しください。', async () => {
         const v = get().view
-        get().go({ screen: 'record', ex, date: v?.date, from: 'picker', origin: v?.origin })
-      }
-    },
+        const editId = v?.editSession?.id
+        const date = v?.date ?? todayKey()
 
-    editExercise: async (id, patch) => {
-      await updateExercise(id, patch)
-      await get().reload()
-    },
+        // 既存セッションの上書き（日付・id 据え置き。FR-REC-09）。
+        if (editId) {
+          await updateSession(editId, sets)
+          await get().reload()
+          returnAfter()
+          return
+        }
 
-    removeExercise: async (id) => {
-      await deleteExercise(id)
-      await get().reload()
-      get().go(null, 'back')
-    },
+        // 新規保存＋自己ベスト判定（BL-05）。best が null（空セット）なら PB 演出なし。
+        const prevPB = exercisePB(ex)
+        const best = sessionBest(sets)
+        const isPB = !!best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)
+        await addSession(ex.id, date, sets)
+        await get().reload()
+
+        // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
+        const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
+        if (celebrate) {
+          const live = get().liveEx(ex)
+          get().go({
+            screen: 'save',
+            result: { ex: live, pb: isPB && best ? { weight: best.weight, reps: best.reps } : null },
+          })
+        } else {
+          returnAfter()
+        }
+      }),
+
+    saveCardio: (ex, cardio) =>
+      guard('保存に失敗しました。もう一度お試しください。', async () => {
+        const v = get().view
+        const editId = v?.editSession?.id
+        const date = v?.date ?? todayKey()
+
+        if (editId) {
+          await updateCardioSession(editId, cardio)
+          await get().reload()
+          returnAfter()
+          return
+        }
+
+        await addCardioSession(ex.id, date, cardio)
+        await get().reload()
+
+        // 当日かつ通常追加のみ完了画面へ（有酸素は PB 演出なし＝pb:null）。
+        const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
+        if (celebrate) {
+          const live = get().liveEx(ex)
+          get().go({ screen: 'save', result: { ex: live, pb: null } })
+        } else {
+          returnAfter()
+        }
+      }),
+
+    reorderDay: (orderedIds) =>
+      guard('並び替えの保存に失敗しました。', async () => {
+        await reorderSessions(orderedIds)
+        await get().reload()
+      }),
+
+    copyDay: (toDate) =>
+      guard('コピーに失敗しました。もう一度お試しください。', async () => {
+        const from = get().copyFrom
+        if (!from || from === toDate) return
+        // 表示順（logForDate）のままコピーする。assemble 済みを使うので
+        // 論理削除された種目のセッションは自然に除外される。
+        const entries = logForDate(get().exercises, from)
+        if (entries.length === 0) {
+          set({ copyFrom: null })
+          return
+        }
+        await copyDaySessions(
+          entries.map(({ ex, sess }) =>
+            sess.cardio
+              ? { exerciseId: ex.id, sets: [], cardio: sess.cardio }
+              : { exerciseId: ex.id, sets: sess.sets },
+          ),
+          toDate,
+        )
+        // コピー先へジャンプして結果をその場で見せる（完了フィードバック）。
+        set({ copyFrom: null, calSel: toDate })
+        await get().reload()
+      }),
+
+    confirmRemove: () =>
+      guard('削除に失敗しました。もう一度お試しください。', async () => {
+        const cd = get().confirmDel
+        if (!cd) return
+        await deleteSession(cd.sess.id)
+        set({ confirmDel: null })
+        await get().reload()
+      }),
+
+    createExercise: (input) =>
+      guard('種目の追加に失敗しました。', async () => {
+        const id = await addExercise(input)
+        await get().reload()
+        const ex = get().exercises.find((e) => e.id === id)
+        set({ addOpen: false })
+        if (ex) {
+          const v = get().view
+          get().go({ screen: 'record', ex, date: v?.date, from: 'picker', origin: v?.origin })
+        }
+      }),
+
+    editExercise: (id, patch) =>
+      guard('種目の更新に失敗しました。', async () => {
+        await updateExercise(id, patch)
+        await get().reload()
+      }),
+
+    removeExercise: (id) =>
+      guard('種目の削除に失敗しました。', async () => {
+        await deleteExercise(id)
+        await get().reload()
+        get().go(null, 'back')
+      }),
   }
 })
