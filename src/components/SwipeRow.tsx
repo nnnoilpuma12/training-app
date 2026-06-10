@@ -7,19 +7,22 @@ interface SwipeRowProps {
   children: ReactNode
   canDelete: boolean
   onDelete: () => void
+  /** 親が削除マーク済みの行（折りたたみアニメーション表示中）。 */
+  removing?: boolean
   tk: Tokens
 }
 
 /** 左スワイプで削除（セットが2件以上のときのみ。FR-REC-07）。
- *  削除は即時に onDelete を呼ぶ。遅延（setTimeout）させると「見た目は消えたが
- *  state には残っている」時間窓ができ、その間の保存で消したはずのセットが
- *  記録されるバグになるため、視覚と state を常に一致させる。 */
-export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
+ *  削除は即時に onDelete を呼び、親が state に削除マークを付ける（楽観的更新）。
+ *  ここで遅延させると「見た目は消えたが state には残っている」時間窓ができ、
+ *  その間の保存で消したはずのセットが記録されるバグになる。折りたたみ
+ *  アニメーションは親制御の removing prop による見た目だけの演出。 */
+export function SwipeRow({ children, canDelete, onDelete, removing = false, tk }: SwipeRowProps) {
   const [tx, setTx] = useState(0)
   const st = useRef({ x: 0, y: 0, drag: false, decided: false })
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!canDelete) return
+    if (!canDelete || removing) return
     if ((e.target as HTMLElement).closest('[data-nodrag]')) return
     st.current = { x: e.clientX, y: e.clientY, drag: false, decided: false }
     e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -48,8 +51,11 @@ export function SwipeRow({ children, canDelete, onDelete, tk }: SwipeRowProps) {
     <div
       style={{
         position: 'relative',
+        maxHeight: removing ? 0 : 220,
+        opacity: removing ? 0 : 1,
         overflow: 'hidden',
-        marginBottom: 'var(--rowgap)',
+        transition: 'max-height .2s ease, opacity .2s ease',
+        marginBottom: removing ? 0 : 'var(--rowgap)',
       }}
     >
       <div
