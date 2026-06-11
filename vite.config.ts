@@ -2,8 +2,32 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
+import { execSync } from 'node:child_process'
+
+// 設定画面に表示するビルド識別子（端末がどの版を動かしているかの切り分け用）。
+// Vercel ビルドでは VERCEL_GIT_COMMIT_SHA、ローカルでは git から取る。
+const commit =
+  process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ??
+  (() => {
+    try {
+      return execSync('git rev-parse --short HEAD').toString().trim()
+    } catch {
+      return 'dev'
+    }
+  })()
+const builtAt = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+}).format(new Date())
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(`${commit} · ${builtAt}`),
+  },
   plugins: [
     react(),
     VitePWA({

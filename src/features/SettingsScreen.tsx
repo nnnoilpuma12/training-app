@@ -171,6 +171,13 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
             {status.msg}
           </div>
         )}
+
+        {/* どの版・どの配信元を動かしているかの切り分け用（サポート時に読み上げてもらう） */}
+        <div style={{ marginTop: 32, fontSize: 11, color: tk.inkFaint, textAlign: 'center', letterSpacing: '0.02em' }}>
+          バージョン {__APP_VERSION__}
+          <br />
+          {location.host}
+        </div>
       </div>
 
       {pending && (
