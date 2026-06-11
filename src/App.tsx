@@ -34,6 +34,9 @@ export default function App() {
     addOpen,
     error,
     clearError,
+    updateReady,
+    applyUpdate,
+    dismissUpdate,
     init,
     reload,
     go,
@@ -244,6 +247,39 @@ export default function App() {
             >
               <span style={{ flex: 1 }}>{error}</span>
               <button onClick={clearError} aria-label="閉じる" style={{ color: '#fff', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+                閉じる
+              </button>
+            </div>
+          )}
+          {updateReady && !error && (
+            <div
+              role="status"
+              style={{
+                position: 'absolute',
+                top: 'calc(var(--safe-top) + 10px)',
+                left: 16,
+                right: 16,
+                zIndex: 80,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                background: tk.ink,
+                color: tk.bg,
+                fontSize: 13,
+                fontWeight: 500,
+                padding: '12px 16px',
+                borderRadius: 8,
+                animation: 'fadeUp .2s',
+              }}
+            >
+              <span style={{ flex: 1 }}>新しいバージョンがあります</span>
+              <button
+                onClick={applyUpdate}
+                style={{ color: tk.bg, fontSize: 13, fontWeight: 700, flexShrink: 0, textDecoration: 'underline' }}
+              >
+                更新
+              </button>
+              <button onClick={dismissUpdate} aria-label="閉じる" style={{ color: tk.bg, fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
                 閉じる
               </button>
             </div>

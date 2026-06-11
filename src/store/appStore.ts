@@ -59,6 +59,10 @@ interface AppState {
   copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
   error: string | null
+  /** 新しいバージョンの SW が waiting 中（true で更新バナー表示。src/pwa.ts が立てる）。 */
+  updateReady: boolean
+  /** 更新の適用（SKIP_WAITING → リロード）。src/pwa.ts が差し込む。 */
+  applyUpdate: () => void
 
   /** 起動時: persist 要求 → 初回投入 → 読込（ARC-01: ローカルが正）。 */
   init: () => Promise<void>
@@ -75,6 +79,8 @@ interface AppState {
   /** copyFrom の日の全記録を toDate へ丸ごと追加コピーする（FUT 日コピー）。 */
   copyDay: (toDate: DateKey) => Promise<void>
   clearError: () => void
+  /** 更新バナーを閉じる（適用はしない。次回検出時に再表示される）。 */
+  dismissUpdate: () => void
 
   /** 最新の exercises から同 id の種目を引く（保存後の再読込でも崩れないように）。 */
   liveEx: (ex: Exercise) => Exercise
@@ -123,6 +129,8 @@ export const useAppStore = create<AppState>((set, get) => {
     addOpen: false,
     copyFrom: null,
     error: null,
+    updateReady: false,
+    applyUpdate: () => {},
 
     init: () => {
       if (initPromise) return initPromise
@@ -149,6 +157,7 @@ export const useAppStore = create<AppState>((set, get) => {
     askCopyDay: (date) => set({ copyFrom: date }),
     cancelCopyDay: () => set({ copyFrom: null }),
     clearError: () => set({ error: null }),
+    dismissUpdate: () => set({ updateReady: false }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
 
