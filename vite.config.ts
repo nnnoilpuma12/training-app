@@ -7,8 +7,11 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // prompt 方式: 新版検出時にアプリ内バナーで知らせ、ユーザーのタップで適用する
+      // （autoUpdate だと適用が次回起動まで遅れ、PWA を閉じないユーザーに届かない）。
+      // 登録は src/pwa.ts（virtual:pwa-register）で行うため自動注入はしない。
+      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: '筋トレ記録',
         short_name: '筋トレ記録',
