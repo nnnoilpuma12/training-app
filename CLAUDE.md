@@ -12,10 +12,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm run dev          # Vite dev サーバ
-npm run build        # tsc --noEmit で型チェック → vite build
+npm run build        # tsc --noEmit で型チェック → vite build（Web/PWA 版）
 npm run typecheck    # 型チェックのみ
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
+npm run preview      # ビルド成果物のローカル確認
+
+# ネイティブ（Capacitor）配信。CAP_BUILD=1 で Service Worker を外してビルドする
+npm run build:native # tsc --noEmit && CAP_BUILD=1 vite build
+npm run cap:sync     # build:native → cap sync（dist を iOS/Android プロジェクトへ反映）
+npm run cap:ios      # cap:sync → Xcode を開く
+npm run cap:android  # cap:sync → Android Studio を開く
 ```
 
 単体テスト実行例:
@@ -47,7 +54,8 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 - **`src/data/repository.ts`** が IndexedDB アクセスの唯一の窓口。書込関数はここに集約。セットは保存時に `cleanSets()` で `{weight, reps}` のみに落とす（派生値を永続化しない）。
 - **`src/store/appStore.ts`** が単一の Zustand ストア。全アプリ状態と画面遷移を保持。書込のたびに `reload()` で全件再読込→再 assemble する（差分更新はしない）。`init()` は StrictMode 二重実行対策のため `initPromise` でガードし、起動時に persist 要求→初回シード→読込を一度だけ行う。
-- 画面遷移は `view: View | null` のオーバーレイ方式（`record`/`save`/`detail`/`picker`/`settings`）。`view` が null のときはタブ画面（`home`/`progress`/`calendar`）。`App.tsx` が `view`/`tab` を見て描画する単一の分岐点。
+- 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`home`/`progress`/`calendar`）。`App.tsx` が `view`/`tab` を見て描画する単一の分岐点。
+- **日コピー**（`copyFrom`/`askCopyDay`/`copyDay`）: ある日の全記録を別日へ丸ごと複製する。リポジトリ側は `copyDaySessions()`。UI は `DayCopySheet`、種目単位の履歴コピーは `HistoryCopySheet`。
 
 ### 設定とテーマ（appStore とは別系統）
 
@@ -56,7 +64,15 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 ### ドメイン計算
 
-`src/domain/calculations.ts`: 推定1RM は Epley 式 `weight × (1 + reps/30)`。「代表セット」「自己ベスト(PB)」は推定1RM 最大のセットで決まる。`src/domain/index.ts` が domain の集約 export。
+`src/domain/calculations.ts`: 推定1RM は Epley 式 `weight × (1 + reps/30)`。「代表セット」「自己ベスト(PB)」は推定1RM 最大のセットで決まる。`src/domain/selectors.ts` が画面向けの派生データ（PB・グラフ系列など）を組み立てる。`src/domain/index.ts` が domain の集約 export。
+
+### PWA とネイティブ配信（ビルド分岐に注意）
+
+同一の Web コードを 2 系統で配信する。分岐は `vite.config.ts` の環境変数 `CAP_BUILD` で行う。
+
+- **Web/PWA 版（既定）**: `vite-plugin-pwa` が Service Worker を生成し、アプリシェルを precache（完全オフライン起動。NFR-07 / ARC-05）。更新は **prompt 方式**: 新版検出時に `src/pwa.ts` が `appStore` の `updateReady` を立て、アプリ内バナーで通知 → ユーザーのタップ（`applyUpdate`）で `SKIP_WAITING` → リロード。`pwa.ts` は React の外（`main.tsx`）で一度だけ呼ぶ。定期チェック（1h 間隔）と復帰時チェックあり。
+- **ネイティブ版（Capacitor、`CAP_BUILD=1`）**: アセットを WebView にローカル同梱するため **Service Worker を生成しない**（precache 二重化・更新競合の回避）。設定は `capacitor.config.ts`（`webDir: 'dist'`、`appId` はストア登録後変更困難なので公開前に確定）。`virtual:pwa-register` は disable 時もスタブを提供するため `pwa.ts` の import は壊れない。
+- ビルド識別子 `__APP_VERSION__`（`commit · builtAt`）を `vite.config.ts` で注入し、設定画面に表示（更新トラブルの切り分け用）。
 
 ## Conventions
 
@@ -64,3 +80,11 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - `DESIGN.md` は Nike 風のデザインシステム定義（色・タイポ）。UI 変更時はこのトークンに従う。
 - スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。バックアップ形式（`src/data/backup.ts`）も `schemaVersion` を持つ。
 - 「セット」型は JS 組込 `Set` との衝突回避のため `SetEntry` と命名。
+
+## 参照ドキュメント
+
+- `要件定義書.md`: 要件トレーサビリティ ID の正本。
+- `ARCHITECTURE.md`: システムアーキテクチャ図（Mermaid）。
+- `DESIGN.md`: Nike 風デザインシステム（色・タイポ）。
+- `docs/NATIVE.md`: Capacitor ネイティブ配信の手順。
+- `docs/MONETIZATION.md`: 課金前提の収益化戦略。
