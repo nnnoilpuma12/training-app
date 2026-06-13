@@ -24,6 +24,11 @@ const builtAt = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
 }).format(new Date())
 
+// ネイティブ（Capacitor）ビルドかどうか。CAP_BUILD=1 のときはアセットを WebView に
+// ローカル同梱するため Service Worker を入れない（precache 二重化と更新競合を避ける）。
+// Web/PWA ビルド（既定）では従来どおり VitePWA を有効化する。
+const isCapacitorBuild = process.env.CAP_BUILD === '1'
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(`${commit} · ${builtAt}`),
@@ -31,6 +36,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // ネイティブ（Capacitor）ビルドでは SW を生成しない。disable でも
+      // virtual:pwa-register のスタブは提供されるため src/pwa.ts の import は壊れない。
+      disable: isCapacitorBuild,
       // prompt 方式: 新版検出時にアプリ内バナーで知らせ、ユーザーのタップで適用する
       // （autoUpdate だと適用が次回起動まで遅れ、PWA を閉じないユーザーに届かない）。
       // 登録は src/pwa.ts（virtual:pwa-register）で行うため自動注入はしない。
