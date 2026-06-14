@@ -68,7 +68,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
   )
 
   return (
-    <div style={{ background: tk.bg, minHeight: '100%' }}>
+    <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
@@ -78,6 +78,8 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>種目を選ぶ</h1>
       </div>
 
+      {/* ヘッダー以外は overflowY: auto でスクロール（オーバーレイ画面は自前でスクロール領域を持つ） */}
+      <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
       <div style={{ padding: '16px 18px 8px' }}>
         <SectionLabel
           tk={tk}
@@ -125,7 +127,8 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
           </div>
         ))
       )}
-      <div style={{ height: 12 }} />
+      <div style={{ height: 'calc(12px + var(--safe-bottom))' }} />
+      </div>
     </div>
   )
 }
