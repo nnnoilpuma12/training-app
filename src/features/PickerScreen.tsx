@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Exercise } from '@/domain/types'
-import { lastSession, sessionBest, mdLabel, cardioLabel } from '@/domain'
+import type { Exercise, Muscle } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
@@ -13,22 +12,59 @@ interface PickerScreenProps {
   onAdd: () => void
 }
 
+/**
+ * 部位グループの表示順。コンパウンド→アイソレーションのルーティンに沿って
+ * 「次の種目」を辿りやすいよう、部位（§3 の Muscle）順で並べる。
+ * 末尾の '有酸素'（種目タイプ）と 'その他'（部位未設定の筋トレ）は固定で最後。
+ */
+const GROUP_ORDER = ['胸', '背中', '肩', '脚', '腕', '腹', '有酸素', 'その他'] as const
+type GroupKey = (typeof GROUP_ORDER)[number]
+
+function groupKeyOf(e: Exercise): GroupKey {
+  if (e.type === '有酸素') return '有酸素'
+  return (e.muscle as Muscle | undefined) ?? 'その他'
+}
+
 export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScreenProps) {
   const [q, setQ] = useState('')
-  const recents = useMemo(
-    () =>
-      exercises
-        .filter((e) => e.history.length)
-        .sort((a, b) => lastSession(b)!.date.localeCompare(lastSession(a)!.date))
-        .slice(0, 3),
+
+  // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
+  const sorted = useMemo(
+    () => [...exercises].sort((a, b) => a.reading.localeCompare(b.reading, 'ja')),
     [exercises],
   )
-  const all = useMemo(
-    () =>
-      [...exercises]
-        .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
-        .filter((e) => !q || e.name.includes(q)),
-    [exercises, q],
+
+  // 検索中はフラット表示用に絞り込む。
+  const filtered = useMemo(() => sorted.filter((e) => !q || e.name.includes(q)), [sorted, q])
+
+  // 未検索時は部位ごとにグループ化（GROUP_ORDER 順、空グループは出さない）。
+  const groups = useMemo(() => {
+    const buckets = new Map<GroupKey, Exercise[]>()
+    for (const e of sorted) {
+      const k = groupKeyOf(e)
+      const arr = buckets.get(k)
+      if (arr) arr.push(e)
+      else buckets.set(k, [e])
+    }
+    return GROUP_ORDER.flatMap((k) => {
+      const items = buckets.get(k)
+      return items && items.length ? [[k, items] as const] : []
+    })
+  }, [sorted])
+
+  const row = (e: Exercise, i: number, showTag: boolean) => (
+    <button
+      key={e.id}
+      onClick={() => onPick(e)}
+      style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
+    >
+      {showTag && (
+        <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
+      )}
+      <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
+      {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
+      {Ic.chevR(tk.ghost, 16)}
+    </button>
   )
 
   return (
@@ -41,55 +77,6 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
         </div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>種目を選ぶ</h1>
       </div>
-
-      {recents.length > 0 && (
-        <div style={{ padding: '16px 18px 8px', borderBottom: `1px solid ${tk.line}` }}>
-          <SectionLabel tk={tk}>最近やった種目</SectionLabel>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {recents.map((e) => {
-              const last = lastSession(e)!
-              const summary =
-                e.type === '有酸素'
-                  ? last.cardio
-                    ? cardioLabel(last.cardio)
-                    : ''
-                  : (() => {
-                      const top = sessionBest(last.sets)
-                      return top ? `${top.weight}kg × ${top.reps}` : ''
-                    })()
-              return (
-                <button
-                  key={e.id}
-                  onClick={() => onPick(e)}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    background: 'transparent',
-                    border: 'none',
-                    borderTop: `1px solid ${tk.line}`,
-                    borderRadius: 0,
-                    padding: '14px 0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 14,
-                  }}
-                >
-                  <div style={{ width: 44, height: 44, background: tk.cardSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    {Ic.dumbbell(tk.ink, 22)}
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
-                    <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginTop: 2 }}>
-                      前回 {mdLabel(last.date)}{summary && ` · ${summary}`}
-                    </div>
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 500, color: tk.onAccentBtn, background: tk.accentForBtn, padding: '8px 18px', borderRadius: 9999, flexShrink: 0 }}>記録</div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
 
       <div style={{ padding: '16px 18px 8px' }}>
         <SectionLabel
@@ -113,28 +100,31 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
           />
         </div>
       </div>
-      <div style={{ padding: '0 18px 8px' }}>
-        <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 0, overflow: 'hidden' }}>
-          {all.map((e, i) => (
-            <button
-              key={e.id}
-              onClick={() => onPick(e)}
-              style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
-            >
-              <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
-              <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
-              {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
-              {Ic.chevR(tk.ghost, 16)}
-            </button>
-          ))}
-          {all.length === 0 && (
-            <div style={{ padding: '24px 16px', textAlign: 'center', color: tk.inkSoft }}>
-              <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
-              <button onClick={onAdd} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
-            </div>
-          )}
+
+      {q ? (
+        // 検索中はフラット表示（部位タグ付き）。
+        <div style={{ padding: '0 18px 8px' }}>
+          <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 0, overflow: 'hidden' }}>
+            {filtered.map((e, i) => row(e, i, true))}
+            {filtered.length === 0 && (
+              <div style={{ padding: '24px 16px', textAlign: 'center', color: tk.inkSoft }}>
+                <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
+                <button onClick={onAdd} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        // 未検索時は部位ごとにグループ表示（見出しが部位を示すのでタグは省く）。
+        groups.map(([label, items]) => (
+          <div key={label} style={{ padding: '0 18px 16px' }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: tk.inkSoft, letterSpacing: 0.4, padding: '0 2px 8px' }}>{label}</div>
+            <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 0, overflow: 'hidden' }}>
+              {items.map((e, i) => row(e, i, false))}
+            </div>
+          </div>
+        ))
+      )}
       <div style={{ height: 12 }} />
     </div>
   )
