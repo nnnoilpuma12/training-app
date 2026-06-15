@@ -26,10 +26,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* アプリ最外枠：viewport を確実にキャップ（dvh 非対応環境は 100vh フォールバック） */
+/* アプリ最外枠：viewport を確実にキャップ。
+   svh（最小ビューポート）で固定し、ツールバー表示時も最下段（BottomNav）を必ず収める。
+   dvh だとツールバー非表示時に lvh まで膨らみ、SW 更新リロード後に最下段が見切れる事故が出る。
+   dvh/svh 非対応環境は 100vh フォールバック。 */
 .app-root {
   height: 100vh;
-  height: 100dvh;
+  height: 100svh;
 }
 
 button {
