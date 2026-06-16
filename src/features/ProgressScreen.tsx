@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { Exercise } from '@/domain/types'
-import { exercisePB, sessionBest, lastSession, cardioLabel } from '@/domain'
+import { exercisePB, exerciseRepsPB, sessionBest, sessionTotalReps, lastSession, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MiniSpark } from '@/components/MiniSpark'
@@ -28,11 +28,18 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {tracked.map((e) => {
           // 有酸素はベスト/グラフが未定（FR-CARDIO-03）。最新の時間/距離のみ表示し MiniSpark は出さない。
+          // 回数のみは合計回数で要約・スパークを出す（FR-REPS-01）。
           const isCardio = e.type === '有酸素'
+          const isReps = e.type === '回数'
           const last = lastSession(e)!
           let summary: string
           if (isCardio) {
             summary = last.cardio ? `最新 ${cardioLabel(last.cardio)}` : '最新 —'
+          } else if (isReps) {
+            const best = exerciseRepsPB(e)
+            summary = last.sets.length
+              ? `最新 ${sessionTotalReps(last.sets)}回${best != null ? ` · ベスト ${best}回` : ''}`
+              : '最新 —'
           } else {
             // セットが空のセッションしか無い場合（タイプ変更後の旧データ等）に備えてガード。
             const pb = exercisePB(e)
@@ -64,7 +71,7 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
               </div>
               {!isCardio && (
                 <div style={{ flexShrink: 0 }}>
-                  <MiniSpark history={e.history} tk={tk} />
+                  <MiniSpark history={e.history} tk={tk} metric={isReps ? (s) => sessionTotalReps(s.sets) : undefined} />
                 </div>
               )}
               {Ic.chevR(tk.ghost, 16)}

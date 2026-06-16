@@ -85,7 +85,7 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {r.sess.sets.map((set, j) => (
                           <span key={j} style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 10px', borderRadius: 9999 }}>
-                            {set.weight}kg × {set.reps}
+                            {r.ex.type === '回数' ? `${set.reps}回` : `${set.weight}kg × ${set.reps}`}
                           </span>
                         ))}
                       </div>

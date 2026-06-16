@@ -23,6 +23,8 @@ interface RecordScreenProps {
   tk: Tokens
   editSession?: Session
   date?: string
+  /** 回数のみ種目（重さ欄を出さず回数だけ入力する。FR-REPS-01）。 */
+  repsOnly?: boolean
   onBack: () => void
   onSave: (sets: SetEntry[]) => Promise<void> | void
 }
@@ -43,7 +45,7 @@ type KeyedSet = SetEntry & { _k: number; _dirty: boolean; _removed?: boolean }
 /** 折りたたみアニメーション（SwipeRow の transition .2s）後に配列から消すまでの時間。 */
 const REMOVE_PURGE_MS = 240
 
-export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSave }: RecordScreenProps) {
+export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = false, onBack, onSave }: RecordScreenProps) {
   const recDate = date ?? todayKey()
   const isEdit = !!editSession
   const isToday = recDate === todayKey()
@@ -167,7 +169,22 @@ export function RecordScreen({ ex, settings, tk, editSession, date, onBack, onSa
   )
 
   let body
-  if (layout === 'cards') {
+  if (repsOnly) {
+    // 回数のみ：重さ欄を出さず回数ステッパーだけを並べる（FR-REPS-01）。
+    body = sets.map((s) => {
+      const n = aliveIdx.get(s._k) ?? 0
+      return (
+        <SwipeRow key={s._k} canDelete={alive.length > 1} removing={!!s._removed} onDelete={() => delSet(s._k)} tk={tk}>
+          <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ fontSize: 13, fontWeight: 500, color: tk.inkFaint, width: 64, flexShrink: 0 }}>{n + 1}セット目</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Stepper value={s.reps} unit="回" step={1} min={1} onChange={(v) => upd(s._k, 'reps', v)} tk={tk} size="md" prev={prevR(n)} onTapNumber={() => setPad({ k: s._k, field: 'reps' })} />
+            </div>
+          </div>
+        </SwipeRow>
+      )
+    })
+  } else if (layout === 'cards') {
     body = sets.map((s) => {
       const n = aliveIdx.get(s._k) ?? 0
       return (

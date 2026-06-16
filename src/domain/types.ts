@@ -15,10 +15,14 @@ export type Muscle = '胸' | '背中' | '脚' | '肩' | '腕' | '腹'
 export type WeightStep = 1.25 | 2.5 | 5
 
 /**
- * 種目の計測タイプ（FR-CARDIO-01）。筋トレと有酸素は「種目」「日付つき記録」という器は
- * 共通だが、計測軸（重さ×回数 / 時間×距離）が別。同じテーブルに乗せ type で分岐する。
+ * 種目の計測タイプ（FR-CARDIO-01 / FR-REPS-01）。器（種目・日付つき記録）は共通だが、
+ * 計測軸が別。同じテーブルに乗せ type で分岐する。
+ * - '筋トレ': 重さ×回数（Session.sets）。推定1RM/PB/グラフ対象。
+ * - '回数': 重さを使わず回数だけを積み重ねる（懸垂・腕立て等）。Session.sets を weight=0 で使い、
+ *   指標は「合計回数」。muscle は持つが weightStep は持たない。
+ * - '有酸素': 時間×距離（Session.cardio）。
  */
-export type ExerciseType = '筋トレ' | '有酸素'
+export type ExerciseType = '筋トレ' | '回数' | '有酸素'
 
 /** セット：重さ(kg, 正準) × 回数。JS 組み込み Set との衝突を避け SetEntry と命名。 */
 export interface SetEntry {
@@ -59,9 +63,9 @@ export interface Exercise {
   reading: string
   /** 種目の計測タイプ。既定は '筋トレ'（FR-CARDIO-01）。 */
   type: ExerciseType
-  /** 部位（筋トレのみ。有酸素では未設定）。 */
+  /** 部位（筋トレ・回数のみ。有酸素では未設定）。 */
   muscle?: Muscle
-  /** 重さの刻み（筋トレのみ。有酸素では未設定）。 */
+  /** 重さの刻み（筋トレのみ。回数・有酸素では未設定）。 */
   weightStep?: WeightStep
   history: Session[]
   updatedAt?: string

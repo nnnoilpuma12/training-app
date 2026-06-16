@@ -7,11 +7,13 @@ interface MiniSparkProps {
   tk: Tokens
   w?: number
   h?: number
+  /** 縦軸の値（既定はトップ推定1RM）。回数のみ種目は合計回数を渡す（FR-REPS-01）。 */
+  metric?: (s: Session) => number
 }
 
 /** 推移一覧のミニスパークライン（FR-PROG-02）。セットが空のセッションは描画対象外。 */
-export function MiniSpark({ history, tk, w = 64, h = 30 }: MiniSparkProps) {
-  const pts = history.filter((s) => s.sets.length > 0).map((s) => sessionTop1RM(s.sets))
+export function MiniSpark({ history, tk, w = 64, h = 30, metric = (s) => sessionTop1RM(s.sets) }: MiniSparkProps) {
+  const pts = history.filter((s) => s.sets.length > 0).map((s) => metric(s))
   if (pts.length < 2) return <div style={{ width: w, height: h }} />
   const min = Math.min(...pts)
   const max = Math.max(...pts)

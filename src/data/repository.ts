@@ -42,25 +42,29 @@ export async function seedIfEmpty(): Promise<void> {
 export interface NewExerciseInput {
   name: string
   type: ExerciseType
-  /** 筋トレのみ。有酸素では未指定。 */
+  /** 筋トレ・回数のみ。有酸素では未指定。 */
   muscle?: Muscle
-  /** 筋トレのみ。有酸素では未指定。 */
+  /** 筋トレのみ。回数・有酸素では未指定。 */
   weightStep?: WeightStep
   reading?: string
 }
 
-/** 種目を追加し、追加した種目 id を返す（FR-ADD-01）。有酸素は muscle/weightStep を持たない。 */
+/**
+ * 種目を追加し、追加した種目 id を返す（FR-ADD-01）。
+ * 有酸素は muscle/weightStep を、回数は weightStep を持たない（タイプ別に正規化）。
+ */
 export async function addExercise(input: NewExerciseInput): Promise<string> {
   const ts = nowISO()
   const id = uuid()
   const isCardio = input.type === '有酸素'
+  const isStrength = input.type === '筋トレ'
   await db.exercises.add({
     id,
     name: input.name,
     reading: input.reading?.trim() || input.name,
     type: input.type,
     muscle: isCardio ? undefined : input.muscle,
-    weightStep: isCardio ? undefined : input.weightStep,
+    weightStep: isStrength ? input.weightStep : undefined,
     createdAt: ts,
     updatedAt: ts,
     deletedAt: null,
@@ -79,12 +83,13 @@ export interface ExercisePatch {
 /** 種目を編集（名前/部位/刻み。FUT-03）。reading は未指定なら name に追従。 */
 export async function updateExercise(id: string, patch: ExercisePatch): Promise<void> {
   const isCardio = patch.type === '有酸素'
+  const isStrength = patch.type === '筋トレ'
   await db.exercises.update(id, {
     name: patch.name,
     reading: patch.reading?.trim() || patch.name,
     type: patch.type,
     muscle: isCardio ? undefined : patch.muscle,
-    weightStep: isCardio ? undefined : patch.weightStep,
+    weightStep: isStrength ? patch.weightStep : undefined,
     updatedAt: nowISO(),
   })
 }

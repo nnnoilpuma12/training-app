@@ -102,7 +102,8 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
     </button>
   )
 
-  // 種目タイプで表示を分岐（FR-CARDIO-03）。有酸素は時間/距離/ペース、筋トレは重さ×回数のチップ。
+  // 種目タイプで表示を分岐（FR-CARDIO-03 / FR-REPS-01）。有酸素は時間/距離/ペース、
+  // 回数のみは回数、筋トレは重さ×回数のチップ。
   const sessionChips = (ex: Exercise, sess: Session) =>
     ex.type === '有酸素' && sess.cardio ? (
       <span style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999, display: 'inline-block' }}>
@@ -112,7 +113,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {sess.sets.map((s, j) => (
           <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
-            {s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
+            {ex.type === '回数' ? `${s.reps}回` : <>{s.weight}<span style={{ opacity: 0.6 }}>kg</span> × {s.reps}</>}
           </span>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { sessionBest, cardioLabel, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
+import { sessionBest, sessionTotalReps, cardioLabel, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
 
@@ -27,8 +27,10 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
   if (!open) return null
 
   const isCardio = ex.type === '有酸素'
+  const isReps = ex.type === '回数'
   const summaryOf = (s: Session): string => {
     if (isCardio) return s.cardio ? cardioLabel(s.cardio) : ''
+    if (isReps) return s.sets.length ? `合計 ${sessionTotalReps(s.sets)}回 · ${s.sets.length}セット` : ''
     const top = sessionBest(s.sets)
     if (!top) return ''
     return `${top.weight}kg × ${top.reps} · ${s.sets.length}セット`

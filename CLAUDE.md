@@ -44,7 +44,7 @@ npx vitest run -t "est1RM"                                   # テスト名で�
 - **永続化層** (`src/data/types.ts`): 正規化された `ExerciseRow` / `SessionRow`。UUID 主キー、`createdAt`/`updatedAt`/`deletedAt` メタを持つ。Dexie の2ストア構成（`src/data/db.ts`）。**削除は常に論理削除**（`deletedAt` を打つ。可逆性のため物理削除しない）。
 - **ドメイン層** (`src/domain/types.ts`): ネスト構造の `Exercise { history: Session[] }`。計算・表示が扱うのはこちら。`DateKey` は `'YYYY-MM-DD'` のローカル日付文字列で、辞書順＝時系列順になるよう設計されている（TZ/DST 事故回避。`Date` は使わない）。
 - **変換** (`src/data/assemble.ts`): `assembleExercises(rows) → Exercise[]` は純粋関数。論理削除を除外し history を日付昇順に整える。IndexedDB なしで単体テスト可能。
-- **種目タイプ（筋トレ/有酸素）** (`FR-CARDIO-*`): `Exercise.type: '筋トレ' | '有酸素'` で計測軸を分岐する single-table 設計（別テーブルには分けない）。筋トレは `Session.sets`（`{weight,reps}`）、有酸素は1本記録で `Session.cardio`（`{durationSec,distanceKm}`、`sets` は空）。`muscle`/`weightStep` は筋トレのみ（有酸素では未設定）。推定1RM/PB/グラフは筋トレ専用で、有酸素は履歴一覧のみ表示し `est1RM` 系を呼ばない（呼び出し側で `type` ガード）。有酸素の記録入力は `RecordScreen` ではなく `CardioRecordScreen`。表示は `cardioLabel`/`paceLabel`（`src/domain/calculations.ts`）。
+- **種目タイプ（筋トレ/回数/有酸素）** (`FR-CARDIO-*` / `FR-REPS-*`): `Exercise.type: '筋トレ' | '回数' | '有酸素'` で計測軸を分岐する single-table 設計（別テーブルには分けない）。筋トレは `Session.sets`（`{weight,reps}`）、有酸素は1本記録で `Session.cardio`（`{durationSec,distanceKm}`、`sets` は空）。**回数のみ**（懸垂・腕立て等の自重）は `Session.sets` を `weight=0` で流用し、指標は「合計回数」（`sessionTotalReps`/`exerciseRepsPB`/`sessionMetric`）。`muscle` は筋トレ・回数が持ち、`weightStep` は筋トレのみ（有酸素は両方なし）。推定1RM/PB は筋トレ専用で、回数は est1RM を呼ばず合計回数でグラフ・ベスト・保存演出を出す（`LineChart`/`MiniSpark` の `metric` prop、`RecordScreen` の `repsOnly` prop）。有酸素は履歴一覧のみ。記録入力は有酸素のみ `CardioRecordScreen`、回数は `RecordScreen`（repsOnly）。表示は `cardioLabel`/`paceLabel`（`src/domain/calculations.ts`）。
 
 ### データフロー
 

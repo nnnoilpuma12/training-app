@@ -65,11 +65,21 @@ export function SaveScreen({ result, settings, tk, onHome, onDetail }: SaveScree
             <div style={{ marginTop: 22, fontSize: 12, fontWeight: 600, letterSpacing: '0.12em', color: tk.gold, textTransform: 'uppercase', animation: 'fadeUp .5s .1s both' }}>自己ベスト更新</div>
             <h1 style={{ margin: '10px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink, textAlign: 'center', animation: 'fadeUp .5s .16s both' }}>{result.ex.name}</h1>
             <div style={{ marginTop: 16, display: 'flex', alignItems: 'baseline', gap: 4, animation: 'fadeUp .5s .22s both' }}>
-              <span style={{ fontSize: 52, fontWeight: 700, color: tk.ink, letterSpacing: '-0.03em', lineHeight: 1 }}>{result.pb.weight}</span>
-              <span style={{ fontSize: 20, fontWeight: 400, color: tk.inkSoft }}>kg</span>
-              <span style={{ fontSize: 28, fontWeight: 300, color: tk.ghost, margin: '0 6px' }}>×</span>
-              <span style={{ fontSize: 52, fontWeight: 700, color: tk.ink, lineHeight: 1 }}>{result.pb.reps}</span>
-              <span style={{ fontSize: 20, fontWeight: 400, color: tk.inkSoft }}>回</span>
+              {result.ex.type === '回数' ? (
+                // 回数のみ種目は合計回数で祝う（重さは持たない）。
+                <>
+                  <span style={{ fontSize: 52, fontWeight: 700, color: tk.ink, letterSpacing: '-0.03em', lineHeight: 1 }}>{result.pb.reps}</span>
+                  <span style={{ fontSize: 20, fontWeight: 400, color: tk.inkSoft }}>回</span>
+                </>
+              ) : (
+                <>
+                  <span style={{ fontSize: 52, fontWeight: 700, color: tk.ink, letterSpacing: '-0.03em', lineHeight: 1 }}>{result.pb.weight}</span>
+                  <span style={{ fontSize: 20, fontWeight: 400, color: tk.inkSoft }}>kg</span>
+                  <span style={{ fontSize: 28, fontWeight: 300, color: tk.ghost, margin: '0 6px' }}>×</span>
+                  <span style={{ fontSize: 52, fontWeight: 700, color: tk.ink, lineHeight: 1 }}>{result.pb.reps}</span>
+                  <span style={{ fontSize: 20, fontWeight: 400, color: tk.inkSoft }}>回</span>
+                </>
+              )}
             </div>
             <p style={{ marginTop: 18, fontSize: 14, color: tk.inkSoft, textAlign: 'center', lineHeight: 1.6, animation: 'fadeUp .5s .28s both' }}>
               これまでで一番の記録です。
