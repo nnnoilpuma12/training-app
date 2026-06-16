@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Exercise, Session } from '@/domain/types'
+import type { DateKey, Exercise, Session } from '@/domain/types'
 import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA, cardioLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
@@ -10,8 +10,8 @@ import type { DayLogEntry } from '@/domain'
 interface TodayLogScreenProps {
   exercises: Exercise[]
   tk: Tokens
-  onPick: (ex: Exercise) => void
-  onOpenPicker: () => void
+  onPick: (ex: Exercise, date: DateKey) => void
+  onOpenPicker: (date: DateKey) => void
   onOpenSettings: () => void
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
@@ -82,7 +82,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
 
   const addBtn = (big: boolean) => (
     <button
-      onClick={onOpenPicker}
+      onClick={() => onOpenPicker(viewDate)}
       style={{
         width: '100%',
         height: 48,
@@ -133,7 +133,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
         {chips.map((e) => (
           <button
             key={e.id}
-            onClick={() => onPick(e)}
+            onClick={() => onPick(e, viewDate)}
             style={{
               flexShrink: 0,
               display: 'flex',
@@ -174,14 +174,12 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
           </div>
           <div style={{ fontSize: 17, fontWeight: 500, color: tk.ink }}>{isToday ? 'まだ記録がありません' : 'この日は記録がありません'}</div>
           <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 8, lineHeight: 1.6, whiteSpace: 'pre-line' }}>
-            {isToday ? '今日の1種目めを記録しましょう。\nやった分だけここに積み上がります。' : '別の日付に切り替えて振り返れます。'}
+            {isToday ? '今日の1種目めを記録しましょう。\nやった分だけここに積み上がります。' : 'この日のトレーニングをあとから記録できます。'}
           </div>
-          {isToday && (
-            <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>
-              {addBtn(true)}
-              {recentChips}
-            </div>
-          )}
+          <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>
+            {addBtn(true)}
+            {recentChips}
+          </div>
         </div>
       ) : (
         <div style={{ padding: '12px 18px 8px' }}>
@@ -265,7 +263,7 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
             })}
           </div>
           )}
-          {isToday && !reorder && (
+          {!reorder && (
             <div style={{ marginTop: 16 }}>
               {addBtn(false)}
               {recentChips}
