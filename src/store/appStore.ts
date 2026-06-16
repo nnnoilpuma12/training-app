@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { est1RM, exercisePB, logForDate, sessionBest, sessionOnDate } from '@/domain'
+import { est1RM, exercisePB, exerciseRepsPB, logForDate, sessionBest, sessionOnDate, sessionTotalReps } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
@@ -196,10 +196,20 @@ export const useAppStore = create<AppState>((set, get) => {
           return
         }
 
-        // 新規保存＋自己ベスト判定（BL-05）。best が null（空セット）なら PB 演出なし。
-        const prevPB = exercisePB(ex)
-        const best = sessionBest(sets)
-        const isPB = !!best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)
+        // 新規保存＋自己ベスト判定（BL-05）。タイプで指標が違う：
+        // 回数のみは合計回数、筋トレは推定1RM。PB 表示用の値もそれぞれの軸で作る。
+        let pb: { weight: number; reps: number } | null = null
+        if (ex.type === '回数') {
+          const prev = exerciseRepsPB(ex)
+          const total = sessionTotalReps(sets)
+          if (total > 0 && (prev == null || total > prev)) pb = { weight: 0, reps: total }
+        } else {
+          const prevPB = exercisePB(ex)
+          const best = sessionBest(sets)
+          if (best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)) {
+            pb = { weight: best.weight, reps: best.reps }
+          }
+        }
         await addSession(ex.id, date, sets)
         await get().reload()
 
@@ -207,10 +217,7 @@ export const useAppStore = create<AppState>((set, get) => {
         const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
         if (celebrate) {
           const live = get().liveEx(ex)
-          get().go({
-            screen: 'save',
-            result: { ex: live, pb: isPB && best ? { weight: best.weight, reps: best.reps } : null },
-          })
+          get().go({ screen: 'save', result: { ex: live, pb } })
         } else {
           returnAfter()
         }

@@ -1,5 +1,5 @@
 import type { DateKey, SetEntry, Session, Exercise } from './types'
-import { est1RM, sessionTop1RM, lastSession } from './calculations'
+import { sessionMetric, lastSession } from './calculations'
 
 const DEFAULT_REPS = 10
 
@@ -11,6 +11,20 @@ function defaultSets(weightStep: number): SetEntry[] {
     { weight: w, reps: DEFAULT_REPS },
     { weight: w, reps: DEFAULT_REPS },
   ]
+}
+
+/** 回数のみ種目の初期セット（重さを使わないので weight=0。FR-REPS-01）。 */
+function defaultRepsSets(): SetEntry[] {
+  return [
+    { weight: 0, reps: DEFAULT_REPS },
+    { weight: 0, reps: DEFAULT_REPS },
+    { weight: 0, reps: DEFAULT_REPS },
+  ]
+}
+
+/** 種目タイプに応じた既定セット（回数のみは weight=0、それ以外は刻みベース）。 */
+function defaultSetsFor(ex: Exercise): SetEntry[] {
+  return ex.type === '回数' ? defaultRepsSets() : defaultSets(ex.weightStep ?? 2.5)
 }
 
 /**
@@ -55,25 +69,26 @@ export function initialSetsForDate(
   if (editSession) return editSession.sets.map((s) => ({ ...s }))
   const prev = prevSessionBefore(ex, date)
   if (prev) return prev.sets.map((s) => ({ ...s }))
-  return defaultSets(ex.weightStep ?? 2.5)
+  return defaultSetsFor(ex)
 }
 
 /** 前回値コピー（日付非依存の簡易版）。前回が無ければ既定値。 */
 export function initialSetsFor(ex: Exercise): SetEntry[] {
   const last = lastSession(ex)
   if (last) return last.sets.map((s) => ({ ...s }))
-  return defaultSets(ex.weightStep ?? 2.5)
+  return defaultSetsFor(ex)
 }
 
 /**
  * あるセッションが記録時点で自己ベストを更新したか（トロフィー判定。要件 BL-06）。
- * そのセッションのトップ1RM が、それより前の全セッションのトップ1RM を上回るとき true。
+ * そのセッションの進捗指標（筋トレ=トップ1RM、回数=合計回数）が、それより前の
+ * 全セッションの同指標を上回るとき true。有酸素は呼び出し側で抑止する。
  */
 export function sessionSetPB(ex: Exercise, sess: Session): boolean {
-  const t = sessionTop1RM(sess.sets)
+  const t = sessionMetric(ex.type, sess.sets)
   let prior = 0
   for (const s of ex.history) {
-    if (s.date < sess.date) prior = Math.max(prior, sessionTop1RM(s.sets))
+    if (s.date < sess.date) prior = Math.max(prior, sessionMetric(ex.type, s.sets))
   }
   return t > prior + 0.001
 }

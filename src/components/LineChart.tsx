@@ -7,13 +7,15 @@ interface LineChartProps {
   tk: Tokens
   w?: number
   h?: number
+  /** 縦軸の値（既定はトップ推定1RM）。回数のみ種目は合計回数を渡す（FR-REPS-01）。 */
+  metric?: (s: Session) => number
 }
 
-/** 推定1RM の折れ線グラフ（FR-DET-02）。セットが空のセッションは描画対象外。 */
-export function LineChart({ history: rawHistory, tk, w = 320, h = 180 }: LineChartProps) {
+/** 進捗の折れ線グラフ（FR-DET-02）。セットが空のセッションは描画対象外。 */
+export function LineChart({ history: rawHistory, tk, w = 320, h = 180, metric = (s) => sessionTop1RM(s.sets) }: LineChartProps) {
   const history = rawHistory.filter((s) => s.sets.length > 0)
   if (history.length === 0) return null
-  const pts = history.map((s) => sessionTop1RM(s.sets))
+  const pts = history.map((s) => metric(s))
   const labels = history.map((s) => mdLabel(s.date))
   const padL = 30
   const padR = 12

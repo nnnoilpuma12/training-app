@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { exercisePB, sessionTop1RM, mdLabel, partsOfDateKey, cardioLabel } from '@/domain'
+import { exercisePB, exerciseRepsPB, sessionTop1RM, sessionTotalReps, mdLabel, partsOfDateKey, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
@@ -20,13 +20,19 @@ interface DetailScreenProps {
 
 export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: DetailScreenProps) {
   // 有酸素はグラフ/PB が未定（FR-CARDIO-03）。履歴一覧のみ表示する。
+  // 回数のみは合計回数を指標にグラフ/ベストを出す（FR-REPS-01）。
   const isCardio = ex.type === '有酸素'
+  const isReps = ex.type === '回数'
   const [tab, setTab] = useState<'graph' | 'history'>(isCardio ? 'history' : 'graph')
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
-  const pb = isCardio ? null : exercisePB(ex)
+  const pb = isCardio || isReps ? null : exercisePB(ex)
+  const repsPB = isReps ? exerciseRepsPB(ex) : null
   const sessions = [...ex.history].reverse()
-  const isPBRow = (s: Session) => pb && Math.abs(sessionTop1RM(s.sets) - pb.oneRM) < 0.05
+  const isPBRow = (s: Session) =>
+    isReps
+      ? repsPB != null && sessionTotalReps(s.sets) === repsPB
+      : pb && Math.abs(sessionTop1RM(s.sets) - pb.oneRM) < 0.05
 
   return (
     <div style={{ background: tk.bg, height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -97,9 +103,17 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                 </div>
               </div>
             )}
+            {isReps && repsPB != null && (
+              <div style={{ marginBottom: 16, border: `1px solid ${tk.line}`, background: tk.card, padding: '14px 16px' }}>
+                <div style={{ fontSize: 11, fontWeight: 500, color: tk.inkFaint, letterSpacing: '0.04em', marginBottom: 6 }}>自己ベスト（合計回数）</div>
+                <div style={{ fontSize: 20, fontWeight: 600, color: tk.ink }}>
+                  {repsPB}<span style={{ fontSize: 12, fontWeight: 400, color: tk.inkSoft }}>回</span>
+                </div>
+              </div>
+            )}
             <div style={{ background: tk.card, border: `1px solid ${tk.line}`, padding: '14px 12px 8px' }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, padding: '0 6px 8px' }}>推定1RM の推移</div>
-              <LineChart history={ex.history} tk={tk} />
+              <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, padding: '0 6px 8px' }}>{isReps ? '合計回数の推移' : '推定1RM の推移'}</div>
+              <LineChart history={ex.history} tk={tk} metric={isReps ? (s) => sessionTotalReps(s.sets) : undefined} />
             </div>
           </>
         ) : (
@@ -124,7 +138,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {s.sets.map((set, j) => (
                       <span key={j} style={{ fontSize: 13, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '4px 12px', borderRadius: 9999 }}>
-                        {set.weight}<span style={{ opacity: 0.6 }}>kg</span> × {set.reps}
+                        {isReps ? `${set.reps}回` : <>{set.weight}<span style={{ opacity: 0.6 }}>kg</span> × {set.reps}</>}
                       </span>
                     ))}
                   </div>

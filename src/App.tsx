@@ -88,6 +88,7 @@ export default function App() {
           tk={tk}
           editSession={view.editSession}
           date={view.date}
+          repsOnly={ex.type === '回数'}
           onBack={backFromRecord}
           onSave={(sets) => save(ex, sets)}
         />

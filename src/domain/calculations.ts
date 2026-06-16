@@ -1,4 +1,4 @@
-import type { SetEntry, Session, Exercise, PB, CardioEntry } from './types'
+import type { SetEntry, Session, Exercise, ExerciseType, PB, CardioEntry } from './types'
 
 /**
  * Epley 式の推定1RM（要件 BL-01）。小数第1位に丸める。
@@ -42,6 +42,32 @@ export function exercisePB(ex: Exercise): PB | null {
     }
   }
   return best
+}
+
+// ── 回数のみ種目のヘルパー（FR-REPS-01）。重さを使わず合計回数で伸びを測る。 ──
+
+/** セッションの合計回数（回数のみ種目の指標。全セットの reps 合計）。 */
+export function sessionTotalReps(sets: SetEntry[]): number {
+  return sets.reduce((a, s) => a + s.reps, 0)
+}
+
+/** 回数のみ種目の自己ベスト（履歴中で合計回数が最大のセッションの合計回数）。履歴が空なら null。 */
+export function exerciseRepsPB(ex: Exercise): number | null {
+  let best: number | null = null
+  for (const sess of ex.history ?? []) {
+    if (sess.sets.length === 0) continue
+    const t = sessionTotalReps(sess.sets)
+    if (best == null || t > best) best = t
+  }
+  return best
+}
+
+/**
+ * 種目タイプ別の進捗指標（グラフの縦軸・ベスト判定の基準値）。
+ * 筋トレ=トップ推定1RM、回数=合計回数。有酸素は指標未定で 0。
+ */
+export function sessionMetric(type: ExerciseType, sets: SetEntry[]): number {
+  return type === '回数' ? sessionTotalReps(sets) : sessionTop1RM(sets)
 }
 
 // ── 有酸素の表示ヘルパー（FR-CARDIO-03）。いずれも純粋関数。ベスト/グラフは現状未定。 ──

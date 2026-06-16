@@ -91,6 +91,16 @@ const SEED: SeedExercise[] = [
   { name: 'レッグエクステンション', reading: 'レッグエクステンション', muscle: '脚', weightStep: 2.5, history: [] },
   { name: 'レッグカール', reading: 'レッグカール', muscle: '脚', weightStep: 2.5, history: [] },
   { name: 'インクラインベンチプレス', reading: 'インクラインベンチプレス', muscle: '胸', weightStep: 2.5, history: [] },
+  // 回数のみ（FR-REPS-01）。重さを使わず回数を積み重ねる種目（weight=0）。
+  {
+    name: '懸垂', reading: 'けんすい', type: '回数', muscle: '背中',
+    history: [
+      { daysAgo: 24, sets: [{ weight: 0, reps: 8 }, { weight: 0, reps: 6 }, { weight: 0, reps: 5 }] },
+      { daysAgo: 17, sets: [{ weight: 0, reps: 9 }, { weight: 0, reps: 7 }, { weight: 0, reps: 5 }] },
+      { daysAgo: 8, sets: [{ weight: 0, reps: 10 }, { weight: 0, reps: 7 }, { weight: 0, reps: 6 }] },
+      { daysAgo: 1, sets: [{ weight: 0, reps: 11 }, { weight: 0, reps: 8 }, { weight: 0, reps: 6 }] },
+    ],
+  },
   // 有酸素（FR-CARDIO-01）。時間×距離を1本記録する種目。
   {
     name: 'ランニング', reading: 'ランニング', type: '有酸素',

@@ -18,7 +18,7 @@ interface AddSheetProps {
   edit?: Exercise
 }
 
-const TYPES: ExerciseType[] = ['筋トレ', '有酸素']
+const TYPES: ExerciseType[] = ['筋トレ', '回数', '有酸素']
 const MUSCLES: Muscle[] = ['胸', '背中', '脚', '肩', '腕', '腹']
 const STEPS: WeightStep[] = [1.25, 2.5, 5]
 
@@ -38,15 +38,20 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
   if (!open) return null
 
   const isCardio = type === '有酸素'
+  const isReps = type === '回数'
+  // 部位は筋トレ・回数で持つ（有酸素のみ無し）。重さの刻みは筋トレのみ。
+  const hasMuscle = !isCardio
+  const hasStep = type === '筋トレ'
   // 記録がある種目のタイプ変更は不可（FR-CARDIO-01）。既存セッションの計測軸
   // （sets / cardio）と食い違い、一覧・推移の表示が壊れるため。
   const typeLocked = !!edit && edit.history.length > 0
   const submit = () =>
-    onAdd(
-      isCardio
-        ? { name: name.trim(), type }
-        : { name: name.trim(), type, muscle, weightStep: step },
-    )
+    onAdd({
+      name: name.trim(),
+      type,
+      ...(hasMuscle ? { muscle } : {}),
+      ...(hasStep ? { weightStep: step } : {}),
+    })
 
   return (
     <div
@@ -112,7 +117,7 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
             記録がある種目の種類は変更できません。
           </div>
         )}
-        {!isCardio && (
+        {hasMuscle && (
           <>
             <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
@@ -133,6 +138,10 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
                 </button>
               ))}
             </div>
+          </>
+        )}
+        {hasStep && (
+          <>
             <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>重さの刻み</div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
               {STEPS.map((s) => (
@@ -154,6 +163,11 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
               ))}
             </div>
           </>
+        )}
+        {isReps && (
+          <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, marginBottom: 24, lineHeight: 1.6 }}>
+            重さを使わず回数だけを記録する種目です（懸垂・腕立て・腹筋など）。記録画面では回数だけを入力します。
+          </div>
         )}
         {isCardio && (
           <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, marginBottom: 24, lineHeight: 1.6 }}>

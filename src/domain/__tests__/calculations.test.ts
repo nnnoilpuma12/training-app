@@ -5,6 +5,9 @@ import {
   sessionBest,
   lastSession,
   exercisePB,
+  sessionTotalReps,
+  exerciseRepsPB,
+  sessionMetric,
   durationLabel,
   distanceLabel,
   paceLabel,
@@ -80,6 +83,37 @@ describe('exercisePB (BL-04)', () => {
   })
   it('履歴が空なら null', () => {
     expect(exercisePB({ ...exFixture(), history: [] })).toBeNull()
+  })
+})
+
+const repsExFixture = (): Exercise => ({
+  id: 'r',
+  name: '懸垂',
+  reading: 'けんすい',
+  type: '回数',
+  muscle: '背中',
+  history: [
+    { id: 'r1', date: '2026-06-01', sets: [{ weight: 0, reps: 8 }, { weight: 0, reps: 6 }] },
+    { id: 'r2', date: '2026-06-03', sets: [{ weight: 0, reps: 10 }, { weight: 0, reps: 8 }, { weight: 0, reps: 6 }] },
+    { id: 'r3', date: '2026-06-05', sets: [{ weight: 0, reps: 9 }, { weight: 0, reps: 7 }] },
+  ],
+})
+
+describe('回数のみ種目 (FR-REPS-01)', () => {
+  it('sessionTotalReps: 全セットの reps 合計', () => {
+    expect(sessionTotalReps([{ weight: 0, reps: 8 }, { weight: 0, reps: 6 }])).toBe(14)
+    expect(sessionTotalReps([])).toBe(0)
+  })
+  it('exerciseRepsPB: 履歴中で合計回数が最大のセッションの合計回数', () => {
+    expect(exerciseRepsPB(repsExFixture())).toBe(24)
+  })
+  it('exerciseRepsPB: 履歴が空なら null', () => {
+    expect(exerciseRepsPB({ ...repsExFixture(), history: [] })).toBeNull()
+  })
+  it('sessionMetric: 回数は合計回数、筋トレはトップ1RM', () => {
+    const sets = [{ weight: 60, reps: 8 }, { weight: 60, reps: 6 }]
+    expect(sessionMetric('回数', sets)).toBe(14)
+    expect(sessionMetric('筋トレ', sets)).toBe(76)
   })
 })
 
