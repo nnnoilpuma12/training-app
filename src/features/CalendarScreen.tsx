@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
 import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey, cardioLabel } from '@/domain'
-import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MonthGrid } from '@/components/MonthGrid'
@@ -11,18 +10,14 @@ interface CalendarScreenProps {
   tk: Tokens
   sel: DateKey
   onSel: (date: DateKey) => void
-  onAdd: (date: DateKey) => void
   onEdit: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
-  /** 選択日の記録を別の日へ丸ごとコピーする導線（FUT 日コピー）。 */
-  onAskCopy: (date: DateKey) => void
 }
 
-export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAskDelete, onAskCopy }: CalendarScreenProps) {
+export function CalendarScreen({ exercises, tk, sel, onSel, onEdit, onAskDelete }: CalendarScreenProps) {
   const [sy, smo] = sel.split('-').map(Number)
   const [month, setMonth] = useState(() => new Date(sy, smo - 1, 1))
   const dates = useMemo(() => workoutDates(exercises), [exercises])
-  const isFuture = sel > todayKey()
   const dayRecords = useMemo(() => logForDate(exercises, sel), [exercises, sel])
 
   const y = month.getFullYear()
@@ -103,24 +98,7 @@ export function CalendarScreen({ exercises, tk, sel, onSel, onAdd, onEdit, onAsk
             })}
           </div>
         )}
-        {!isFuture && (
-          <button
-            onClick={() => onAdd(sel)}
-            style={{ marginTop: 14, width: '100%', height: 48, borderRadius: 9999, border: `1px solid ${tk.line}`, background: 'transparent', color: tk.ink, fontSize: 15, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-          >
-            {Ic.plus(tk.ink, 16)} この日に種目を追加
-          </button>
-        )}
-        {dayRecords.length > 0 && (
-          <button
-            onClick={() => onAskCopy(sel)}
-            style={{ marginTop: 10, width: '100%', height: 48, borderRadius: 9999, border: `1px solid ${tk.line}`, background: 'transparent', color: tk.ink, fontSize: 15, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-          >
-            {Ic.copy(tk.ink, 16)} この日の記録を別の日へコピー
-          </button>
-        )}
       </div>
-      <div style={{ height: 12 }} />
     </div>
   )
 }
