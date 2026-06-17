@@ -3,7 +3,9 @@ import { useAppStore } from '@/store/appStore'
 import { useSettings } from '@/store/settings'
 import { makeTokens } from '@/theme/tokens'
 import { todayKey } from '@/lib/time'
+import { logForDate } from '@/domain'
 import { BottomNav } from '@/components/BottomNav'
+import { CalendarActionBar } from '@/components/CalendarActionBar'
 import { AddSheet } from '@/components/AddSheet'
 import { ConfirmSheet } from '@/components/ConfirmSheet'
 import { DayCopySheet } from '@/components/DayCopySheet'
@@ -166,13 +168,8 @@ export default function App() {
           tk={tk}
           sel={calSel}
           onSel={setCalSel}
-          onAdd={(d) => {
-            setCalSel(d)
-            go({ screen: 'picker', date: d, origin: 'calendar' })
-          }}
           onEdit={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'calendar' })}
           onAskDelete={askDelete}
-          onAskCopy={askCopyDay}
         />
       )
     }
@@ -181,6 +178,15 @@ export default function App() {
         <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
           {screen}
         </div>
+        {tab === 'calendar' && (
+          <CalendarActionBar
+            tk={tk}
+            showAdd={calSel <= todayKey()}
+            showCopy={logForDate(exercises, calSel).length > 0}
+            onAdd={() => go({ screen: 'picker', date: calSel, origin: 'calendar' })}
+            onCopy={() => askCopyDay(calSel)}
+          />
+        )}
         <BottomNav tab={tab} onTab={setTab} tk={tk} />
       </div>
     )
