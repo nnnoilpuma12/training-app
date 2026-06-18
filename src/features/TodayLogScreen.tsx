@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
-import { logForDate, sessionSetPB, lastSession, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA, cardioLabel } from '@/domain'
+import { logForDate, sessionSetPB, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA, cardioLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
@@ -10,7 +10,6 @@ import type { DayLogEntry } from '@/domain'
 interface TodayLogScreenProps {
   exercises: Exercise[]
   tk: Tokens
-  onPick: (ex: Exercise, date: DateKey) => void
   onOpenPicker: (date: DateKey) => void
   onOpenSettings: () => void
   onEditSession: (ex: Exercise, sess: Session) => void
@@ -18,7 +17,7 @@ interface TodayLogScreenProps {
   onReorder: (orderedIds: string[]) => void
 }
 
-export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder }: TodayLogScreenProps) {
+export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
   const [reorder, setReorder] = useState(false)
   // 「今日」が日付を跨いで陳腐化しないよう、復帰時（PWA がフォアグラウンドに
@@ -36,14 +35,6 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
   const isToday = viewDate === today
   const canNext = viewDate !== today
   const log = useMemo(() => logForDate(exercises, viewDate), [exercises, viewDate])
-  const chips = useMemo(
-    () =>
-      exercises
-        .filter((e) => e.history.length)
-        .sort((a, b) => lastSession(b)!.date.localeCompare(lastSession(a)!.date))
-        .slice(0, 5),
-    [exercises],
-  )
 
   const shift = (n: number) => {
     const next = shiftDateKey(viewDate, n)
@@ -126,35 +117,6 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
     </div>
   )
 
-  const recentChips = chips.length > 0 && (
-    <div style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 8 }}>最近の種目</div>
-      <div className="app-scroll" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 2 }}>
-        {chips.map((e) => (
-          <button
-            key={e.id}
-            onClick={() => onPick(e, viewDate)}
-            style={{
-              flexShrink: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              background: tk.cardSoft,
-              border: 'none',
-              borderRadius: 9999,
-              padding: '9px 16px',
-              fontSize: 14,
-              fontWeight: 500,
-              color: tk.ink,
-            }}
-          >
-            {Ic.dumbbell(tk.inkSoft, 15)} {e.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
@@ -178,7 +140,6 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
           </div>
           <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>
             {addBtn(true)}
-            {recentChips}
           </div>
         </div>
       ) : (
@@ -266,7 +227,6 @@ export function TodayLogScreen({ exercises, tk, onPick, onOpenPicker, onOpenSett
           {!reorder && (
             <div style={{ marginTop: 16 }}>
               {addBtn(false)}
-              {recentChips}
             </div>
           )}
         </div>
