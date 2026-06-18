@@ -151,7 +151,6 @@ export default function App() {
         <TodayLogScreen
           exercises={exercises}
           tk={tk}
-          onPick={(ex, date) => openRecord(ex, date, 'log')}
           onOpenPicker={(date) => go({ screen: 'picker', date, origin: 'home' })}
           onOpenSettings={() => go({ screen: 'settings' })}
           onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
