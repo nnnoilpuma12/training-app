@@ -59,6 +59,8 @@ interface AppState {
   copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
   error: string | null
+  /** 「もう一度戻ると終了します」ヒントの表示（true でトースト表示。src/back.ts が制御）。 */
+  exitHint: boolean
   /** 新しいバージョンの SW が waiting 中（true で更新バナー表示。src/pwa.ts が立てる）。 */
   updateReady: boolean
   /** 更新の適用（SKIP_WAITING → リロード）。src/pwa.ts が差し込む。 */
@@ -87,6 +89,13 @@ interface AppState {
   /** 追加導線から記録画面を開く。同日に既存記録があればそれを編集対象にする（重複防止）。 */
   openRecord: (ex: Exercise, date: DateKey | undefined, from: NavFrom, origin?: NavOrigin) => void
   backFromRecord: () => void
+
+  /** OS バック/シェブロンで「戻る」ための戻り先があるか（シート or オーバーレイ）。src/back.ts が参照。 */
+  hasBackTarget: () => boolean
+  /** 戻るの一元化。シート→オーバーレイの優先で 1 段だけ戻す（戻り先がなければ何もしない）。 */
+  goBack: () => void
+  /** 終了ヒントトーストの表示制御（src/back.ts から）。 */
+  setExitHint: (v: boolean) => void
 
   save: (ex: Exercise, sets: SetEntry[]) => Promise<void>
   /** 有酸素の保存（1本。FR-CARDIO-02）。PB 判定・トロフィー演出はしない。 */
@@ -129,6 +138,7 @@ export const useAppStore = create<AppState>((set, get) => {
     addOpen: false,
     copyFrom: null,
     error: null,
+    exitHint: false,
     updateReady: false,
     applyUpdate: () => {},
 
@@ -181,6 +191,43 @@ export const useAppStore = create<AppState>((set, get) => {
         get().go(null, 'back')
       }
     },
+
+    hasBackTarget: () => {
+      const s = get()
+      return s.addOpen || s.confirmDel != null || s.copyFrom != null || s.view != null
+    },
+
+    // 戻るの単一ソース（シェブロン・OS バック・端末バックボタンが共通で呼ぶ）。
+    // シート（浅い）→ オーバーレイ（深い）の順で 1 段だけ畳む。
+    goBack: () => {
+      const s = get()
+      // 1. 開いているシートを閉じる（同時に複数は開かない前提で 1 つだけ）。
+      if (s.copyFrom != null) return get().cancelCopyDay()
+      if (s.confirmDel != null) return get().cancelDelete()
+      if (s.addOpen) return get().closeAdd()
+      // 2. オーバーレイ画面を screen ごとに戻す（App.tsx の onBack と同一ロジック）。
+      const v = s.view
+      if (!v) return
+      switch (v.screen) {
+        case 'record':
+          get().backFromRecord()
+          break
+        case 'picker':
+          if (v.origin === 'calendar') set({ tab: 'calendar' })
+          get().go(null, 'back')
+          break
+        case 'detail':
+          get().go(null, 'back')
+          break
+        case 'save':
+        case 'settings':
+          set({ tab: 'home' })
+          get().go(null, 'back')
+          break
+      }
+    },
+
+    setExitHint: (v) => set({ exitHint: v }),
 
     save: (ex, sets) =>
       guard('保存に失敗しました。もう一度お試しください。', async () => {

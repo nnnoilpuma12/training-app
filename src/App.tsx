@@ -54,7 +54,8 @@ export default function App() {
     copyDay,
     liveEx,
     openRecord,
-    backFromRecord,
+    goBack,
+    exitHint,
     save,
     saveCardio,
     confirmRemove,
@@ -80,7 +81,7 @@ export default function App() {
           tk={tk}
           editSession={view.editSession}
           date={view.date}
-          onBack={backFromRecord}
+          onBack={goBack}
           onSave={(cardio) => saveCardio(ex, cardio)}
         />
       ) : (
@@ -91,7 +92,7 @@ export default function App() {
           editSession={view.editSession}
           date={view.date}
           repsOnly={ex.type === '回数'}
-          onBack={backFromRecord}
+          onBack={goBack}
           onSave={(sets) => save(ex, sets)}
         />
       )
@@ -100,10 +101,7 @@ export default function App() {
         <PickerScreen
           exercises={exercises}
           tk={tk}
-          onBack={() => {
-            if (view.origin === 'calendar') setTab('calendar')
-            go(null, 'back')
-          }}
+          onBack={goBack}
           onPick={(ex) => openRecord(ex, view.date, 'picker', view.origin)}
           onAdd={openAdd}
         />
@@ -114,10 +112,7 @@ export default function App() {
           result={{ ...view.result, ex: liveEx(view.result.ex) }}
           settings={settings}
           tk={tk}
-          onHome={() => {
-            setTab('home')
-            go(null, 'back')
-          }}
+          onHome={goBack}
           onDetail={(ex) => go({ screen: 'detail', ex })}
         />
       )
@@ -126,7 +121,7 @@ export default function App() {
         <DetailScreen
           ex={liveEx(view.ex)}
           tk={tk}
-          onBack={() => go(null, 'back')}
+          onBack={goBack}
           onRecord={(ex) => openRecord(ex, undefined, 'detail')}
           onUpdate={editExercise}
           onDelete={removeExercise}
@@ -136,10 +131,7 @@ export default function App() {
       content = (
         <SettingsScreen
           tk={tk}
-          onBack={() => {
-            setTab('home')
-            go(null, 'back')
-          }}
+          onBack={goBack}
           onDataChanged={reload}
         />
       )
@@ -288,6 +280,28 @@ export default function App() {
               <button onClick={dismissUpdate} aria-label="閉じる" style={{ color: tk.bg, fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
                 閉じる
               </button>
+            </div>
+          )}
+          {exitHint && (
+            <div
+              role="status"
+              style={{
+                position: 'absolute',
+                bottom: 'calc(var(--safe-bottom) + 24px)',
+                left: 16,
+                right: 16,
+                zIndex: 80,
+                textAlign: 'center',
+                background: tk.ink,
+                color: tk.bg,
+                fontSize: 13,
+                fontWeight: 600,
+                padding: '12px 16px',
+                borderRadius: 999,
+                animation: 'fadeUp .2s',
+              }}
+            >
+              もう一度戻ると終了します
             </div>
           )}
         </>
