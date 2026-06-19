@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Exercise, Muscle } from '@/domain/types'
+import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
@@ -34,8 +35,9 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
     [exercises],
   )
 
-  // 検索中はフラット表示用に絞り込む。
-  const filtered = useMemo(() => sorted.filter((e) => !q || e.name.includes(q)), [sorted, q])
+  // 検索中はフラット表示用に絞り込む。ひらがな↔カタカナを正規化して、
+  // 「べんち」のような入力途中のひらがなでもカタカナ種目（ベンチプレス）にヒットさせる。
+  const filtered = useMemo(() => sorted.filter((e) => matchesQuery(e, q)), [sorted, q])
 
   // 未検索時は部位ごとにグループ化（GROUP_ORDER 順、空グループは出さない）。
   const groups = useMemo(() => {
