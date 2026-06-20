@@ -11,6 +11,8 @@ interface PickerScreenProps {
   onBack: () => void
   onPick: (ex: Exercise) => void
   onAdd: () => void
+  /** 種目の論理削除（FUT-03）。一覧に留まるため削除後の遷移は行わない。 */
+  onDelete: (id: string) => Promise<void> | void
 }
 
 /**
@@ -26,8 +28,12 @@ function groupKeyOf(e: Exercise): GroupKey {
   return (e.muscle as Muscle | undefined) ?? 'その他'
 }
 
-export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScreenProps) {
+export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete }: PickerScreenProps) {
   const [q, setQ] = useState('')
+  // 編集モード：行タップを「記録」から「削除」操作へ切り替える（FUT-03）。
+  const [editing, setEditing] = useState(false)
+  // 削除確認シートの対象（null なら非表示）。
+  const [confirmEx, setConfirmEx] = useState<Exercise | null>(null)
 
   // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
   const sorted = useMemo(
@@ -54,27 +60,55 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
     })
   }, [sorted])
 
-  const row = (e: Exercise, i: number, showTag: boolean) => (
-    <button
-      key={e.id}
-      onClick={() => onPick(e)}
-      style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }}
-    >
-      {showTag && (
-        <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
-      )}
-      <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
-      {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
-      {Ic.chevR(tk.ghost, 16)}
-    </button>
-  )
+  const row = (e: Exercise, i: number, showTag: boolean) => {
+    const rowStyle = { width: '100%', textAlign: 'left' as const, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: i ? `1px solid ${tk.lineSoft}` : 'none', background: 'transparent' }
+    const inner = (
+      <>
+        {showTag && (
+          <span style={{ fontSize: 11, fontWeight: 500, color: tk.inkSoft, background: tk.cardSoft, padding: '3px 10px', borderRadius: 9999 }}>{e.type === '有酸素' ? '有酸素' : e.muscle}</span>
+        )}
+        <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
+        {editing ? (
+          <span
+            role="button"
+            aria-label={`${e.name}を削除`}
+            onClick={(ev) => { ev.stopPropagation(); setConfirmEx(e) }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, marginRight: -4, cursor: 'pointer' }}
+          >
+            {Ic.del('#d30005', 18)}
+          </span>
+        ) : (
+          <>
+            {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
+            {Ic.chevR(tk.ghost, 16)}
+          </>
+        )}
+      </>
+    )
+    // 編集中は行タップで誤って記録画面へ進まないよう button にしない。
+    if (editing) {
+      return (
+        <div key={e.id} style={rowStyle}>
+          {inner}
+        </div>
+      )
+    }
+    return (
+      <button key={e.id} onClick={() => onPick(e)} style={rowStyle}>
+        {inner}
+      </button>
+    )
+  }
 
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}>
             {Ic.back(tk.ink)}
+          </button>
+          <button onClick={() => setEditing((v) => !v)} style={{ color: tk.accentForBtn, fontSize: 14, fontWeight: 500, padding: '8px 4px', marginRight: -4 }}>
+            {editing ? '完了' : '編集'}
           </button>
         </div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>種目を選ぶ</h1>
@@ -131,6 +165,24 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd }: PickerScr
       )}
       <div style={{ height: 'calc(12px + var(--safe-bottom))' }} />
       </div>
+
+      {confirmEx && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <div onClick={() => setConfirmEx(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+          <div style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
+            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>種目を削除しますか？</div>
+            <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
+              「{confirmEx.name}」を一覧から削除します。{confirmEx.history.length > 0 && `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
+            </div>
+            <button onClick={() => { const id = confirmEx.id; setConfirmEx(null); void onDelete(id) }} style={{ width: '100%', height: 48, borderRadius: 9999, background: '#d30005', color: '#fff', fontSize: 16, fontWeight: 500, marginBottom: 10 }}>
+              削除する
+            </button>
+            <button onClick={() => setConfirmEx(null)} style={{ width: '100%', height: 48, borderRadius: 9999, background: tk.cardSoft, color: tk.ink, fontSize: 15, fontWeight: 500 }}>
+              キャンセル
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

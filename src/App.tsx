@@ -104,6 +104,7 @@ export default function App() {
           onBack={goBack}
           onPick={(ex) => openRecord(ex, view.date, 'picker', view.origin)}
           onAdd={openAdd}
+          onDelete={removeExercise}
         />
       )
     } else if (view.screen === 'save' && view.result) {
@@ -124,7 +125,10 @@ export default function App() {
           onBack={goBack}
           onRecord={(ex) => openRecord(ex, undefined, 'detail')}
           onUpdate={editExercise}
-          onDelete={removeExercise}
+          onDelete={async (id) => {
+            await removeExercise(id)
+            goBack()
+          }}
         />
       )
     } else if (view.screen === 'settings') {
