@@ -354,10 +354,10 @@ export const useAppStore = create<AppState>((set, get) => {
       }),
 
     removeExercise: (id) =>
+      // 削除後の画面遷移は呼び出し側が行う（詳細からは前画面へ戻す／種目選択では一覧に留まる）。
       guard('種目の削除に失敗しました。', async () => {
         await deleteExercise(id)
         await get().reload()
-        get().go(null, 'back')
       }),
   }
 })
