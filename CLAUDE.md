@@ -60,7 +60,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 ### 設定とテーマ（appStore とは別系統）
 
 - **`src/store/settings.ts`**: 設定は IndexedDB ではなく **localStorage** に保存。`useSyncExternalStore` ベースの独自ストア（Zustand ではない）。`darkMode: 'system'` のとき端末のカラースキームに追従。
-- **`src/theme/tokens.ts`** `makeTokens(settings)` が `Tokens`（色・フォント）を生成し、`tk` prop として全画面に渡される。**モノクロ設計**: `makeTokens` は light/dark の固定パレットを返すだけで、`settings.accent` は反映されない（accent は実質デッドコード）。
+- **`src/theme/tokens.ts`** `makeTokens({ dark })` が `Tokens`（色・フォント）を生成し、`tk` prop として全画面に渡される。**モノクロ設計**: `makeTokens` は light/dark の固定パレットを返すだけ。フォントは Noto 固定（書体切替は視認性の都合で廃止）、旧 `settings.accent` も持たない。
 
 ### ドメイン計算
 

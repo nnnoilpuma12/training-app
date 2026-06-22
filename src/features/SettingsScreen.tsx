@@ -8,7 +8,6 @@ import {
   type Celebration,
   type DarkMode,
 } from '@/store/settings'
-import type { FontKey } from '@/theme/fonts'
 import { exportData, downloadBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 
 interface SettingsScreenProps {
@@ -24,11 +23,6 @@ const DARK_OPTS: [DarkMode, string][] = [
   ['system', 'システム'],
   ['light', 'ライト'],
   ['dark', 'ダーク'],
-]
-const FONT_OPTS: [FontKey, string][] = [
-  ['noto', '標準'],
-  ['maru', '丸ゴ'],
-  ['kaku', '力強い'],
 ]
 const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['rows', '標準'],
@@ -152,7 +146,6 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '16px 18px calc(32px + var(--safe-bottom))' }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: tk.ink, marginBottom: 16, letterSpacing: '0.02em' }}>表示</div>
         {segment('テーマ', s.darkMode, DARK_OPTS, (v) => setSettings({ darkMode: v }))}
-        {segment('フォント', s.font, FONT_OPTS, (v) => setSettings({ font: v }))}
         {segment('記録レイアウト', s.recordLayout, LAYOUT_OPTS, (v) => setSettings({ recordLayout: v }))}
         {segment('達成の演出', s.celebration, CELEB_OPTS, (v) => setSettings({ celebration: v }))}
 

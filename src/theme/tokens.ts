@@ -1,4 +1,5 @@
-import { FONTS, type FontKey } from './fonts'
+/** UIフォント（標準）。Inter で Latin を補完しつつ Noto Sans JP で日本語を出す。 */
+const FONT = "'Inter', 'Noto Sans JP', system-ui, sans-serif"
 
 export interface Tokens {
   dark: boolean
@@ -23,11 +24,9 @@ export interface Tokens {
 /** モノクロ設計（DESIGN.md）: パレットは dark/light の2択で、アクセント色設定は持たない。 */
 export interface TokenInput {
   dark: boolean
-  font: FontKey
 }
 
 export function makeTokens(t: TokenInput): Tokens {
-  const font = FONTS[t.font] || FONTS.noto
   const gold = '#b07d2e'
 
   if (t.dark) {
@@ -48,7 +47,7 @@ export function makeTokens(t: TokenInput): Tokens {
       shadow: 'none',
       accentForBtn: '#ffffff',
       onAccentBtn: '#111111',
-      font,
+      font: FONT,
     }
   }
 
@@ -69,6 +68,6 @@ export function makeTokens(t: TokenInput): Tokens {
     shadow: 'none',
     accentForBtn: '#111111',
     onAccentBtn: '#ffffff',
-    font,
+    font: FONT,
   }
 }

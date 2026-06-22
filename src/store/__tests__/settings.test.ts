@@ -23,19 +23,19 @@ beforeEach(() => {
 describe('settings store', () => {
   it('既定値は壁打ち決定どおり（FUT-07）', () => {
     expect(getStoredSettings()).toEqual(DEFAULT_STORED)
-    expect(DEFAULT_STORED.font).toBe('noto')
+    expect(DEFAULT_STORED.recordLayout).toBe('rows')
     expect(DEFAULT_STORED.darkMode).toBe('system')
   })
 
   it('部分更新でき、localStorage に永続化される', () => {
-    setSettings({ font: 'maru', recordLayout: 'cards' })
-    expect(getStoredSettings().font).toBe('maru')
+    setSettings({ celebration: 'big', recordLayout: 'cards' })
+    expect(getStoredSettings().celebration).toBe('big')
     expect(getStoredSettings().recordLayout).toBe('cards')
     // 他の値は維持
-    expect(getStoredSettings().celebration).toBe('medium')
+    expect(getStoredSettings().darkMode).toBe('system')
     // localStorage に書かれている
     const raw = JSON.parse(mem.get('training-app:settings')!)
-    expect(raw.font).toBe('maru')
+    expect(raw.recordLayout).toBe('cards')
   })
 
   it('darkMode から実効 dark を算出する', () => {
