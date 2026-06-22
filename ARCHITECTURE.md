@@ -16,7 +16,7 @@ graph TD
 
     subgraph 状態管理層
         AppStore["store/appStore.ts<br>Zustand 単一ストア<br>（exercises / tab / view / 画面遷移）"]
-        Settings["store/settings.ts<br>useSyncExternalStore<br>（layout / font / darkMode）"]
+        Settings["store/settings.ts<br>useSyncExternalStore<br>（layout / celebration / darkMode）"]
     end
 
     subgraph ドメイン層
