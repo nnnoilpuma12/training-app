@@ -105,6 +105,7 @@ export default function App() {
           onPick={(ex) => openRecord(ex, view.date, 'picker', view.origin)}
           onAdd={openAdd}
           onDelete={removeExercise}
+          onUpdate={editExercise}
         />
       )
     } else if (view.screen === 'save' && view.result) {
