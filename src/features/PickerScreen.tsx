@@ -4,6 +4,7 @@ import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
+import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -13,6 +14,8 @@ interface PickerScreenProps {
   onAdd: () => void
   /** 種目の論理削除（FUT-03）。一覧に留まるため削除後の遷移は行わない。 */
   onDelete: (id: string) => Promise<void> | void
+  /** 種目設定の編集（名前・部位・重さの刻みなど）。 */
+  onUpdate: (id: string, patch: AddExerciseInput) => Promise<void> | void
 }
 
 /**
@@ -28,12 +31,14 @@ function groupKeyOf(e: Exercise): GroupKey {
   return (e.muscle as Muscle | undefined) ?? 'その他'
 }
 
-export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete }: PickerScreenProps) {
+export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, onUpdate }: PickerScreenProps) {
   const [q, setQ] = useState('')
   // 編集モード：行タップを「記録」から「削除」操作へ切り替える（FUT-03）。
   const [editing, setEditing] = useState(false)
   // 削除確認シートの対象（null なら非表示）。
   const [confirmEx, setConfirmEx] = useState<Exercise | null>(null)
+  // 編集シートの対象（null なら非表示）。
+  const [editTarget, setEditTarget] = useState<Exercise | null>(null)
 
   // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
   const sorted = useMemo(
@@ -69,14 +74,24 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete }:
         )}
         <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
         {editing ? (
-          <span
-            role="button"
-            aria-label={`${e.name}を削除`}
-            onClick={(ev) => { ev.stopPropagation(); setConfirmEx(e) }}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, marginRight: -4, cursor: 'pointer' }}
-          >
-            {Ic.del('#d30005', 18)}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span
+              role="button"
+              aria-label={`${e.name}を編集`}
+              onClick={(ev) => { ev.stopPropagation(); setEditTarget(e) }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, cursor: 'pointer' }}
+            >
+              {Ic.edit(tk.accentForBtn, 18)}
+            </span>
+            <span
+              role="button"
+              aria-label={`${e.name}を削除`}
+              onClick={(ev) => { ev.stopPropagation(); setConfirmEx(e) }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, marginRight: -4, cursor: 'pointer' }}
+            >
+              {Ic.del('#d30005', 18)}
+            </span>
+          </div>
         ) : (
           <>
             {e.history.length === 0 && <span style={{ fontSize: 11, color: tk.inkSoft, fontWeight: 500 }}>未記録</span>}
@@ -183,6 +198,19 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete }:
           </div>
         </div>
       )}
+
+      <AddSheet
+        open={editTarget !== null}
+        tk={tk}
+        onClose={() => setEditTarget(null)}
+        onAdd={(input) => {
+          if (editTarget) {
+            void onUpdate(editTarget.id, input)
+            setEditTarget(null)
+          }
+        }}
+        edit={editTarget ?? undefined}
+      />
     </div>
   )
 }
