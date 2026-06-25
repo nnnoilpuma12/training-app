@@ -1,6 +1,7 @@
 import type { Exercise, Session } from '@/domain/types'
 import { mdLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
+import { useDismissOnEscape } from './useDismissOnEscape'
 
 interface ConfirmSheetProps {
   data: { ex: Exercise; sess: Session } | null
@@ -10,6 +11,7 @@ interface ConfirmSheetProps {
 }
 
 export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps) {
+  useDismissOnEscape(!!data, onClose)
   if (!data) return null
   return (
     <div
@@ -17,9 +19,13 @@ export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps
     >
       <div
         onClick={onClose}
+        aria-hidden="true"
         style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="記録を削除"
         style={{
           position: 'relative',
           background: tk.card,

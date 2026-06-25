@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
+import { useDismissOnEscape } from './useDismissOnEscape'
 
 interface NumberPadProps {
   open: boolean
@@ -17,6 +18,7 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
   useEffect(() => {
     if (open) setBuf(String(value ?? ''))
   }, [open, value])
+  useDismissOnEscape(open, onClose)
   if (!open) return null
 
   const commit = (next: string) => {
@@ -45,9 +47,13 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
     >
       <div
         onClick={onClose}
+        aria-hidden="true"
         style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={label ? `${label}を入力` : '数値を入力'}
         style={{
           position: 'relative',
           background: tk.card,
@@ -68,6 +74,7 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
             <button
               key={k}
               onClick={() => press(k)}
+              aria-label={k === '⌫' ? '一文字消す' : undefined}
               style={{
                 height: 52,
                 borderRadius: 0,

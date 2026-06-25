@@ -4,6 +4,7 @@ import { logForDate, workoutDates, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/d
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { MonthGrid } from './MonthGrid'
+import { useDismissOnEscape } from './useDismissOnEscape'
 
 interface DayCopySheetProps {
   /** コピー元の日付。null ならシート非表示。 */
@@ -35,6 +36,7 @@ function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopyS
   const [dest, setDest] = useState<DateKey | null>(null)
   const marked = useMemo(() => workoutDates(exercises), [exercises])
   const count = useMemo(() => logForDate(exercises, fromDate).length, [exercises, fromDate])
+  useDismissOnEscape(true, onClose)
 
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>

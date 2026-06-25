@@ -3,6 +3,7 @@ import type { Exercise, Session } from '@/domain/types'
 import { sessionBest, sessionTotalReps, cardioLabel, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
+import { useDismissOnEscape } from './useDismissOnEscape'
 
 interface HistoryCopySheetProps {
   open: boolean
@@ -24,6 +25,7 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
     () => [...ex.history].filter((s) => s.id !== excludeId).reverse(),
     [ex.history, excludeId],
   )
+  useDismissOnEscape(open, onClose)
   if (!open) return null
 
   const isCardio = ex.type === '有酸素'

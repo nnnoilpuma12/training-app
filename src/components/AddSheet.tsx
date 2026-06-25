@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Exercise, ExerciseType, Muscle, WeightStep } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
+import { useDismissOnEscape } from './useDismissOnEscape'
 
 export interface AddExerciseInput {
   name: string
@@ -35,6 +36,7 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
       setStep(edit?.weightStep ?? 2.5)
     }
   }, [open, edit])
+  useDismissOnEscape(open, onClose)
   if (!open) return null
 
   const isCardio = type === '有酸素'
@@ -59,9 +61,13 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
     >
       <div
         onClick={onClose}
+        aria-hidden="true"
         style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
       />
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={edit ? '種目を編集' : '新しい種目を追加'}
         style={{
           position: 'relative',
           background: tk.card,
@@ -75,6 +81,7 @@ export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="種目名（例：ケーブルフライ）"
+          aria-label="種目名"
           autoFocus
           style={{
             width: '100%',

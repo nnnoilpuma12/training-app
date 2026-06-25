@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { useDismissOnEscape } from '@/components/useDismissOnEscape'
 import {
   useStoredSettings,
   setSettings,
@@ -40,6 +41,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   const fileRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<BackupFile | null>(null)
   const [status, setStatus] = useState<Status>(null)
+  useDismissOnEscape(pending !== null, () => setPending(null))
 
   const segment = <T extends string>(
     label: string,
@@ -160,7 +162,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleFile} style={{ display: 'none' }} />
 
         {status && (
-          <div style={{ marginTop: 14, fontSize: 13, fontWeight: 500, color: status.kind === 'ok' ? tk.gold : '#d30005' }}>
+          <div role="status" aria-live="polite" style={{ marginTop: 14, fontSize: 13, fontWeight: 500, color: status.kind === 'ok' ? tk.gold : '#d30005' }}>
             {status.msg}
           </div>
         )}
@@ -175,8 +177,8 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
 
       {pending && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <div onClick={() => setPending(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
-          <div style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
+          <div onClick={() => setPending(null)} aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+          <div role="dialog" aria-modal="true" aria-label="バックアップを読み込む" style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
             <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>バックアップを読み込みますか？</div>
             <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
               種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。

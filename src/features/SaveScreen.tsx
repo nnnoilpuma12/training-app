@@ -46,7 +46,7 @@ export function SaveScreen({ result, settings, tk, onHome, onDetail }: SaveScree
         </div>
       )}
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 28px', zIndex: 2 }}>
+      <div role="status" aria-live="polite" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 28px', zIndex: 2 }}>
         {isPB && result.pb ? (
           <>
             <div style={{ position: 'relative', animation: 'pop .5s cubic-bezier(.2,.8,.3,1.2) both' }}>

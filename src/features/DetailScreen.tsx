@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Exercise, Session } from '@/domain/types'
 import { exercisePB, exerciseRepsPB, sessionTop1RM, sessionTotalReps, mdLabel, partsOfDateKey, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
@@ -6,6 +6,9 @@ import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import type { ExercisePatch } from '@/data/repository'
+
+// 合計回数グラフ用の指標。LineChart の memo を効かせるため安定参照にする。
+const repsMetric = (s: Session) => sessionTotalReps(s.sets)
 
 interface DetailScreenProps {
   ex: Exercise
@@ -26,8 +29,10 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
   const [tab, setTab] = useState<'graph' | 'history'>(isCardio ? 'history' : 'graph')
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
-  const pb = isCardio || isReps ? null : exercisePB(ex)
-  const repsPB = isReps ? exerciseRepsPB(ex) : null
+  // PB は履歴全走査（O(履歴長)）。タブ/編集シートの開閉でも再 render されるため、
+  // ex が変わらない限り再計算しないよう useMemo で固定する。
+  const pb = useMemo(() => (isCardio || isReps ? null : exercisePB(ex)), [isCardio, isReps, ex])
+  const repsPB = useMemo(() => (isReps ? exerciseRepsPB(ex) : null), [isReps, ex])
   const sessions = [...ex.history].reverse()
   const isPBRow = (s: Session) =>
     isReps
@@ -113,7 +118,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
             )}
             <div style={{ background: tk.card, border: `1px solid ${tk.line}`, padding: '14px 12px 8px' }}>
               <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, padding: '0 6px 8px' }}>{isReps ? '合計回数の推移' : '推定1RM の推移'}</div>
-              <LineChart history={ex.history} tk={tk} metric={isReps ? (s) => sessionTotalReps(s.sets) : undefined} />
+              <LineChart history={ex.history} tk={tk} metric={isReps ? repsMetric : undefined} />
             </div>
           </>
         ) : (

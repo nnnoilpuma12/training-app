@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Session } from '@/domain/types'
 import { sessionTop1RM, mdLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
@@ -11,8 +12,12 @@ interface LineChartProps {
   metric?: (s: Session) => number
 }
 
-/** 進捗の折れ線グラフ（FR-DET-02）。セットが空のセッションは描画対象外。 */
-export function LineChart({ history: rawHistory, tk, w = 320, h = 180, metric = (s) => sessionTop1RM(s.sets) }: LineChartProps) {
+/**
+ * 進捗の折れ線グラフ（FR-DET-02）。セットが空のセッションは描画対象外。
+ * props が同じなら再描画しないよう memo 化（タブ切替などの再 render で無駄に
+ * SVG を組み直さない）。`metric` は安定参照で渡すこと。
+ */
+export const LineChart = memo(function LineChart({ history: rawHistory, tk, w = 320, h = 180, metric = (s) => sessionTop1RM(s.sets) }: LineChartProps) {
   const history = rawHistory.filter((s) => s.sets.length > 0)
   if (history.length === 0) return null
   const pts = history.map((s) => metric(s))
@@ -68,4 +73,4 @@ export function LineChart({ history: rawHistory, tk, w = 320, h = 180, metric = 
       ))}
     </svg>
   )
-}
+})

@@ -1,9 +1,13 @@
 import { useMemo } from 'react'
-import type { Exercise } from '@/domain/types'
+import type { Exercise, Session } from '@/domain/types'
 import { exercisePB, exerciseRepsPB, sessionBest, sessionTotalReps, lastSession, cardioLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MiniSpark } from '@/components/MiniSpark'
+
+// 回数のみ種目の MiniSpark 用の指標。インライン関数だと毎 render で参照が変わり
+// MiniSpark の memo が効かないため、安定参照としてモジュールスコープに置く。
+const repsMetric = (s: Session) => sessionTotalReps(s.sets)
 
 interface ProgressScreenProps {
   exercises: Exercise[]
@@ -71,7 +75,7 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
               </div>
               {!isCardio && (
                 <div style={{ flexShrink: 0 }}>
-                  <MiniSpark history={e.history} tk={tk} metric={isReps ? (s) => sessionTotalReps(s.sets) : undefined} />
+                  <MiniSpark history={e.history} tk={tk} metric={isReps ? repsMetric : undefined} />
                 </div>
               )}
               {Ic.chevR(tk.ghost, 16)}
