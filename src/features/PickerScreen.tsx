@@ -5,6 +5,7 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
+import { useDismissOnEscape } from '@/components/useDismissOnEscape'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -39,6 +40,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, o
   const [confirmEx, setConfirmEx] = useState<Exercise | null>(null)
   // 編集シートの対象（null なら非表示）。
   const [editTarget, setEditTarget] = useState<Exercise | null>(null)
+  useDismissOnEscape(confirmEx !== null, () => setConfirmEx(null))
 
   // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
   const sorted = useMemo(
@@ -75,22 +77,22 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, o
         <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
         {editing ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span
-              role="button"
+            <button
+              type="button"
               aria-label={`${e.name}を編集`}
               onClick={(ev) => { ev.stopPropagation(); setEditTarget(e) }}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}
             >
               {Ic.edit(tk.accentForBtn, 18)}
-            </span>
-            <span
-              role="button"
+            </button>
+            <button
+              type="button"
               aria-label={`${e.name}を削除`}
               onClick={(ev) => { ev.stopPropagation(); setConfirmEx(e) }}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, marginRight: -4, cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, marginRight: -4, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}
             >
               {Ic.del('#d30005', 18)}
-            </span>
+            </button>
           </div>
         ) : (
           <>
@@ -183,8 +185,8 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, o
 
       {confirmEx && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <div onClick={() => setConfirmEx(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
-          <div style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
+          <div onClick={() => setConfirmEx(null)} aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+          <div role="dialog" aria-modal="true" aria-label="種目を削除" style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
             <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>種目を削除しますか？</div>
             <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
               「{confirmEx.name}」を一覧から削除します。{confirmEx.history.length > 0 && `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}

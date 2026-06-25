@@ -35,6 +35,12 @@ export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, on
   const isToday = viewDate === today
   const canNext = viewDate !== today
   const log = useMemo(() => logForDate(exercises, viewDate), [exercises, viewDate])
+  // 行ごとの自己ベスト判定（sessionSetPB は O(履歴長)）。render 本体で毎回回すと
+  // 親の再 render で全行ぶん再計算されるため、log 由来でまとめてメモ化する。
+  const rows = useMemo(
+    () => log.map((r) => ({ entry: r, pb: r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess) })),
+    [log],
+  )
 
   const shift = (n: number) => {
     const next = shiftDateKey(viewDate, n)
@@ -176,8 +182,7 @@ export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, on
             />
           ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0, borderTop: `1px solid ${tk.line}` }}>
-            {log.map((r) => {
-              const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
+            {rows.map(({ entry: r, pb }) => {
               return (
                 <div key={r.sess.id} style={{ display: 'flex', alignItems: 'stretch', gap: 0, borderBottom: `1px solid ${tk.line}` }}>
                   <button

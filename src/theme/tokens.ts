@@ -40,7 +40,8 @@ export function makeTokens(t: TokenInput): Tokens {
       cardSoft: '#222222',
       ink: '#ffffff',
       inkSoft: '#9e9ea0',
-      inkFaint: '#707072',
+      // bg(#111111) 上で約 4.9:1（WCAG AA 4.5:1 達成）。inkSoft より暗く保ち階層維持。
+      inkFaint: '#828285',
       line: '#333333',
       lineSoft: '#2a2a2a',
       ghost: '#4b4b4d',
@@ -61,7 +62,8 @@ export function makeTokens(t: TokenInput): Tokens {
     cardSoft: '#f5f5f5',
     ink: '#111111',
     inkSoft: '#707072',
-    inkFaint: '#9e9ea0',
+    // bg(#ffffff) 上で約 4.6:1（WCAG AA 4.5:1 達成）。inkSoft よりわずかに明るく階層維持。
+    inkFaint: '#757577',
     line: '#cacacb',
     lineSoft: '#e5e5e5',
     ghost: '#9e9ea0',
