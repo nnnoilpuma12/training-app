@@ -54,7 +54,8 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 - **`src/data/repository.ts`** が IndexedDB アクセスの唯一の窓口。書込関数はここに集約。セットは保存時に `cleanSets()` で `{weight, reps}` のみに落とす（派生値を永続化しない）。
 - **`src/store/appStore.ts`** が単一の Zustand ストア。全アプリ状態と画面遷移を保持。書込のたびに `reload()` で全件再読込→再 assemble する（差分更新はしない）。`init()` は StrictMode 二重実行対策のため `initPromise` でガードし、起動時に persist 要求→初回シード→読込を一度だけ行う。
-- 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`home`/`progress`/`calendar`）。`App.tsx` が `view`/`tab` を見て描画する単一の分岐点。
+- 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` が `view`/`tab` を見て描画する単一の分岐点。
+- 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
 - **日コピー**（`copyFrom`/`askCopyDay`/`copyDay`）: ある日の全記録を別日へ丸ごと複製する。リポジトリ側は `copyDaySessions()`。UI は `DayCopySheet`、種目単位の履歴コピーは `HistoryCopySheet`。
 
 ### 設定とテーマ（appStore とは別系統）
@@ -87,4 +88,6 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - `ARCHITECTURE.md`: システムアーキテクチャ図（Mermaid）。
 - `DESIGN.md`: Nike 風デザインシステム（色・タイポ）。
 - `docs/NATIVE.md`: Capacitor ネイティブ配信の手順。
-- `docs/MONETIZATION.md`: 課金前提の収益化戦略。
+- `docs/MONETIZATION.md`: 収益化戦略（買い切りアンロック）。
+- `docs/POSITIONING.md`: ポジショニング（誰に・どんな価値で売るか。ゼロ・オンボーディングの正本）。
+- `CONTRIBUTING.md`: 開発フロー・ブランチ運用・PR の出し方。
