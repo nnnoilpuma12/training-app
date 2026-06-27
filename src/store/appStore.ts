@@ -55,6 +55,8 @@ interface AppState {
   calSel: DateKey
   confirmDel: ConfirmDelete | null
   addOpen: boolean
+  /** 種目追加シートの初期種目名。種目選択の検索語を引き継ぐ（再入力の手間を省く）。 */
+  addDraftName: string
   /** 日コピーのコピー元日付（null ならシート非表示。FUT 日コピー）。 */
   copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
@@ -72,7 +74,7 @@ interface AppState {
   go: (view: View | null, dir?: 'in' | 'back') => void
   setTab: (tab: Tab) => void
   setCalSel: (date: DateKey) => void
-  openAdd: () => void
+  openAdd: (name?: string) => void
   closeAdd: () => void
   askDelete: (ex: Exercise, sess: Session) => void
   cancelDelete: () => void
@@ -136,6 +138,7 @@ export const useAppStore = create<AppState>((set, get) => {
     calSel: todayKey(),
     confirmDel: null,
     addOpen: false,
+    addDraftName: '',
     copyFrom: null,
     error: null,
     exitHint: false,
@@ -160,7 +163,7 @@ export const useAppStore = create<AppState>((set, get) => {
     go: (view, dir = 'in') => set({ anim: dir, view }),
     setTab: (tab) => set({ tab, view: null }),
     setCalSel: (date) => set({ calSel: date }),
-    openAdd: () => set({ addOpen: true }),
+    openAdd: (name) => set({ addOpen: true, addDraftName: name ?? '' }),
     closeAdd: () => set({ addOpen: false }),
     askDelete: (ex, sess) => set({ confirmDel: { ex, sess } }),
     cancelDelete: () => set({ confirmDel: null }),

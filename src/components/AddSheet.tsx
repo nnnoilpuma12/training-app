@@ -17,25 +17,27 @@ interface AddSheetProps {
   onAdd: (input: AddExerciseInput) => void
   /** 指定すると編集モード（プリセット＋「保存する」）になる（FUT-03）。 */
   edit?: Exercise
+  /** 追加モードの種目名の初期値。種目選択の検索語を引き継ぎ、再入力の手間を省く。 */
+  initialName?: string
 }
 
 const TYPES: ExerciseType[] = ['筋トレ', '回数', '有酸素']
 const MUSCLES: Muscle[] = ['胸', '背中', '脚', '肩', '腕', '腹']
 const STEPS: WeightStep[] = [1.25, 2.5, 5]
 
-export function AddSheet({ open, tk, onClose, onAdd, edit }: AddSheetProps) {
+export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddSheetProps) {
   const [name, setName] = useState('')
   const [type, setType] = useState<ExerciseType>('筋トレ')
   const [muscle, setMuscle] = useState<Muscle>('胸')
   const [step, setStep] = useState<WeightStep>(2.5)
   useEffect(() => {
     if (open) {
-      setName(edit?.name ?? '')
+      setName(edit?.name ?? initialName ?? '')
       setType(edit?.type ?? '筋トレ')
       setMuscle(edit?.muscle ?? '胸')
       setStep(edit?.weightStep ?? 2.5)
     }
-  }, [open, edit])
+  }, [open, edit, initialName])
   useDismissOnEscape(open, onClose)
   if (!open) return null
 

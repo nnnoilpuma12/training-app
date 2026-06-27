@@ -34,6 +34,7 @@ export default function App() {
     calSel,
     confirmDel,
     addOpen,
+    addDraftName,
     error,
     clearError,
     updateReady,
@@ -224,7 +225,7 @@ export default function App() {
           >
             {content}
           </div>
-          <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} />
+          <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} initialName={addDraftName} />
           <ConfirmSheet data={confirmDel} tk={tk} onConfirm={confirmRemove} onClose={cancelDelete} />
           <DayCopySheet fromDate={copyFrom} exercises={exercises} tk={tk} onClose={cancelCopyDay} onCopy={(to) => void copyDay(to)} />
           {error && (
