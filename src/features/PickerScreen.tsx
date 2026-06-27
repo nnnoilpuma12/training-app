@@ -12,7 +12,8 @@ interface PickerScreenProps {
   tk: Tokens
   onBack: () => void
   onPick: (ex: Exercise) => void
-  onAdd: () => void
+  /** 種目追加を開く。検索語を渡すと追加シートの種目名に引き継ぐ（再入力の手間を省く）。 */
+  onAdd: (name?: string) => void
   /** 種目の論理削除（FUT-03）。一覧に留まるため削除後の遷移は行わない。 */
   onDelete: (id: string) => Promise<void> | void
   /** 種目設定の編集（名前・部位・重さの刻みなど）。 */
@@ -137,7 +138,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, o
         <SectionLabel
           tk={tk}
           right={
-            <button onClick={onAdd} style={{ display: 'flex', alignItems: 'center', gap: 4, color: tk.accentForBtn, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>
+            <button onClick={() => onAdd(q.trim() || undefined)} style={{ display: 'flex', alignItems: 'center', gap: 4, color: tk.accentForBtn, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', flexShrink: 0 }}>
               {Ic.plus(tk.accentForBtn, 14)} 新しい種目
             </button>
           }
@@ -164,7 +165,7 @@ export function PickerScreen({ exercises, tk, onBack, onPick, onAdd, onDelete, o
             {filtered.length === 0 && (
               <div style={{ padding: '24px 16px', textAlign: 'center', color: tk.inkSoft }}>
                 <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
-                <button onClick={onAdd} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
+                <button onClick={() => onAdd(q.trim() || undefined)} style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}>＋「{q}」を新しい種目として追加</button>
               </div>
             )}
           </div>
