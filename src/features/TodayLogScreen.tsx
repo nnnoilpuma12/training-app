@@ -15,9 +15,11 @@ interface TodayLogScreenProps {
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
   onReorder: (orderedIds: string[]) => void
+  /** 閲覧中の日付を親へ通知する（App 側の FAB が追加先として使う）。 */
+  onViewDate?: (date: DateKey) => void
 }
 
-export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder }: TodayLogScreenProps) {
+export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, onEditSession, onAskDelete, onReorder, onViewDate }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
   const [reorder, setReorder] = useState(false)
   // 「今日」が日付を跨いで陳腐化しないよう、復帰時（PWA がフォアグラウンドに
@@ -32,6 +34,10 @@ export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, on
       window.removeEventListener('focus', refresh)
     }
   }, [])
+  // 閲覧日が変わるたび親へ通知（FAB の追加先を閲覧中の日に合わせる）。
+  useEffect(() => {
+    onViewDate?.(viewDate)
+  }, [viewDate, onViewDate])
   const isToday = viewDate === today
   const canNext = viewDate !== today
   const log = useMemo(() => logForDate(exercises, viewDate), [exercises, viewDate])
@@ -229,14 +235,10 @@ export function TodayLogScreen({ exercises, tk, onOpenPicker, onOpenSettings, on
             })}
           </div>
           )}
-          {!reorder && (
-            <div style={{ marginTop: 16 }}>
-              {addBtn(false)}
-            </div>
-          )}
         </div>
       )}
-      <div style={{ height: 16 }} />
+      {/* リスト有りのときは末尾に余白を確保し、最終行が右下 FAB に隠れないようにする。 */}
+      <div style={{ height: log.length > 0 ? 96 : 16 }} />
     </div>
   )
 }
