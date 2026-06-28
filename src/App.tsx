@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store/appStore'
 import { useSettings } from '@/store/settings'
 import { makeTokens } from '@/theme/tokens'
@@ -6,6 +6,7 @@ import { todayKey } from '@/lib/time'
 import { logForDate } from '@/domain'
 import { BottomNav } from '@/components/BottomNav'
 import { CalendarActionBar } from '@/components/CalendarActionBar'
+import { Fab } from '@/components/Fab'
 import { AddSheet } from '@/components/AddSheet'
 import { ConfirmSheet } from '@/components/ConfirmSheet'
 import { DayCopySheet } from '@/components/DayCopySheet'
@@ -24,6 +25,8 @@ const OVERLAY_SCREENS = ['record', 'save', 'detail', 'picker', 'settings'] as co
 export default function App() {
   const settings = useSettings()
   const tk = useMemo(() => makeTokens(settings), [settings])
+  // ホーム画面が閲覧中の日付（ページャで過去日に移動可能）。FAB の追加先に使う。
+  const [homeDate, setHomeDate] = useState(() => todayKey())
 
   const {
     exercises,
@@ -154,6 +157,7 @@ export default function App() {
           onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
           onAskDelete={askDelete}
           onReorder={(orderedIds) => void reorderDay(orderedIds)}
+          onViewDate={setHomeDate}
         />
       )
     } else if (tab === 'progress') {
@@ -172,8 +176,15 @@ export default function App() {
     }
     content = (
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-        <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-          {screen}
+        {/* スクロール領域を相対配置で包み、FAB をその外周（スクロール非追従）に重ねる */}
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+            {screen}
+          </div>
+          {/* ホームの最重要アクション。記録がある日だけ常時固定で出す（空状態は中央 CTA に任せる） */}
+          {tab === 'home' && logForDate(exercises, homeDate).length > 0 && (
+            <Fab tk={tk} onClick={() => go({ screen: 'picker', date: homeDate, origin: 'home' })} />
+          )}
         </div>
         {tab === 'calendar' && (
           <CalendarActionBar
