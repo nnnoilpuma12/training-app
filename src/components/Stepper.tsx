@@ -51,6 +51,10 @@ export function Stepper({
   const nlen = numStr.length
   const numFs = dims.num * (nlen >= 5 ? 0.6 : nlen >= 4 ? 0.74 : 1)
 
+  // タップで NumberPad（直接入力）が開けることを示すアフォーダンス。
+  // onTapNumber が渡された時だけ下線・押下反応・カーソルを出す（汎用利用時は素のテキスト扱い）。
+  const editable = !!onTapNumber
+
   const btnStyle = {
     width: dims.btn,
     height: dims.btn,
@@ -80,6 +84,7 @@ export function Stepper({
       </button>
       <button
         onClick={onTapNumber}
+        aria-label={editable ? '数値を編集' : undefined}
         style={{
           flex: 1,
           minWidth: 0,
@@ -89,9 +94,25 @@ export function Stepper({
           justifyContent: 'center',
           gap: 0,
           padding: 0,
+          cursor: editable ? 'pointer' : 'default',
+          WebkitTapHighlightColor: 'transparent',
+          transition: 'opacity .06s',
         }}
+        onPointerDownCapture={editable ? (e) => (e.currentTarget.style.opacity = '0.6') : undefined}
+        onPointerUpCapture={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
+        onPointerLeave={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
       >
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 3, whiteSpace: 'nowrap' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            gap: 3,
+            whiteSpace: 'nowrap',
+            // 編集可能な数値であることを示す控えめな破線下線（モノクロ階層を維持）。
+            borderBottom: editable ? `1.5px dashed ${tk.inkFaint}` : undefined,
+            paddingBottom: editable ? 2 : 0,
+          }}
+        >
           <span
             style={{
               fontSize: numFs,
@@ -109,7 +130,7 @@ export function Stepper({
           )}
         </div>
         {prev !== undefined && prev !== null && (
-          <span style={{ fontSize: 11, color: tk.inkSoft, marginTop: 2, fontWeight: 500 }}>前回 {prev}</span>
+          <span style={{ fontSize: 11, color: tk.inkSoft, marginTop: editable ? 4 : 2, fontWeight: 500 }}>前回 {prev}</span>
         )}
       </button>
       <button
