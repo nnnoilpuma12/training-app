@@ -1,18 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
-import {
-  logForDate,
-  sessionSetPB,
-  mdLabel,
-  shiftDateKey,
-  fromDateKey,
-  WEEKDAYS_JA,
-  cardioLabel,
-} from '@/domain'
+import { logForDate, sessionSetPB, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { ReorderList } from '@/components/ReorderList'
+import { SessionChips } from '@/components/SessionChips'
 import type { DayLogEntry } from '@/domain'
 
 interface TodayLogScreenProps {
@@ -160,56 +153,12 @@ export function TodayLogScreen({
     </button>
   )
 
-  // 種目タイプで表示を分岐（FR-CARDIO-03 / FR-REPS-01）。有酸素は時間/距離/ペース、
-  // 回数のみは回数、筋トレは重さ×回数のチップ。
-  const sessionChips = (ex: Exercise, sess: Session) =>
-    ex.type === '有酸素' && sess.cardio ? (
-      <span
-        style={{
-          fontSize: 13,
-          fontWeight: 500,
-          color: tk.inkSoft,
-          background: tk.cardSoft,
-          padding: '4px 12px',
-          borderRadius: 9999,
-          display: 'inline-block',
-        }}
-      >
-        {cardioLabel(sess.cardio)}
-      </span>
-    ) : (
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {sess.sets.map((s, j) => (
-          <span
-            key={j}
-            style={{
-              fontSize: 13,
-              fontWeight: 500,
-              color: tk.inkSoft,
-              background: tk.cardSoft,
-              padding: '4px 12px',
-              borderRadius: 9999,
-            }}
-          >
-            {ex.type === '回数' ? (
-              `${s.reps}回`
-            ) : (
-              <>
-                {s.weight}
-                <span style={{ opacity: 0.6 }}>kg</span> × {s.reps}
-              </>
-            )}
-          </span>
-        ))}
-      </div>
-    )
-
   const reorderRow = (r: DayLogEntry) => (
     <div>
       <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
         {r.ex.name}
       </div>
-      {sessionChips(r.ex, r.sess)}
+      <SessionChips type={r.ex.type} sess={r.sess} tk={tk} />
     </div>
   )
 
@@ -371,7 +320,7 @@ export function TodayLogScreen({
                           </span>
                         )}
                       </div>
-                      {sessionChips(r.ex, r.sess)}
+                      <SessionChips type={r.ex.type} sess={r.sess} tk={tk} />
                     </button>
                     <button
                       onClick={() => onAskDelete(r.ex, r.sess)}

@@ -1,16 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
-import {
-  workoutDates,
-  logForDate,
-  sessionSetPB,
-  WEEKDAYS_JA,
-  fromDateKey,
-  cardioLabel,
-} from '@/domain'
+import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MonthGrid } from '@/components/MonthGrid'
+import { SessionChips } from '@/components/SessionChips'
 
 interface CalendarScreenProps {
   exercises: Exercise[]
@@ -141,41 +135,13 @@ export function CalendarScreen({
                         </span>
                       )}
                     </div>
-                    {r.ex.type === '有酸素' && r.sess.cardio ? (
-                      <span
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 500,
-                          color: tk.inkSoft,
-                          background: tk.cardSoft,
-                          padding: '4px 10px',
-                          borderRadius: 9999,
-                          display: 'inline-block',
-                        }}
-                      >
-                        {cardioLabel(r.sess.cardio)}
-                      </span>
-                    ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {r.sess.sets.map((set, j) => (
-                          <span
-                            key={j}
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 500,
-                              color: tk.inkSoft,
-                              background: tk.cardSoft,
-                              padding: '4px 10px',
-                              borderRadius: 9999,
-                            }}
-                          >
-                            {r.ex.type === '回数'
-                              ? `${set.reps}回`
-                              : `${set.weight}kg × ${set.reps}`}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <SessionChips
+                      type={r.ex.type}
+                      sess={r.sess}
+                      tk={tk}
+                      size="sm"
+                      dimUnit={false}
+                    />
                   </button>
                   <button
                     onClick={() => onAskDelete(r.ex, r.sess)}

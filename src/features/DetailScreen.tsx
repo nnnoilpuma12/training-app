@@ -7,11 +7,11 @@ import {
   sessionTotalReps,
   mdLabel,
   partsOfDateKey,
-  cardioLabel,
 } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
+import { SessionChips } from '@/components/SessionChips'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import type { ExercisePatch } from '@/data/repository'
 
@@ -267,46 +267,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                     </span>
                   )}
                 </div>
-                {isCardio && s.cardio ? (
-                  <span
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 500,
-                      color: tk.inkSoft,
-                      background: tk.cardSoft,
-                      padding: '4px 12px',
-                      borderRadius: 9999,
-                      display: 'inline-block',
-                    }}
-                  >
-                    {cardioLabel(s.cardio)}
-                  </span>
-                ) : (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {s.sets.map((set, j) => (
-                      <span
-                        key={j}
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 500,
-                          color: tk.inkSoft,
-                          background: tk.cardSoft,
-                          padding: '4px 12px',
-                          borderRadius: 9999,
-                        }}
-                      >
-                        {isReps ? (
-                          `${set.reps}回`
-                        ) : (
-                          <>
-                            {set.weight}
-                            <span style={{ opacity: 0.6 }}>kg</span> × {set.reps}
-                          </>
-                        )}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <SessionChips type={ex.type} sess={s} tk={tk} />
               </div>
             ))}
           </div>
