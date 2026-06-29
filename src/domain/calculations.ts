@@ -70,6 +70,26 @@ export function sessionMetric(type: ExerciseType, sets: SetEntry[]): number {
   return type === '回数' ? sessionTotalReps(sets) : sessionTop1RM(sets)
 }
 
+/**
+ * 新規セッションのセットが種目の自己ベストを更新したか判定する（BL-05 / 保存演出 FR-REC-10）。
+ * 更新時のみ表示用の {weight, reps} を返し、非更新なら null。タイプで基準が違う：
+ * 回数のみは合計回数、筋トレは推定1RM。`ex` は保存前（新セッション追加前）の履歴を渡すこと。
+ */
+export function evaluatePB(ex: Exercise, sets: SetEntry[]): { weight: number; reps: number } | null {
+  if (ex.type === '回数') {
+    const prev = exerciseRepsPB(ex)
+    const total = sessionTotalReps(sets)
+    if (total > 0 && (prev == null || total > prev)) return { weight: 0, reps: total }
+    return null
+  }
+  const prevPB = exercisePB(ex)
+  const best = sessionBest(sets)
+  if (best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)) {
+    return { weight: best.weight, reps: best.reps }
+  }
+  return null
+}
+
 // ── 有酸素の表示ヘルパー（FR-CARDIO-03）。いずれも純粋関数。ベスト/グラフは現状未定。 ──
 
 /** 秒数を時間ラベルに（1時間未満は m:ss、以上は h:mm:ss）。 */

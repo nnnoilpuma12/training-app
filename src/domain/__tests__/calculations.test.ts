@@ -8,6 +8,7 @@ import {
   sessionTotalReps,
   exerciseRepsPB,
   sessionMetric,
+  evaluatePB,
   durationLabel,
   distanceLabel,
   paceLabel,
@@ -83,6 +84,33 @@ describe('exercisePB (BL-04)', () => {
   })
   it('履歴が空なら null', () => {
     expect(exercisePB({ ...exFixture(), history: [] })).toBeNull()
+  })
+})
+
+describe('evaluatePB (BL-05: 新規セットの自己ベスト判定)', () => {
+  it('筋トレ: 既存PB(69.7)を超えるセットは {weight,reps} を返す', () => {
+    expect(evaluatePB(exFixture(), [{ weight: 60, reps: 8 }])).toEqual({ weight: 60, reps: 8 })
+  })
+  it('筋トレ: 既存PB以下のセットは null', () => {
+    expect(evaluatePB(exFixture(), [{ weight: 50, reps: 8 }])).toBeNull()
+  })
+  it('筋トレ: 履歴が空でも有効なセットなら PB になる', () => {
+    expect(evaluatePB({ ...exFixture(), history: [] }, [{ weight: 40, reps: 5 }])).toEqual({
+      weight: 40,
+      reps: 5,
+    })
+  })
+  it('回数: 既存PB(24)を超える合計回数は {weight:0,reps:合計}', () => {
+    expect(
+      evaluatePB(repsExFixture(), [{ weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 }]),
+    ).toEqual({ weight: 0, reps: 30 })
+  })
+  it('回数: 既存PB以下の合計回数は null', () => {
+    expect(evaluatePB(repsExFixture(), [{ weight: 0, reps: 10 }, { weight: 0, reps: 5 }])).toBeNull()
+  })
+  it('空セットは null', () => {
+    expect(evaluatePB(exFixture(), [])).toBeNull()
+    expect(evaluatePB(repsExFixture(), [])).toBeNull()
   })
 })
 

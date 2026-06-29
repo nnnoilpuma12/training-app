@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { est1RM, exercisePB, exerciseRepsPB, logForDate, sessionBest, sessionOnDate, sessionTotalReps } from '@/domain'
+import { evaluatePB, logForDate, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
@@ -129,6 +129,43 @@ export const useAppStore = create<AppState>((set, get) => {
     }
   }
 
+  /**
+   * セッション保存の共通フロー（筋トレ/回数/有酸素で共通）。
+   * 編集なら上書きして戻る。新規は追加後、当日かつ通常追加のときだけ保存演出へ。
+   * 差分（更新/追加の書込関数と PB 演出値）だけを opts で渡す。
+   */
+  const commitSession = async (
+    ex: Exercise,
+    opts: {
+      update: (id: string) => Promise<unknown>
+      add: (date: DateKey) => Promise<unknown>
+      pb: { weight: number; reps: number } | null
+    },
+  ): Promise<void> => {
+    const v = get().view
+    const editId = v?.editSession?.id
+    const date = v?.date ?? todayKey()
+
+    // 既存セッションの上書き（日付・id 据え置き。FR-REC-09）。
+    if (editId) {
+      await opts.update(editId)
+      await get().reload()
+      returnAfter()
+      return
+    }
+
+    await opts.add(date)
+    await get().reload()
+
+    // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
+    const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
+    if (celebrate) {
+      get().go({ screen: 'save', result: { ex: get().liveEx(ex), pb: opts.pb } })
+    } else {
+      returnAfter()
+    }
+  }
+
   return {
     exercises: [],
     ready: false,
@@ -232,72 +269,25 @@ export const useAppStore = create<AppState>((set, get) => {
 
     setExitHint: (v) => set({ exitHint: v }),
 
+    // 筋トレ/回数の保存。自己ベスト判定は domain の evaluatePB に委譲（BL-05）。
     save: (ex, sets) =>
-      guard('保存に失敗しました。もう一度お試しください。', async () => {
-        const v = get().view
-        const editId = v?.editSession?.id
-        const date = v?.date ?? todayKey()
+      guard('保存に失敗しました。もう一度お試しください。', () =>
+        commitSession(ex, {
+          update: (id) => updateSession(id, sets),
+          add: (date) => addSession(ex.id, date, sets),
+          pb: evaluatePB(ex, sets),
+        }),
+      ),
 
-        // 既存セッションの上書き（日付・id 据え置き。FR-REC-09）。
-        if (editId) {
-          await updateSession(editId, sets)
-          await get().reload()
-          returnAfter()
-          return
-        }
-
-        // 新規保存＋自己ベスト判定（BL-05）。タイプで指標が違う：
-        // 回数のみは合計回数、筋トレは推定1RM。PB 表示用の値もそれぞれの軸で作る。
-        let pb: { weight: number; reps: number } | null = null
-        if (ex.type === '回数') {
-          const prev = exerciseRepsPB(ex)
-          const total = sessionTotalReps(sets)
-          if (total > 0 && (prev == null || total > prev)) pb = { weight: 0, reps: total }
-        } else {
-          const prevPB = exercisePB(ex)
-          const best = sessionBest(sets)
-          if (best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)) {
-            pb = { weight: best.weight, reps: best.reps }
-          }
-        }
-        await addSession(ex.id, date, sets)
-        await get().reload()
-
-        // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
-        const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
-        if (celebrate) {
-          const live = get().liveEx(ex)
-          get().go({ screen: 'save', result: { ex: live, pb } })
-        } else {
-          returnAfter()
-        }
-      }),
-
+    // 有酸素の保存（1本。FR-CARDIO-02）。PB 判定・トロフィー演出はしない（pb:null）。
     saveCardio: (ex, cardio) =>
-      guard('保存に失敗しました。もう一度お試しください。', async () => {
-        const v = get().view
-        const editId = v?.editSession?.id
-        const date = v?.date ?? todayKey()
-
-        if (editId) {
-          await updateCardioSession(editId, cardio)
-          await get().reload()
-          returnAfter()
-          return
-        }
-
-        await addCardioSession(ex.id, date, cardio)
-        await get().reload()
-
-        // 当日かつ通常追加のみ完了画面へ（有酸素は PB 演出なし＝pb:null）。
-        const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
-        if (celebrate) {
-          const live = get().liveEx(ex)
-          get().go({ screen: 'save', result: { ex: live, pb: null } })
-        } else {
-          returnAfter()
-        }
-      }),
+      guard('保存に失敗しました。もう一度お試しください。', () =>
+        commitSession(ex, {
+          update: (id) => updateCardioSession(id, cardio),
+          add: (date) => addCardioSession(ex.id, date, cardio),
+          pb: null,
+        }),
+      ),
 
     reorderDay: (orderedIds) =>
       guard('並び替えの保存に失敗しました。', async () => {
