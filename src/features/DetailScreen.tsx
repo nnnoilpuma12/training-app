@@ -12,6 +12,7 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
 import { SessionChips } from '@/components/SessionChips'
+import { BottomSheet } from '@/components/BottomSheet'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import type { ExercisePatch } from '@/data/repository'
 
@@ -303,76 +304,48 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
       />
 
       {confirmDel && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 60,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <div
-            onClick={() => setConfirmDel(false)}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0,0,0,0.4)',
-              animation: 'fadeUp .18s',
+        <BottomSheet tk={tk} label="種目を削除" zIndex={60} onClose={() => setConfirmDel(false)}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+            種目を削除しますか？
+          </div>
+          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
+            「{ex.name}」を一覧から削除します。
+            {ex.history.length > 0 &&
+              `この種目の記録 ${ex.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
+          </div>
+          <button
+            onClick={() => {
+              setConfirmDel(false)
+              void onDelete(ex.id)
             }}
-          />
-          <div
             style={{
-              position: 'relative',
-              background: tk.card,
-              padding: '22px 18px calc(28px + var(--safe-bottom))',
-              borderTop: `1px solid ${tk.line}`,
-              animation: 'fadeUp .22s',
+              width: '100%',
+              height: 48,
+              borderRadius: 9999,
+              background: '#d30005',
+              color: '#fff',
+              fontSize: 16,
+              fontWeight: 500,
+              marginBottom: 10,
             }}
           >
-            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-              種目を削除しますか？
-            </div>
-            <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-              「{ex.name}」を一覧から削除します。
-              {ex.history.length > 0 &&
-                `この種目の記録 ${ex.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
-            </div>
-            <button
-              onClick={() => {
-                setConfirmDel(false)
-                void onDelete(ex.id)
-              }}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: '#d30005',
-                color: '#fff',
-                fontSize: 16,
-                fontWeight: 500,
-                marginBottom: 10,
-              }}
-            >
-              削除する
-            </button>
-            <button
-              onClick={() => setConfirmDel(false)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: tk.cardSoft,
-                color: tk.ink,
-                fontSize: 15,
-                fontWeight: 500,
-              }}
-            >
-              キャンセル
-            </button>
-          </div>
-        </div>
+            削除する
+          </button>
+          <button
+            onClick={() => setConfirmDel(false)}
+            style={{
+              width: '100%',
+              height: 48,
+              borderRadius: 9999,
+              background: tk.cardSoft,
+              color: tk.ink,
+              fontSize: 15,
+              fontWeight: 500,
+            }}
+          >
+            キャンセル
+          </button>
+        </BottomSheet>
       )}
     </div>
   )
