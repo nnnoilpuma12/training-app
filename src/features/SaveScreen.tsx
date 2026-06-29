@@ -80,7 +80,7 @@ export function SaveScreen({ result, settings, tk, onHome, onDetail }: SaveScree
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: tk.dark ? 'rgba(176,125,46,0.15)' : '#fbf6ec',
+                  background: tk.editBg,
                   border: `1px solid ${tk.gold}`,
                 }}
               >

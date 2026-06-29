@@ -143,7 +143,7 @@ export function CardioRecordScreen({
                 alignItems: 'center',
                 gap: 6,
                 whiteSpace: 'nowrap',
-                background: isEdit ? (tk.dark ? 'rgba(176,125,46,0.15)' : '#fbf6ec') : tk.cardSoft,
+                background: isEdit ? tk.editBg : tk.cardSoft,
                 color: isEdit ? tk.gold : tk.inkSoft,
                 fontSize: 12,
                 fontWeight: 500,

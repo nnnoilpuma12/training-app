@@ -89,7 +89,7 @@ export function MonthGrid({
               textAlign: 'center',
               fontSize: 11,
               fontWeight: 500,
-              color: i === 0 ? '#d30005' : tk.inkFaint,
+              color: i === 0 ? tk.danger : tk.inkFaint,
               padding: '2px 0',
             }}
           >

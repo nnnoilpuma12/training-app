@@ -222,7 +222,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
               marginTop: 14,
               fontSize: 13,
               fontWeight: 500,
-              color: status.kind === 'ok' ? tk.gold : '#d30005',
+              color: status.kind === 'ok' ? tk.gold : tk.danger,
             }}
           >
             {status.msg}
@@ -292,8 +292,8 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
                 width: '100%',
                 height: 48,
                 borderRadius: 9999,
-                background: '#d30005',
-                color: '#fff',
+                background: tk.danger,
+                color: tk.onDanger,
                 fontSize: 16,
                 fontWeight: 500,
                 marginBottom: 10,

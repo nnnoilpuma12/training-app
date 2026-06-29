@@ -147,7 +147,7 @@ export function PickerScreen({
                 cursor: 'pointer',
               }}
             >
-              {Ic.del('#d30005', 18)}
+              {Ic.del(tk.danger, 18)}
             </button>
           </div>
         ) : (
@@ -375,8 +375,8 @@ export function PickerScreen({
                 width: '100%',
                 height: 48,
                 borderRadius: 9999,
-                background: '#d30005',
-                color: '#fff',
+                background: tk.danger,
+                color: tk.onDanger,
                 fontSize: 16,
                 fontWeight: 500,
                 marginBottom: 10,

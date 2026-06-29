@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { DANGER } from '@/theme/tokens'
 import { Ic } from './icons'
 
 interface SwipeRowProps {
@@ -61,7 +62,7 @@ export function SwipeRow({ children, canDelete, onDelete, removing = false }: Sw
           position: 'absolute',
           inset: 0,
           borderRadius: 0,
-          background: '#d30005',
+          background: DANGER,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
