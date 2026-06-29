@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Exercise, Session, SetEntry } from '@/domain/types'
-import { prevSessionBefore, initialSetsForDate, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
+import { prevSessionBefore, initialSetsForDate, mdLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import type { Settings } from '@/store/settings'
@@ -10,6 +10,7 @@ import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { SwipeRow } from '@/components/SwipeRow'
 import { HistoryCopySheet } from '@/components/HistoryCopySheet'
+import { RecordHeader } from '@/components/RecordHeader'
 
 interface RecordScreenProps {
   ex: Exercise
@@ -115,51 +116,14 @@ export function RecordScreen({
   const prevR = (i: number) => (prevSets && prevSets[i] ? prevSets[i].reps : null)
 
   const header = (
-    <div
-      style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <button
-          data-nodrag
-          onClick={onBack}
-          aria-label="戻る"
-          style={{
-            width: 40,
-            height: 40,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginLeft: -8,
-          }}
-        >
-          {Ic.back(tk.ink)}
-        </button>
-        <div style={{ flex: 1 }} />
-      </div>
-      <div style={{ marginTop: 4 }}>
-        {(!isToday || isEdit) && (
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              whiteSpace: 'nowrap',
-              background: isEdit ? tk.editBg : tk.cardSoft,
-              color: isEdit ? tk.gold : tk.inkSoft,
-              fontSize: 12,
-              fontWeight: 500,
-              padding: '5px 14px',
-              borderRadius: 9999,
-              marginBottom: 10,
-            }}
-          >
-            {Ic.cal(isEdit ? tk.gold : tk.inkSoft, 13)} {mdLabel(recDate)}（
-            {WEEKDAYS_JA[fromDateKey(recDate).getDay()]}）{isEdit ? ' を編集中' : ' に追加'}
-          </div>
-        )}
-        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink, lineHeight: 1.2 }}>
-          {ex.name}
-        </h1>
+    <RecordHeader
+      tk={tk}
+      exName={ex.name}
+      recDate={recDate}
+      isToday={isToday}
+      isEdit={isEdit}
+      onBack={onBack}
+      subtitle={
         <div
           style={{
             marginTop: 6,
@@ -182,8 +146,8 @@ export function RecordScreen({
             <span>はじめての種目です</span>
           )}
         </div>
-      </div>
-    </div>
+      }
+    />
   )
 
   let body
