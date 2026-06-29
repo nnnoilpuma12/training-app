@@ -59,12 +59,24 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
 
   return (
     <div
-      style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+      }}
     >
       <div
         onClick={onClose}
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(0,0,0,0.4)',
+          animation: 'fadeUp .18s',
+        }}
       />
       <div
         role="dialog"
@@ -78,7 +90,9 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 20 }}>{edit ? '種目を編集' : '新しい種目を追加'}</div>
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 20 }}>
+          {edit ? '種目を編集' : '新しい種目を追加'}
+        </div>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -99,7 +113,17 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
             marginBottom: 20,
           }}
         />
-        <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>種類</div>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 500,
+            color: tk.inkSoft,
+            marginBottom: 10,
+            letterSpacing: '0.02em',
+          }}
+        >
+          種類
+        </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: typeLocked ? 8 : 20 }}>
           {TYPES.map((t) => (
             <button
@@ -122,13 +146,31 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
           ))}
         </div>
         {typeLocked && (
-          <div style={{ fontSize: 12, color: tk.inkFaint, fontWeight: 400, marginBottom: 20, lineHeight: 1.5 }}>
+          <div
+            style={{
+              fontSize: 12,
+              color: tk.inkFaint,
+              fontWeight: 400,
+              marginBottom: 20,
+              lineHeight: 1.5,
+            }}
+          >
             記録がある種目の種類は変更できません。
           </div>
         )}
         {hasMuscle && (
           <>
-            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>部位</div>
+            <div
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: tk.inkSoft,
+                marginBottom: 10,
+                letterSpacing: '0.02em',
+              }}
+            >
+              部位
+            </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
               {MUSCLES.map((m) => (
                 <button
@@ -151,7 +193,17 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
         )}
         {hasStep && (
           <>
-            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>重さの刻み</div>
+            <div
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: tk.inkSoft,
+                marginBottom: 10,
+                letterSpacing: '0.02em',
+              }}
+            >
+              重さの刻み
+            </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
               {STEPS.map((s) => (
                 <button
@@ -174,12 +226,28 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
           </>
         )}
         {isReps && (
-          <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, marginBottom: 24, lineHeight: 1.6 }}>
+          <div
+            style={{
+              fontSize: 13,
+              color: tk.inkFaint,
+              fontWeight: 400,
+              marginBottom: 24,
+              lineHeight: 1.6,
+            }}
+          >
             重さを使わず回数だけを記録する種目です（懸垂・腕立て・腹筋など）。記録画面では回数だけを入力します。
           </div>
         )}
         {isCardio && (
-          <div style={{ fontSize: 13, color: tk.inkFaint, fontWeight: 400, marginBottom: 24, lineHeight: 1.6 }}>
+          <div
+            style={{
+              fontSize: 13,
+              color: tk.inkFaint,
+              fontWeight: 400,
+              marginBottom: 24,
+              lineHeight: 1.6,
+            }}
+          >
             時間と距離を記録する種目です。記録画面で1本ぶんの時間・距離を入力します。
           </div>
         )}

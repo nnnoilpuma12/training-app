@@ -78,7 +78,10 @@ export function Stepper({
         aria-label="減らす"
         onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
         onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
-        onPointerLeave={(e) => { decStop(); e.currentTarget.style.opacity = '' }}
+        onPointerLeave={(e) => {
+          decStop()
+          e.currentTarget.style.opacity = ''
+        }}
       >
         {Ic.minus(tk.onAccentBtn, dims.glyph)}
       </button>
@@ -126,11 +129,22 @@ export function Stepper({
             {numStr}
           </span>
           {unit && (
-            <span style={{ fontSize: dims.num * 0.4, fontWeight: 500, color: tk.inkSoft }}>{unit}</span>
+            <span style={{ fontSize: dims.num * 0.4, fontWeight: 500, color: tk.inkSoft }}>
+              {unit}
+            </span>
           )}
         </div>
         {prev !== undefined && prev !== null && (
-          <span style={{ fontSize: 11, color: tk.inkSoft, marginTop: editable ? 4 : 2, fontWeight: 500 }}>前回 {prev}</span>
+          <span
+            style={{
+              fontSize: 11,
+              color: tk.inkSoft,
+              marginTop: editable ? 4 : 2,
+              fontWeight: 500,
+            }}
+          >
+            前回 {prev}
+          </span>
         )}
       </button>
       <button
@@ -140,7 +154,10 @@ export function Stepper({
         aria-label="増やす"
         onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
         onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
-        onPointerLeave={(e) => { incStop(); e.currentTarget.style.opacity = '' }}
+        onPointerLeave={(e) => {
+          incStop()
+          e.currentTarget.style.opacity = ''
+        }}
       >
         {Ic.plus(tk.onAccentBtn, dims.glyph)}
       </button>

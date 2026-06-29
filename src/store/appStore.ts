@@ -215,7 +215,14 @@ export const useAppStore = create<AppState>((set, get) => {
       const d = date ?? todayKey()
       const live = get().liveEx(ex)
       const existing = sessionOnDate(live, d)
-      get().go({ screen: 'record', ex: live, editSession: existing ?? undefined, date: d, from, origin })
+      get().go({
+        screen: 'record',
+        ex: live,
+        editSession: existing ?? undefined,
+        date: d,
+        from,
+        origin,
+      })
     },
 
     backFromRecord: () => {

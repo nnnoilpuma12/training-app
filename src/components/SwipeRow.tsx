@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
-import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
 
 interface SwipeRowProps {
@@ -9,7 +8,6 @@ interface SwipeRowProps {
   onDelete: () => void
   /** 親が削除マーク済みの行（折りたたみアニメーション表示中）。 */
   removing?: boolean
-  tk: Tokens
 }
 
 /** 左スワイプで削除（セットが2件以上のときのみ。FR-REC-07）。
@@ -17,7 +15,7 @@ interface SwipeRowProps {
  *  ここで遅延させると「見た目は消えたが state には残っている」時間窓ができ、
  *  その間の保存で消したはずのセットが記録されるバグになる。折りたたみ
  *  アニメーションは親制御の removing prop による見た目だけの演出。 */
-export function SwipeRow({ children, canDelete, onDelete, removing = false, tk }: SwipeRowProps) {
+export function SwipeRow({ children, canDelete, onDelete, removing = false }: SwipeRowProps) {
   const [tx, setTx] = useState(0)
   const st = useRef({ x: 0, y: 0, drag: false, decided: false })
 

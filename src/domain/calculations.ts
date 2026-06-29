@@ -18,10 +18,9 @@ export function sessionTop1RM(sets: SetEntry[]): number {
 /** セッションの代表セット（推定1RM が最大のセット。要件 BL-03）。
  *  セットが空（有酸素セッション等）のときは null。 */
 export function sessionBest(sets: SetEntry[]): SetEntry | null {
-  if (sets.length === 0) return null
-  let best = sets[0]
+  let best: SetEntry | null = null
   for (const s of sets) {
-    if (est1RM(s.weight, s.reps) > est1RM(best.weight, best.reps)) best = s
+    if (best === null || est1RM(s.weight, s.reps) > est1RM(best.weight, best.reps)) best = s
   }
   return best
 }
@@ -29,7 +28,7 @@ export function sessionBest(sets: SetEntry[]): SetEntry | null {
 /** 最新セッション（history は古い→新しい順）。 */
 export function lastSession(ex: Exercise): Session | null {
   if (!ex.history || ex.history.length === 0) return null
-  return ex.history[ex.history.length - 1]
+  return ex.history[ex.history.length - 1] ?? null
 }
 
 /** 種目の自己ベスト（全履歴で推定1RM 最大のセット。要件 BL-04）。履歴が空なら null。 */
@@ -75,7 +74,10 @@ export function sessionMetric(type: ExerciseType, sets: SetEntry[]): number {
  * 更新時のみ表示用の {weight, reps} を返し、非更新なら null。タイプで基準が違う：
  * 回数のみは合計回数、筋トレは推定1RM。`ex` は保存前（新セッション追加前）の履歴を渡すこと。
  */
-export function evaluatePB(ex: Exercise, sets: SetEntry[]): { weight: number; reps: number } | null {
+export function evaluatePB(
+  ex: Exercise,
+  sets: SetEntry[],
+): { weight: number; reps: number } | null {
   if (ex.type === '回数') {
     const prev = exerciseRepsPB(ex)
     const total = sessionTotalReps(sets)

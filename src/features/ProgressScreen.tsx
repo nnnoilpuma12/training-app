@@ -1,6 +1,13 @@
 import { useMemo } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { exercisePB, exerciseRepsPB, sessionBest, sessionTotalReps, lastSession, cardioLabel } from '@/domain'
+import {
+  exercisePB,
+  exerciseRepsPB,
+  sessionBest,
+  sessionTotalReps,
+  lastSession,
+  cardioLabel,
+} from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MiniSpark } from '@/components/MiniSpark'
@@ -25,9 +32,20 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
   )
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
-      <div style={{ padding: '18px 18px 12px', borderBottom: `1px solid ${tk.line}`, position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
+      <div
+        style={{
+          padding: '18px 18px 12px',
+          borderBottom: `1px solid ${tk.line}`,
+          position: 'sticky',
+          top: 0,
+          zIndex: 1,
+          background: tk.bg,
+        }}
+      >
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 500, color: tk.ink }}>推移</h1>
-        <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>記録した種目の伸びを確認できます</div>
+        <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
+          記録した種目の伸びを確認できます
+        </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {tracked.map((e) => {
@@ -71,7 +89,9 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
             >
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink }}>{e.name}</div>
-                <div style={{ fontSize: 12, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>{summary}</div>
+                <div style={{ fontSize: 12, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
+                  {summary}
+                </div>
               </div>
               {!isCardio && (
                 <div style={{ flexShrink: 0 }}>

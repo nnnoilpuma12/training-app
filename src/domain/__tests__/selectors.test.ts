@@ -59,8 +59,18 @@ describe('sessionOnDate (追加導線の重複防止)', () => {
     const e: Exercise = {
       ...emptyEx(2.5),
       history: [
-        { id: 'old', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T09:00:00Z' },
-        { id: 'new', date: '2026-06-10', sets: [{ weight: 2, reps: 2 }], createdAt: '2026-06-10T11:00:00Z' },
+        {
+          id: 'old',
+          date: '2026-06-10',
+          sets: [{ weight: 1, reps: 1 }],
+          createdAt: '2026-06-10T09:00:00Z',
+        },
+        {
+          id: 'new',
+          date: '2026-06-10',
+          sets: [{ weight: 2, reps: 2 }],
+          createdAt: '2026-06-10T11:00:00Z',
+        },
       ],
     }
     expect(sessionOnDate(e, '2026-06-10')?.id).toBe('new')
@@ -104,12 +114,12 @@ describe('initialSetsFor (日付非依存)', () => {
 describe('sessionSetPB (BL-06: 記録時点PB)', () => {
   it('過去最高を上回るセッションは true', () => {
     const e = ex()
-    const s2 = e.history[1] // 55×8 = 69.7、prior は s1 の 63.3
+    const s2 = e.history[1]! // 55×8 = 69.7、prior は s1 の 63.3
     expect(sessionSetPB(e, s2)).toBe(true)
   })
   it('過去最高を下回るセッションは false', () => {
     const e = ex()
-    const s3 = e.history[2] // 52.5×8 = 66.5、prior は s2 の 69.7
+    const s3 = e.history[2]! // 52.5×8 = 66.5、prior は s2 の 69.7
     expect(sessionSetPB(e, s3)).toBe(false)
   })
 })
@@ -118,7 +128,7 @@ describe('logForDate / workoutDates', () => {
   it('指定日の {ex,sess} を返す', () => {
     const log = logForDate([ex()], '2026-06-03')
     expect(log).toHaveLength(1)
-    expect(log[0].sess.id).toBe('s2')
+    expect(log[0]!.sess.id).toBe('s2')
   })
   it('記録の無い日は空', () => {
     expect(logForDate([ex()], '2026-06-02')).toHaveLength(0)
@@ -153,17 +163,39 @@ describe('logForDate / workoutDates', () => {
       ...emptyEx(2.5),
       id: 'a',
       // createdAt 降順だが記録順(昇順)で並ぶべき
-      history: [{ id: 'sa', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T10:00:00Z' }],
+      history: [
+        {
+          id: 'sa',
+          date: '2026-06-10',
+          sets: [{ weight: 1, reps: 1 }],
+          createdAt: '2026-06-10T10:00:00Z',
+        },
+      ],
     }
     const b: Exercise = {
       ...emptyEx(2.5),
       id: 'b',
-      history: [{ id: 'sb', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], createdAt: '2026-06-10T09:00:00Z' }],
+      history: [
+        {
+          id: 'sb',
+          date: '2026-06-10',
+          sets: [{ weight: 1, reps: 1 }],
+          createdAt: '2026-06-10T09:00:00Z',
+        },
+      ],
     }
     const pinned: Exercise = {
       ...emptyEx(2.5),
       id: 'p',
-      history: [{ id: 'sp', date: '2026-06-10', sets: [{ weight: 1, reps: 1 }], order: 0, createdAt: '2026-06-10T11:00:00Z' }],
+      history: [
+        {
+          id: 'sp',
+          date: '2026-06-10',
+          sets: [{ weight: 1, reps: 1 }],
+          order: 0,
+          createdAt: '2026-06-10T11:00:00Z',
+        },
+      ],
     }
     const log = logForDate([a, b, pinned], '2026-06-10')
     // order 付き(sp)が先頭、残りは createdAt 昇順(sb→sa)。

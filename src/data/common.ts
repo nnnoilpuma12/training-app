@@ -1,5 +1,12 @@
 import type { Table, UpdateSpec } from 'dexie'
-import type { CardioEntry, DateKey, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type {
+  CardioEntry,
+  DateKey,
+  ExerciseType,
+  Muscle,
+  SetEntry,
+  WeightStep,
+} from '@/domain/types'
 import type { SessionRow } from './types'
 
 /** 永続化行の共通ヘルパー。repository の書込関数から重複を集約し、単体テスト可能にする。 */

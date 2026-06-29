@@ -50,7 +50,17 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
     onPick: (v: T) => void,
   ) => (
     <div style={{ marginBottom: 22 }}>
-      <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkSoft, marginBottom: 10, letterSpacing: '0.02em' }}>{label}</div>
+      <div
+        style={{
+          fontSize: 12,
+          fontWeight: 500,
+          color: tk.inkSoft,
+          marginBottom: 10,
+          letterSpacing: '0.02em',
+        }}
+      >
+        {label}
+      </div>
       <div style={{ display: 'flex', gap: 8 }} role="radiogroup" aria-label={label}>
         {opts.map(([v, l]) => {
           const on = v === value
@@ -139,36 +149,96 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px 4px' }}>
-        <button onClick={onBack} aria-label="戻る" style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button
+          onClick={onBack}
+          aria-label="戻る"
+          style={{
+            width: 40,
+            height: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {Ic.back(tk.ink, 24)}
         </button>
-        <div style={{ fontSize: 18, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>設定</div>
+        <div style={{ fontSize: 18, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>
+          設定
+        </div>
       </div>
 
-      <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '16px 18px calc(32px + var(--safe-bottom))' }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: tk.ink, marginBottom: 16, letterSpacing: '0.02em' }}>表示</div>
+      <div
+        className="app-scroll"
+        style={{ flex: 1, overflowY: 'auto', padding: '16px 18px calc(32px + var(--safe-bottom))' }}
+      >
+        <div
+          style={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: tk.ink,
+            marginBottom: 16,
+            letterSpacing: '0.02em',
+          }}
+        >
+          表示
+        </div>
         {segment('テーマ', s.darkMode, DARK_OPTS, (v) => setSettings({ darkMode: v }))}
-        {segment('記録レイアウト', s.recordLayout, LAYOUT_OPTS, (v) => setSettings({ recordLayout: v }))}
+        {segment('記録レイアウト', s.recordLayout, LAYOUT_OPTS, (v) =>
+          setSettings({ recordLayout: v }),
+        )}
         {segment('達成の演出', s.celebration, CELEB_OPTS, (v) => setSettings({ celebration: v }))}
 
         <div style={{ height: 1, background: tk.line, margin: '8px 0 24px' }} />
 
-        <div style={{ fontSize: 13, fontWeight: 600, color: tk.ink, marginBottom: 6, letterSpacing: '0.02em' }}>データ管理</div>
+        <div
+          style={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: tk.ink,
+            marginBottom: 6,
+            letterSpacing: '0.02em',
+          }}
+        >
+          データ管理
+        </div>
         <div style={{ fontSize: 13, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 16 }}>
           記録はこの端末に保存されます。機種変更や万一に備え、ときどき書き出しておきましょう。
         </div>
         {dataBtn(Ic.download(tk.ink, 20), 'バックアップを書き出す', handleExport)}
         {dataBtn(Ic.upload(tk.ink, 20), 'バックアップから読み込む', () => fileRef.current?.click())}
-        <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleFile} style={{ display: 'none' }} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleFile}
+          style={{ display: 'none' }}
+        />
 
         {status && (
-          <div role="status" aria-live="polite" style={{ marginTop: 14, fontSize: 13, fontWeight: 500, color: status.kind === 'ok' ? tk.gold : '#d30005' }}>
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              marginTop: 14,
+              fontSize: 13,
+              fontWeight: 500,
+              color: status.kind === 'ok' ? tk.gold : '#d30005',
+            }}
+          >
             {status.msg}
           </div>
         )}
 
         {/* どの版・どの配信元を動かしているかの切り分け用（サポート時に読み上げてもらう） */}
-        <div style={{ marginTop: 32, fontSize: 11, color: tk.inkFaint, textAlign: 'center', letterSpacing: '0.02em' }}>
+        <div
+          style={{
+            marginTop: 32,
+            fontSize: 11,
+            color: tk.inkFaint,
+            textAlign: 'center',
+            letterSpacing: '0.02em',
+          }}
+        >
           バージョン {__APP_VERSION__}
           <br />
           {location.host}
@@ -176,18 +246,73 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       </div>
 
       {pending && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 60, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <div onClick={() => setPending(null)} aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
-          <div role="dialog" aria-modal="true" aria-label="バックアップを読み込む" style={{ position: 'relative', background: tk.card, padding: '22px 18px calc(28px + var(--safe-bottom))', borderTop: `1px solid ${tk.line}`, animation: 'fadeUp .22s' }}>
-            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>バックアップを読み込みますか？</div>
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 60,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <div
+            onClick={() => setPending(null)}
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(0,0,0,0.4)',
+              animation: 'fadeUp .18s',
+            }}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="バックアップを読み込む"
+            style={{
+              position: 'relative',
+              background: tk.card,
+              padding: '22px 18px calc(28px + var(--safe-bottom))',
+              borderTop: `1px solid ${tk.line}`,
+              animation: 'fadeUp .22s',
+            }}
+          >
+            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+              バックアップを読み込みますか？
+            </div>
             <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
               種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
-              <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>、この操作は取り消せません。
+              <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
+              、この操作は取り消せません。
             </div>
-            <button onClick={confirmImport} style={{ width: '100%', height: 48, borderRadius: 9999, background: '#d30005', color: '#fff', fontSize: 16, fontWeight: 500, marginBottom: 10 }}>
+            <button
+              onClick={confirmImport}
+              style={{
+                width: '100%',
+                height: 48,
+                borderRadius: 9999,
+                background: '#d30005',
+                color: '#fff',
+                fontSize: 16,
+                fontWeight: 500,
+                marginBottom: 10,
+              }}
+            >
               置き換えて読み込む
             </button>
-            <button onClick={() => setPending(null)} style={{ width: '100%', height: 48, borderRadius: 9999, background: tk.cardSoft, color: tk.ink, fontSize: 15, fontWeight: 500 }}>
+            <button
+              onClick={() => setPending(null)}
+              style={{
+                width: '100%',
+                height: 48,
+                borderRadius: 9999,
+                background: tk.cardSoft,
+                color: tk.ink,
+                fontSize: 15,
+                fontWeight: 500,
+              }}
+            >
               キャンセル
             </button>
           </div>

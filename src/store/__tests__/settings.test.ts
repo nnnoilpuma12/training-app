@@ -13,7 +13,8 @@ const mem = new Map<string, string>()
   length: 0,
 } as Storage
 
-const { setSettings, getStoredSettings, getSettings, DEFAULT_STORED } = await import('@/store/settings')
+const { setSettings, getStoredSettings, getSettings, DEFAULT_STORED } =
+  await import('@/store/settings')
 
 beforeEach(() => {
   mem.clear()

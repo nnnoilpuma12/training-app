@@ -1,4 +1,11 @@
-import type { CardioEntry, DateKey, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type {
+  CardioEntry,
+  DateKey,
+  ExerciseType,
+  Muscle,
+  SetEntry,
+  WeightStep,
+} from '@/domain/types'
 
 /**
  * 永続化行（正規化・DM-04）。表示用のネスト構造（domain/types）とは分離し、

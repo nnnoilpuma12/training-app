@@ -23,7 +23,16 @@ interface DayCopySheetProps {
 export function DayCopySheet({ fromDate, exercises, tk, onClose, onCopy }: DayCopySheetProps) {
   if (!fromDate) return null
   // key でコピー元が変わるたびに月・選択状態をリセットする。
-  return <DayCopySheetBody key={fromDate} fromDate={fromDate} exercises={exercises} tk={tk} onClose={onClose} onCopy={onCopy} />
+  return (
+    <DayCopySheetBody
+      key={fromDate}
+      fromDate={fromDate}
+      exercises={exercises}
+      tk={tk}
+      onClose={onClose}
+      onCopy={onCopy}
+    />
+  )
 }
 
 interface DayCopySheetBodyProps extends Omit<DayCopySheetProps, 'fromDate'> {
@@ -31,7 +40,7 @@ interface DayCopySheetBodyProps extends Omit<DayCopySheetProps, 'fromDate'> {
 }
 
 function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopySheetBodyProps) {
-  const [fy, fm] = fromDate.split('-').map(Number)
+  const [fy, fm] = fromDate.split('-').map(Number) as [number, number, number]
   const [month, setMonth] = useState(() => new Date(fy, fm - 1, 1))
   const [dest, setDest] = useState<DateKey | null>(null)
   const marked = useMemo(() => workoutDates(exercises), [exercises])
@@ -39,8 +48,26 @@ function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopyS
   useDismissOnEscape(true, onClose)
 
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-      <div onClick={onClose} aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div
+        onClick={onClose}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(0,0,0,0.4)',
+          animation: 'fadeUp .18s',
+        }}
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -56,10 +83,20 @@ function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopyS
           flexDirection: 'column',
         }}
       >
-        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 6 }}>記録を別の日へコピー</div>
-        <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginBottom: 14, lineHeight: 1.6 }}>
-          {mdLabel(fromDate)}（{WEEKDAYS_JA[fromDateKey(fromDate).getDay()]}）の {count} 種目の記録を、選んだ日へ追加します。
-          コピー先に既にある記録はそのまま残ります。
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 6 }}>
+          記録を別の日へコピー
+        </div>
+        <div
+          style={{
+            fontSize: 13,
+            color: tk.inkSoft,
+            fontWeight: 400,
+            marginBottom: 14,
+            lineHeight: 1.6,
+          }}
+        >
+          {mdLabel(fromDate)}（{WEEKDAYS_JA[fromDateKey(fromDate).getDay()]}）の {count}{' '}
+          種目の記録を、選んだ日へ追加します。 コピー先に既にある記録はそのまま残ります。
         </div>
         <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
           <MonthGrid
@@ -89,7 +126,9 @@ function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopyS
             flexShrink: 0,
           }}
         >
-          {dest ? `${mdLabel(dest)}（${WEEKDAYS_JA[fromDateKey(dest).getDay()]}）へコピーする` : 'コピー先の日を選んでください'}
+          {dest
+            ? `${mdLabel(dest)}（${WEEKDAYS_JA[fromDateKey(dest).getDay()]}）へコピーする`
+            : 'コピー先の日を選んでください'}
         </button>
       </div>
     </div>

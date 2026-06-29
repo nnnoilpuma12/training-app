@@ -17,7 +17,13 @@ interface LineChartProps {
  * props が同じなら再描画しないよう memo 化（タブ切替などの再 render で無駄に
  * SVG を組み直さない）。`metric` は安定参照で渡すこと。
  */
-export const LineChart = memo(function LineChart({ history: rawHistory, tk, w = 320, h = 180, metric = (s) => sessionTop1RM(s.sets) }: LineChartProps) {
+export const LineChart = memo(function LineChart({
+  history: rawHistory,
+  tk,
+  w = 320,
+  h = 180,
+  metric = (s) => sessionTop1RM(s.sets),
+}: LineChartProps) {
   const history = rawHistory.filter((s) => s.sets.length > 0)
   if (history.length === 0) return null
   const pts = history.map((s) => metric(s))
@@ -31,7 +37,8 @@ export const LineChart = memo(function LineChart({ history: rawHistory, tk, w = 
   const lo = Math.floor(min - (max - min) * 0.25 - 1)
   const hi = Math.ceil(max + (max - min) * 0.15 + 1)
   const X = (i: number) =>
-    padL + (history.length === 1 ? (w - padL - padR) / 2 : (i * (w - padL - padR)) / (history.length - 1))
+    padL +
+    (history.length === 1 ? (w - padL - padR) / 2 : (i * (w - padL - padR)) / (history.length - 1))
   const Y = (v: number) => padT + (1 - (v - lo) / (hi - lo || 1)) * (h - padT - padB)
   const line = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')
   const area = `${line} L${X(pts.length - 1).toFixed(1)},${h - padB} L${X(0).toFixed(1)},${h - padB} Z`
@@ -53,7 +60,14 @@ export const LineChart = memo(function LineChart({ history: rawHistory, tk, w = 
         </g>
       ))}
       <path d={area} fill="url(#lcg)" />
-      <path d={line} fill="none" stroke={tk.accent} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <path
+        d={line}
+        fill="none"
+        stroke={tk.accent}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
       {pts.map((v, i) => (
         <g key={i}>
           <circle

@@ -14,6 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # Vite dev サーバ
 npm run build        # tsc --noEmit で型チェック → vite build（Web/PWA 版）
 npm run typecheck    # 型チェックのみ
+npm run lint         # ESLint（論理バグ・React 規約。整形は Prettier に委譲）
+npm run format       # Prettier で src を整形（format:check は検査のみ）
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
 npm run preview      # ビルド成果物のローカル確認

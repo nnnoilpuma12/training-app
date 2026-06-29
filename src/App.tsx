@@ -73,33 +73,35 @@ export default function App() {
     void init()
   }, [init])
 
-  const overlay = view !== null && OVERLAY_SCREENS.includes(view.screen as (typeof OVERLAY_SCREENS)[number])
+  const overlay =
+    view !== null && OVERLAY_SCREENS.includes(view.screen as (typeof OVERLAY_SCREENS)[number])
 
   let content
   if (overlay && view) {
     if (view.screen === 'record' && view.ex) {
       const ex = liveEx(view.ex)
-      content = ex.type === '有酸素' ? (
-        <CardioRecordScreen
-          ex={ex}
-          tk={tk}
-          editSession={view.editSession}
-          date={view.date}
-          onBack={goBack}
-          onSave={(cardio) => saveCardio(ex, cardio)}
-        />
-      ) : (
-        <RecordScreen
-          ex={ex}
-          settings={settings}
-          tk={tk}
-          editSession={view.editSession}
-          date={view.date}
-          repsOnly={ex.type === '回数'}
-          onBack={goBack}
-          onSave={(sets) => save(ex, sets)}
-        />
-      )
+      content =
+        ex.type === '有酸素' ? (
+          <CardioRecordScreen
+            ex={ex}
+            tk={tk}
+            editSession={view.editSession}
+            date={view.date}
+            onBack={goBack}
+            onSave={(cardio) => saveCardio(ex, cardio)}
+          />
+        ) : (
+          <RecordScreen
+            ex={ex}
+            settings={settings}
+            tk={tk}
+            editSession={view.editSession}
+            date={view.date}
+            repsOnly={ex.type === '回数'}
+            onBack={goBack}
+            onSave={(sets) => save(ex, sets)}
+          />
+        )
     } else if (view.screen === 'picker') {
       content = (
         <PickerScreen
@@ -137,13 +139,7 @@ export default function App() {
         />
       )
     } else if (view.screen === 'settings') {
-      content = (
-        <SettingsScreen
-          tk={tk}
-          onBack={goBack}
-          onDataChanged={reload}
-        />
-      )
+      content = <SettingsScreen tk={tk} onBack={goBack} onDataChanged={reload} />
     }
   } else {
     let screen
@@ -154,14 +150,22 @@ export default function App() {
           tk={tk}
           onOpenPicker={(date) => go({ screen: 'picker', date, origin: 'home' })}
           onOpenSettings={() => go({ screen: 'settings' })}
-          onEditSession={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })}
+          onEditSession={(ex, sess) =>
+            go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'log' })
+          }
           onAskDelete={askDelete}
           onReorder={(orderedIds) => void reorderDay(orderedIds)}
           onViewDate={setHomeDate}
         />
       )
     } else if (tab === 'progress') {
-      screen = <ProgressScreen exercises={exercises} tk={tk} onDetail={(ex) => go({ screen: 'detail', ex })} />
+      screen = (
+        <ProgressScreen
+          exercises={exercises}
+          tk={tk}
+          onDetail={(ex) => go({ screen: 'detail', ex })}
+        />
+      )
     } else {
       screen = (
         <CalendarScreen
@@ -169,7 +173,9 @@ export default function App() {
           tk={tk}
           sel={calSel}
           onSel={setCalSel}
-          onEdit={(ex, sess) => go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'calendar' })}
+          onEdit={(ex, sess) =>
+            go({ screen: 'record', ex, editSession: sess, date: sess.date, from: 'calendar' })
+          }
           onAskDelete={askDelete}
         />
       )
@@ -177,7 +183,15 @@ export default function App() {
     content = (
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         {/* スクロール領域を相対配置で包み、FAB をその外周（スクロール非追従）に重ねる */}
-        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div
+          style={{
+            position: 'relative',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {screen}
           </div>
@@ -202,7 +216,9 @@ export default function App() {
 
   const animName = anim === 'back' ? 'screenBack' : 'screenIn'
   const viewKey =
-    overlay && view ? view.screen + (view.ex ? view.ex.id : '') + (view.editSession ? view.editSession.id : '') : tab
+    overlay && view
+      ? view.screen + (view.ex ? view.ex.id : '') + (view.editSession ? view.editSession.id : '')
+      : tab
 
   return (
     <div
@@ -236,9 +252,26 @@ export default function App() {
           >
             {content}
           </div>
-          <AddSheet open={addOpen} tk={tk} onClose={closeAdd} onAdd={createExercise} initialName={addDraftName} />
-          <ConfirmSheet data={confirmDel} tk={tk} onConfirm={confirmRemove} onClose={cancelDelete} />
-          <DayCopySheet fromDate={copyFrom} exercises={exercises} tk={tk} onClose={cancelCopyDay} onCopy={(to) => void copyDay(to)} />
+          <AddSheet
+            open={addOpen}
+            tk={tk}
+            onClose={closeAdd}
+            onAdd={createExercise}
+            initialName={addDraftName}
+          />
+          <ConfirmSheet
+            data={confirmDel}
+            tk={tk}
+            onConfirm={confirmRemove}
+            onClose={cancelDelete}
+          />
+          <DayCopySheet
+            fromDate={copyFrom}
+            exercises={exercises}
+            tk={tk}
+            onClose={cancelCopyDay}
+            onCopy={(to) => void copyDay(to)}
+          />
           {error && (
             <div
               role="alert"
@@ -261,7 +294,11 @@ export default function App() {
               }}
             >
               <span style={{ flex: 1 }}>{error}</span>
-              <button onClick={clearError} aria-label="閉じる" style={{ color: '#fff', fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+              <button
+                onClick={clearError}
+                aria-label="閉じる"
+                style={{ color: '#fff', fontSize: 13, fontWeight: 600, flexShrink: 0 }}
+              >
                 閉じる
               </button>
             </div>
@@ -290,11 +327,21 @@ export default function App() {
               <span style={{ flex: 1 }}>新しいバージョンがあります</span>
               <button
                 onClick={applyUpdate}
-                style={{ color: tk.bg, fontSize: 13, fontWeight: 700, flexShrink: 0, textDecoration: 'underline' }}
+                style={{
+                  color: tk.bg,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                  textDecoration: 'underline',
+                }}
               >
                 更新
               </button>
-              <button onClick={dismissUpdate} aria-label="閉じる" style={{ color: tk.bg, fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+              <button
+                onClick={dismissUpdate}
+                aria-label="閉じる"
+                style={{ color: tk.bg, fontSize: 13, fontWeight: 600, flexShrink: 0 }}
+              >
                 閉じる
               </button>
             </div>

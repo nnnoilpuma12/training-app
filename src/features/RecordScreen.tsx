@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Exercise, Session, SetEntry } from '@/domain/types'
-import {
-  prevSessionBefore,
-  initialSetsForDate,
-  mdLabel,
-  fromDateKey,
-  WEEKDAYS_JA,
-} from '@/domain'
+import { prevSessionBefore, initialSetsForDate, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import type { Settings } from '@/store/settings'
@@ -45,14 +39,27 @@ type KeyedSet = SetEntry & { _k: number; _dirty: boolean; _removed?: boolean }
 /** 折りたたみアニメーション（SwipeRow の transition .2s）後に配列から消すまでの時間。 */
 const REMOVE_PURGE_MS = 240
 
-export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = false, onBack, onSave }: RecordScreenProps) {
+export function RecordScreen({
+  ex,
+  settings,
+  tk,
+  editSession,
+  date,
+  repsOnly = false,
+  onBack,
+  onSave,
+}: RecordScreenProps) {
   const recDate = date ?? todayKey()
   const isEdit = !!editSession
   const isToday = recDate === todayKey()
   const prevSession = prevSessionBefore(ex, recDate, editSession?.id)
   const prevSets = prevSession ? prevSession.sets : null
   const [sets, setSets] = useState<KeyedSet[]>(() =>
-    initialSetsForDate(ex, recDate, editSession).map((s) => ({ ...s, _k: newKey(), _dirty: isEdit })),
+    initialSetsForDate(ex, recDate, editSession).map((s) => ({
+      ...s,
+      _k: newKey(),
+      _dirty: isEdit,
+    })),
   )
   const [pad, setPad] = useState<PadTarget>(null)
   const [copyOpen, setCopyOpen] = useState(false)
@@ -73,7 +80,9 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
   const addSet = () =>
     setSets((s) => {
       const live = s.filter((x) => !x._removed)
-      return [...s, { ...live[live.length - 1], _k: newKey(), _dirty: true }]
+      // 通常は最後の生き行を複製する。生き行ゼロ（実質起きない）は 0kg×1 で補う。
+      const base = live[live.length - 1] ?? { weight: 0, reps: 1 }
+      return [...s, { ...base, _k: newKey(), _dirty: true }]
     })
   // 楽観的更新: 削除マークは即時（state が常に正）、行は折りたたみ演出のため
   // 少し残して purge。マークが立った行だけを purge するので、最低1行ガードで
@@ -106,13 +115,22 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
   const prevR = (i: number) => (prevSets && prevSets[i] ? prevSets[i].reps : null)
 
   const header = (
-    <div style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}>
+    <div
+      style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <button
           data-nodrag
           onClick={onBack}
           aria-label="戻る"
-          style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: -8 }}
+          style={{
+            width: 40,
+            height: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: -8,
+          }}
         >
           {Ic.back(tk.ink)}
         </button>
@@ -174,11 +192,45 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
     body = sets.map((s) => {
       const n = aliveIdx.get(s._k) ?? 0
       return (
-        <SwipeRow key={s._k} canDelete={alive.length > 1} removing={!!s._removed} onDelete={() => delSet(s._k)} tk={tk}>
-          <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 13, fontWeight: 500, color: tk.inkFaint, width: 64, flexShrink: 0 }}>{n + 1}セット目</span>
+        <SwipeRow
+          key={s._k}
+          canDelete={alive.length > 1}
+          removing={!!s._removed}
+          onDelete={() => delSet(s._k)}
+        >
+          <div
+            style={{
+              background: tk.card,
+              borderBottom: `1px solid ${tk.lineSoft}`,
+              padding: '16px 0',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 500,
+                color: tk.inkFaint,
+                width: 64,
+                flexShrink: 0,
+              }}
+            >
+              {n + 1}セット目
+            </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <Stepper value={s.reps} unit="回" step={1} min={1} onChange={(v) => upd(s._k, 'reps', v)} tk={tk} size="md" prev={prevR(n)} onTapNumber={() => setPad({ k: s._k, field: 'reps' })} />
+              <Stepper
+                value={s.reps}
+                unit="回"
+                step={1}
+                min={1}
+                onChange={(v) => upd(s._k, 'reps', v)}
+                tk={tk}
+                size="md"
+                prev={prevR(n)}
+                onTapNumber={() => setPad({ k: s._k, field: 'reps' })}
+              />
             </div>
           </div>
         </SwipeRow>
@@ -188,20 +240,63 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
     body = sets.map((s) => {
       const n = aliveIdx.get(s._k) ?? 0
       return (
-        <SwipeRow key={s._k} canDelete={alive.length > 1} removing={!!s._removed} onDelete={() => delSet(s._k)} tk={tk}>
-          <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '16px 0' }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 14 }}>{n + 1}セット目</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-              <span style={{ fontSize: 13, fontWeight: 400, color: tk.inkSoft, width: 36 }}>重さ</span>
+        <SwipeRow
+          key={s._k}
+          canDelete={alive.length > 1}
+          removing={!!s._removed}
+          onDelete={() => delSet(s._k)}
+        >
+          <div
+            style={{
+              background: tk.card,
+              borderBottom: `1px solid ${tk.lineSoft}`,
+              padding: '16px 0',
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 14 }}>
+              {n + 1}セット目
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 14,
+              }}
+            >
+              <span style={{ fontSize: 13, fontWeight: 400, color: tk.inkSoft, width: 36 }}>
+                重さ
+              </span>
               <div style={{ flex: 1 }}>
-                <Stepper value={s.weight} unit="kg" step={step} onChange={(v) => upd(s._k, 'weight', v)} tk={tk} size="md" prev={prevW(n)} onTapNumber={() => setPad({ k: s._k, field: 'weight' })} />
+                <Stepper
+                  value={s.weight}
+                  unit="kg"
+                  step={step}
+                  onChange={(v) => upd(s._k, 'weight', v)}
+                  tk={tk}
+                  size="md"
+                  prev={prevW(n)}
+                  onTapNumber={() => setPad({ k: s._k, field: 'weight' })}
+                />
               </div>
             </div>
             <div style={{ height: 1, background: tk.lineSoft, margin: '0 0 14px' }} />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 13, fontWeight: 400, color: tk.inkSoft, width: 36 }}>回数</span>
+              <span style={{ fontSize: 13, fontWeight: 400, color: tk.inkSoft, width: 36 }}>
+                回数
+              </span>
               <div style={{ flex: 1 }}>
-                <Stepper value={s.reps} unit="回" step={1} min={1} onChange={(v) => upd(s._k, 'reps', v)} tk={tk} size="md" prev={prevR(n)} onTapNumber={() => setPad({ k: s._k, field: 'reps' })} />
+                <Stepper
+                  value={s.reps}
+                  unit="回"
+                  step={1}
+                  min={1}
+                  onChange={(v) => upd(s._k, 'reps', v)}
+                  tk={tk}
+                  size="md"
+                  prev={prevR(n)}
+                  onTapNumber={() => setPad({ k: s._k, field: 'reps' })}
+                />
               </div>
             </div>
           </div>
@@ -210,8 +305,26 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
     })
   } else if (layout === 'compact') {
     body = (
-      <div style={{ background: tk.card, border: `1px solid ${tk.line}`, borderRadius: 0, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '38px 1fr 1fr', alignItems: 'center', padding: '10px 12px 8px', fontSize: 11, fontWeight: 500, color: tk.inkFaint, letterSpacing: '0.04em' }}>
+      <div
+        style={{
+          background: tk.card,
+          border: `1px solid ${tk.line}`,
+          borderRadius: 0,
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '38px 1fr 1fr',
+            alignItems: 'center',
+            padding: '10px 12px 8px',
+            fontSize: 11,
+            fontWeight: 500,
+            color: tk.inkFaint,
+            letterSpacing: '0.04em',
+          }}
+        >
           <span>SET</span>
           <span style={{ textAlign: 'center' }}>重さ (kg)</span>
           <span style={{ textAlign: 'center' }}>回数</span>
@@ -220,11 +333,47 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
           const n = aliveIdx.get(s._k) ?? 0
           return (
             <div key={s._k} style={{ borderTop: `1px solid ${tk.lineSoft}` }}>
-              <SwipeRow canDelete={alive.length > 1} removing={!!s._removed} onDelete={() => delSet(s._k)} tk={tk}>
-                <div style={{ display: 'grid', gridTemplateColumns: '38px 1fr 1fr', alignItems: 'center', gap: 4, padding: '12px 10px', background: tk.card }}>
-                  <span style={{ fontSize: 17, fontWeight: 600, color: tk.ink, textAlign: 'center' }}>{n + 1}</span>
-                  <Stepper value={s.weight} unit="" step={step} onChange={(v) => upd(s._k, 'weight', v)} tk={tk} size="sm" prev={prevW(n)} onTapNumber={() => setPad({ k: s._k, field: 'weight' })} />
-                  <Stepper value={s.reps} unit="" step={1} min={1} onChange={(v) => upd(s._k, 'reps', v)} tk={tk} size="sm" prev={prevR(n)} onTapNumber={() => setPad({ k: s._k, field: 'reps' })} />
+              <SwipeRow
+                canDelete={alive.length > 1}
+                removing={!!s._removed}
+                onDelete={() => delSet(s._k)}
+              >
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '38px 1fr 1fr',
+                    alignItems: 'center',
+                    gap: 4,
+                    padding: '12px 10px',
+                    background: tk.card,
+                  }}
+                >
+                  <span
+                    style={{ fontSize: 17, fontWeight: 600, color: tk.ink, textAlign: 'center' }}
+                  >
+                    {n + 1}
+                  </span>
+                  <Stepper
+                    value={s.weight}
+                    unit=""
+                    step={step}
+                    onChange={(v) => upd(s._k, 'weight', v)}
+                    tk={tk}
+                    size="sm"
+                    prev={prevW(n)}
+                    onTapNumber={() => setPad({ k: s._k, field: 'weight' })}
+                  />
+                  <Stepper
+                    value={s.reps}
+                    unit=""
+                    step={1}
+                    min={1}
+                    onChange={(v) => upd(s._k, 'reps', v)}
+                    tk={tk}
+                    size="sm"
+                    prev={prevR(n)}
+                    onTapNumber={() => setPad({ k: s._k, field: 'reps' })}
+                  />
                 </div>
               </SwipeRow>
             </div>
@@ -236,16 +385,50 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
     body = sets.map((s) => {
       const n = aliveIdx.get(s._k) ?? 0
       return (
-        <SwipeRow key={s._k} canDelete={alive.length > 1} removing={!!s._removed} onDelete={() => delSet(s._k)} tk={tk}>
-          <div style={{ background: tk.card, borderBottom: `1px solid ${tk.lineSoft}`, padding: '14px 0' }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 10 }}>{n + 1}セット目</div>
+        <SwipeRow
+          key={s._k}
+          canDelete={alive.length > 1}
+          removing={!!s._removed}
+          onDelete={() => delSet(s._k)}
+        >
+          <div
+            style={{
+              background: tk.card,
+              borderBottom: `1px solid ${tk.lineSoft}`,
+              padding: '14px 0',
+            }}
+          >
+            <div style={{ fontSize: 12, fontWeight: 500, color: tk.inkFaint, marginBottom: 10 }}>
+              {n + 1}セット目
+            </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <Stepper value={s.weight} unit="kg" step={step} onChange={(v) => upd(s._k, 'weight', v)} tk={tk} size="md" prev={prevW(n)} onTapNumber={() => setPad({ k: s._k, field: 'weight' })} />
+                <Stepper
+                  value={s.weight}
+                  unit="kg"
+                  step={step}
+                  onChange={(v) => upd(s._k, 'weight', v)}
+                  tk={tk}
+                  size="md"
+                  prev={prevW(n)}
+                  onTapNumber={() => setPad({ k: s._k, field: 'weight' })}
+                />
               </div>
-              <div style={{ width: 1, background: tk.lineSoft, alignSelf: 'stretch', margin: '4px 0' }} />
+              <div
+                style={{ width: 1, background: tk.lineSoft, alignSelf: 'stretch', margin: '4px 0' }}
+              />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <Stepper value={s.reps} unit="回" step={1} min={1} onChange={(v) => upd(s._k, 'reps', v)} tk={tk} size="md" prev={prevR(n)} onTapNumber={() => setPad({ k: s._k, field: 'reps' })} />
+                <Stepper
+                  value={s.reps}
+                  unit="回"
+                  step={1}
+                  min={1}
+                  onChange={(v) => upd(s._k, 'reps', v)}
+                  tk={tk}
+                  size="md"
+                  prev={prevR(n)}
+                  onTapNumber={() => setPad({ k: s._k, field: 'reps' })}
+                />
               </div>
             </div>
           </div>
@@ -265,7 +448,14 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
 
   return (
     <div
-      style={{ display: 'flex', flexDirection: 'column', height: '100%', background: tk.bg } as CSSProperties}
+      style={
+        {
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          background: tk.bg,
+        } as CSSProperties
+      }
     >
       {header}
       <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0 18px 8px' }}>
@@ -297,9 +487,7 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
             {Ic.cal(tk.inkSoft, 14)} 過去の記録からコピー
           </button>
         )}
-        <div style={{ borderTop: `1px solid ${tk.line}` }}>
-          {body}
-        </div>
+        <div style={{ borderTop: `1px solid ${tk.line}` }}>{body}</div>
         <button
           data-nodrag
           onClick={addSet}
@@ -365,7 +553,9 @@ export function RecordScreen({ ex, settings, tk, editSession, date, repsOnly = f
         tk={tk}
         excludeId={editSession?.id}
         onClose={() => setCopyOpen(false)}
-        onPick={(session) => setSets(session.sets.map((s) => ({ ...s, _k: newKey(), _dirty: true })))}
+        onPick={(session) =>
+          setSets(session.sets.map((s) => ({ ...s, _k: newKey(), _dirty: true })))
+        }
       />
     </div>
   )

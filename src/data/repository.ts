@@ -1,7 +1,15 @@
 import { db } from './db'
 import { assembleExercises } from './assemble'
 import { seedExercises } from './seed'
-import type { CardioEntry, DateKey, Exercise, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type {
+  CardioEntry,
+  DateKey,
+  Exercise,
+  ExerciseType,
+  Muscle,
+  SetEntry,
+  WeightStep,
+} from '@/domain/types'
 import type { SessionRow } from './types'
 import {
   buildSessionRow,
@@ -15,10 +23,7 @@ import {
 
 /** 全種目をネスト構造（domain 形）で読み出す。アプリ状態の正はこれ（ARC-01）。 */
 export async function loadExercises(): Promise<Exercise[]> {
-  const [exRows, sessRows] = await Promise.all([
-    db.exercises.toArray(),
-    db.sessions.toArray(),
-  ])
+  const [exRows, sessRows] = await Promise.all([db.exercises.toArray(), db.sessions.toArray()])
   return assembleExercises(exRows, sessRows)
 }
 

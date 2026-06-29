@@ -7,13 +7,14 @@ export function toDateKey(d: Date): DateKey {
 
 /** 'YYYY-MM-DD' → ローカル正午の Date（DST 跨ぎでも日付がずれないよう正午）。 */
 export function fromDateKey(key: DateKey): Date {
-  const [y, m, d] = key.split('-').map(Number)
+  // DateKey は 'YYYY-MM-DD' 不変なので 3 要素が揃う前提でタプルとして扱う。
+  const [y, m, d] = key.split('-').map(Number) as [number, number, number]
   return new Date(y, m - 1, d, 12, 0, 0, 0)
 }
 
 /** 'M/D' 表示（プロトタイプ mdLabel() 相当）。 */
 export function mdLabel(key: DateKey): string {
-  const [, m, d] = key.split('-').map(Number)
+  const [, m, d] = key.split('-').map(Number) as [number, number, number]
   return `${m}/${d}`
 }
 
@@ -26,7 +27,7 @@ export function shiftDateKey(key: DateKey, days: number): DateKey {
 
 /** key の年・月(1-12)・日を取り出す。 */
 export function partsOfDateKey(key: DateKey): { year: number; month: number; day: number } {
-  const [year, month, day] = key.split('-').map(Number)
+  const [year, month, day] = key.split('-').map(Number) as [number, number, number]
   return { year, month, day }
 }
 

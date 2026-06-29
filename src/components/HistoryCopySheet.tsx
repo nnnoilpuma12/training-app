@@ -1,6 +1,13 @@
 import { useMemo } from 'react'
 import type { Exercise, Session } from '@/domain/types'
-import { sessionBest, sessionTotalReps, cardioLabel, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
+import {
+  sessionBest,
+  sessionTotalReps,
+  cardioLabel,
+  mdLabel,
+  fromDateKey,
+  WEEKDAYS_JA,
+} from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
 import { useDismissOnEscape } from './useDismissOnEscape'
@@ -20,7 +27,14 @@ interface HistoryCopySheetProps {
  * その種目の履歴を日付降順で並べ、選んだ回の数値を呼び出し側へコピーする。
  * 直近の自動プリセットとは別に、任意の過去回を起点にするための導線。
  */
-export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: HistoryCopySheetProps) {
+export function HistoryCopySheet({
+  open,
+  ex,
+  tk,
+  excludeId,
+  onClose,
+  onPick,
+}: HistoryCopySheetProps) {
   const items = useMemo(
     () => [...ex.history].filter((s) => s.id !== excludeId).reverse(),
     [ex.history, excludeId],
@@ -32,15 +46,34 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
   const isReps = ex.type === '回数'
   const summaryOf = (s: Session): string => {
     if (isCardio) return s.cardio ? cardioLabel(s.cardio) : ''
-    if (isReps) return s.sets.length ? `合計 ${sessionTotalReps(s.sets)}回 · ${s.sets.length}セット` : ''
+    if (isReps)
+      return s.sets.length ? `合計 ${sessionTotalReps(s.sets)}回 · ${s.sets.length}セット` : ''
     const top = sessionBest(s.sets)
     if (!top) return ''
     return `${top.weight}kg × ${top.reps} · ${s.sets.length}セット`
   }
 
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-      <div onClick={onClose} aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }} />
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 50,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
+      }}
+    >
+      <div
+        onClick={onClose}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(0,0,0,0.4)',
+          animation: 'fadeUp .18s',
+        }}
+      />
       <div
         role="dialog"
         aria-modal="true"
@@ -56,7 +89,9 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
           flexDirection: 'column',
         }}
       >
-        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 6 }}>過去の記録からコピー</div>
+        <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 6 }}>
+          過去の記録からコピー
+        </div>
         <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginBottom: 12 }}>
           選んだ回の数値が入力欄にコピーされます。
         </div>
@@ -83,7 +118,17 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
                   gap: 14,
                 }}
               >
-                <div style={{ width: 44, height: 44, background: tk.cardSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    background: tk.cardSoft,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
                   {Ic.cal(tk.ink, 22)}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -91,12 +136,32 @@ export function HistoryCopySheet({ open, ex, tk, excludeId, onClose, onPick }: H
                     {mdLabel(s.date)}（{WEEKDAYS_JA[fromDateKey(s.date).getDay()]}）
                   </div>
                   {summary && (
-                    <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: tk.inkSoft,
+                        fontWeight: 400,
+                        marginTop: 2,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
                       {summary}
                     </div>
                   )}
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 500, color: tk.onAccentBtn, background: tk.accentForBtn, padding: '8px 18px', borderRadius: 9999, flexShrink: 0 }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 500,
+                    color: tk.onAccentBtn,
+                    background: tk.accentForBtn,
+                    padding: '8px 18px',
+                    borderRadius: 9999,
+                    flexShrink: 0,
+                  }}
+                >
                   コピー
                 </div>
               </button>

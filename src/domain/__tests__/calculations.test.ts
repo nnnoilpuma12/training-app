@@ -33,7 +33,12 @@ describe('est1RM (BL-01: Epley, 小数第1位丸め)', () => {
 
 describe('sessionTop1RM (BL-02)', () => {
   it('全セット中の最大推定1RM', () => {
-    expect(sessionTop1RM([{ weight: 60, reps: 8 }, { weight: 60, reps: 6 }])).toBe(76)
+    expect(
+      sessionTop1RM([
+        { weight: 60, reps: 8 },
+        { weight: 60, reps: 6 },
+      ]),
+    ).toBe(76)
   })
   it('空セット（有酸素セッション等）は 0（-Infinity を漏らさない）', () => {
     expect(sessionTop1RM([])).toBe(0)
@@ -102,11 +107,20 @@ describe('evaluatePB (BL-05: 新規セットの自己ベスト判定)', () => {
   })
   it('回数: 既存PB(24)を超える合計回数は {weight:0,reps:合計}', () => {
     expect(
-      evaluatePB(repsExFixture(), [{ weight: 0, reps: 10 }, { weight: 0, reps: 10 }, { weight: 0, reps: 10 }]),
+      evaluatePB(repsExFixture(), [
+        { weight: 0, reps: 10 },
+        { weight: 0, reps: 10 },
+        { weight: 0, reps: 10 },
+      ]),
     ).toEqual({ weight: 0, reps: 30 })
   })
   it('回数: 既存PB以下の合計回数は null', () => {
-    expect(evaluatePB(repsExFixture(), [{ weight: 0, reps: 10 }, { weight: 0, reps: 5 }])).toBeNull()
+    expect(
+      evaluatePB(repsExFixture(), [
+        { weight: 0, reps: 10 },
+        { weight: 0, reps: 5 },
+      ]),
+    ).toBeNull()
   })
   it('空セットは null', () => {
     expect(evaluatePB(exFixture(), [])).toBeNull()
@@ -121,15 +135,42 @@ const repsExFixture = (): Exercise => ({
   type: '回数',
   muscle: '背中',
   history: [
-    { id: 'r1', date: '2026-06-01', sets: [{ weight: 0, reps: 8 }, { weight: 0, reps: 6 }] },
-    { id: 'r2', date: '2026-06-03', sets: [{ weight: 0, reps: 10 }, { weight: 0, reps: 8 }, { weight: 0, reps: 6 }] },
-    { id: 'r3', date: '2026-06-05', sets: [{ weight: 0, reps: 9 }, { weight: 0, reps: 7 }] },
+    {
+      id: 'r1',
+      date: '2026-06-01',
+      sets: [
+        { weight: 0, reps: 8 },
+        { weight: 0, reps: 6 },
+      ],
+    },
+    {
+      id: 'r2',
+      date: '2026-06-03',
+      sets: [
+        { weight: 0, reps: 10 },
+        { weight: 0, reps: 8 },
+        { weight: 0, reps: 6 },
+      ],
+    },
+    {
+      id: 'r3',
+      date: '2026-06-05',
+      sets: [
+        { weight: 0, reps: 9 },
+        { weight: 0, reps: 7 },
+      ],
+    },
   ],
 })
 
 describe('回数のみ種目 (FR-REPS-01)', () => {
   it('sessionTotalReps: 全セットの reps 合計', () => {
-    expect(sessionTotalReps([{ weight: 0, reps: 8 }, { weight: 0, reps: 6 }])).toBe(14)
+    expect(
+      sessionTotalReps([
+        { weight: 0, reps: 8 },
+        { weight: 0, reps: 6 },
+      ]),
+    ).toBe(14)
     expect(sessionTotalReps([])).toBe(0)
   })
   it('exerciseRepsPB: 履歴中で合計回数が最大のセッションの合計回数', () => {
@@ -139,7 +180,10 @@ describe('回数のみ種目 (FR-REPS-01)', () => {
     expect(exerciseRepsPB({ ...repsExFixture(), history: [] })).toBeNull()
   })
   it('sessionMetric: 回数は合計回数、筋トレはトップ1RM', () => {
-    const sets = [{ weight: 60, reps: 8 }, { weight: 60, reps: 6 }]
+    const sets = [
+      { weight: 60, reps: 8 },
+      { weight: 60, reps: 6 },
+    ]
     expect(sessionMetric('回数', sets)).toBe(14)
     expect(sessionMetric('筋トレ', sets)).toBe(76)
   })

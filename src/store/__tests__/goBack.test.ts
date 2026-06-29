@@ -5,7 +5,13 @@ import type { Exercise } from '@/domain/types'
 // goBack / hasBackTarget は IndexedDB に触れない純粋な state 遷移なので、
 // setState で状況を作って検証する（Android 戻るジェスチャ UX）。
 
-const ex = { id: 'e1', name: 'ベンチ', type: '筋トレ', muscle: '胸', history: [] } as unknown as Exercise
+const ex = {
+  id: 'e1',
+  name: 'ベンチ',
+  type: '筋トレ',
+  muscle: '胸',
+  history: [],
+} as unknown as Exercise
 
 beforeEach(() => {
   useAppStore.setState({

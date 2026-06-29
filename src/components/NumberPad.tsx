@@ -48,7 +48,12 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
       <div
         onClick={onClose}
         aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)', animation: 'fadeUp .18s' }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(0,0,0,0.4)',
+          animation: 'fadeUp .18s',
+        }}
       />
       <div
         role="dialog"
@@ -62,9 +67,23 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
           animation: 'fadeUp .22s',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 8px 14px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            padding: '0 8px 14px',
+          }}
+        >
           <span style={{ fontSize: 14, fontWeight: 500, color: tk.inkSoft }}>{label}</span>
-          <span style={{ fontSize: 30, fontWeight: 700, color: tk.ink, fontVariantNumeric: 'tabular-nums' }}>
+          <span
+            style={{
+              fontSize: 30,
+              fontWeight: 700,
+              color: tk.ink,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
             {buf || '0'}
             <span style={{ fontSize: 15, color: tk.inkSoft, marginLeft: 3 }}>{unit}</span>
           </span>
