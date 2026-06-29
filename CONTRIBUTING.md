@@ -37,12 +37,14 @@ fix: セット削除で消えた行が記録される不具合
 
 ## マージ前にローカルで通すこと
 
-PR を出す前に、最低限この3つを green にする:
+PR を出す前に、最低限これらを green にする:
 
 ```bash
-npm run typecheck   # 型チェック
-npm test            # vitest 全テスト
-npm run build       # tsc --noEmit && vite build（ビルド成立まで確認）
+npm run typecheck     # 型チェック
+npm run lint          # ESLint（論理バグ・React 規約）
+npm run format:check  # Prettier 整形チェック（npm run format で自動整形）
+npm test              # vitest 全テスト
+npm run build         # tsc --noEmit && vite build（ビルド成立まで確認）
 ```
 
 これらは PR でも CI（GitHub Actions）が自動実行する。CI が赤い PR はマージしない。

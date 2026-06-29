@@ -31,11 +31,7 @@ function defaultSetsFor(ex: Exercise): SetEntry[] {
  * 指定日より前で最も新しいセッション（前回値プリセット用。要件 BL-07）。
  * excludeId を渡すと、そのセッション（編集中の自分自身）を除外する。
  */
-export function prevSessionBefore(
-  ex: Exercise,
-  date: DateKey,
-  excludeId?: string,
-): Session | null {
+export function prevSessionBefore(ex: Exercise, date: DateKey, excludeId?: string): Session | null {
   let best: Session | null = null
   for (const s of ex.history) {
     if (excludeId && s.id === excludeId) continue

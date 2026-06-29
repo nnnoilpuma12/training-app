@@ -17,8 +17,14 @@ export function createHoldRepeatController(action: () => void, opts: HoldRepeatO
   }
 
   function stop() {
-    if (timeout !== null) { clearTimeout(timeout); timeout = null }
-    if (interval !== null) { clearInterval(interval); interval = null }
+    if (timeout !== null) {
+      clearTimeout(timeout)
+      timeout = null
+    }
+    if (interval !== null) {
+      clearInterval(interval)
+      interval = null
+    }
   }
 
   return { start, stop }

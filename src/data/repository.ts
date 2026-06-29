@@ -1,30 +1,29 @@
 import { db } from './db'
 import { assembleExercises } from './assemble'
 import { seedExercises } from './seed'
-import type { CardioEntry, DateKey, Exercise, ExerciseType, Muscle, SetEntry, WeightStep } from '@/domain/types'
+import type {
+  CardioEntry,
+  DateKey,
+  Exercise,
+  ExerciseType,
+  Muscle,
+  SetEntry,
+  WeightStep,
+} from '@/domain/types'
 import type { SessionRow } from './types'
-
-function uuid(): string {
-  return crypto.randomUUID()
-}
-function nowISO(): string {
-  return new Date().toISOString()
-}
-/** 永続化対象は {weight,reps} のみ（DM-03）。UI 都合の派生値を落とす。 */
-function cleanSets(sets: SetEntry[]): SetEntry[] {
-  return sets.map((s) => ({ weight: s.weight, reps: s.reps }))
-}
-/** 有酸素は {durationSec, distanceKm} のみ（DM-03）。ペースなど派生は保存しない。 */
-function cleanCardio(c: CardioEntry): CardioEntry {
-  return { durationSec: c.durationSec, distanceKm: c.distanceKm }
-}
+import {
+  buildSessionRow,
+  cleanCardio,
+  cleanSets,
+  normalizeExerciseFields,
+  nowISO,
+  softDelete,
+  uuid,
+} from './common'
 
 /** 全種目をネスト構造（domain 形）で読み出す。アプリ状態の正はこれ（ARC-01）。 */
 export async function loadExercises(): Promise<Exercise[]> {
-  const [exRows, sessRows] = await Promise.all([
-    db.exercises.toArray(),
-    db.sessions.toArray(),
-  ])
+  const [exRows, sessRows] = await Promise.all([db.exercises.toArray(), db.sessions.toArray()])
   return assembleExercises(exRows, sessRows)
 }
 
@@ -56,15 +55,12 @@ export interface NewExerciseInput {
 export async function addExercise(input: NewExerciseInput): Promise<string> {
   const ts = nowISO()
   const id = uuid()
-  const isCardio = input.type === '有酸素'
-  const isStrength = input.type === '筋トレ'
   await db.exercises.add({
     id,
     name: input.name,
     reading: input.reading?.trim() || input.name,
     type: input.type,
-    muscle: isCardio ? undefined : input.muscle,
-    weightStep: isStrength ? input.weightStep : undefined,
+    ...normalizeExerciseFields(input),
     createdAt: ts,
     updatedAt: ts,
     deletedAt: null,
@@ -82,22 +78,18 @@ export interface ExercisePatch {
 
 /** 種目を編集（名前/部位/刻み。FUT-03）。reading は未指定なら name に追従。 */
 export async function updateExercise(id: string, patch: ExercisePatch): Promise<void> {
-  const isCardio = patch.type === '有酸素'
-  const isStrength = patch.type === '筋トレ'
   await db.exercises.update(id, {
     name: patch.name,
     reading: patch.reading?.trim() || patch.name,
     type: patch.type,
-    muscle: isCardio ? undefined : patch.muscle,
-    weightStep: isStrength ? patch.weightStep : undefined,
+    ...normalizeExerciseFields(patch),
     updatedAt: nowISO(),
   })
 }
 
 /** 種目を論理削除（DM-06 / FUT-03）。セッションは可逆性のため残す。 */
 export async function deleteExercise(id: string): Promise<void> {
-  const ts = nowISO()
-  await db.exercises.update(id, { deletedAt: ts, updatedAt: ts })
+  await softDelete(db.exercises, id)
 }
 
 /** 新規セッションを保存（FR-REC-09）。 */
@@ -106,16 +98,7 @@ export async function addSession(
   date: DateKey,
   sets: SetEntry[],
 ): Promise<SessionRow> {
-  const ts = nowISO()
-  const row: SessionRow = {
-    id: uuid(),
-    exerciseId,
-    date,
-    sets: cleanSets(sets),
-    createdAt: ts,
-    updatedAt: ts,
-    deletedAt: null,
-  }
+  const row = buildSessionRow({ exerciseId, date, sets })
   await db.sessions.add(row)
   return row
 }
@@ -131,17 +114,7 @@ export async function addCardioSession(
   date: DateKey,
   cardio: CardioEntry,
 ): Promise<SessionRow> {
-  const ts = nowISO()
-  const row: SessionRow = {
-    id: uuid(),
-    exerciseId,
-    date,
-    sets: [],
-    cardio: cleanCardio(cardio),
-    createdAt: ts,
-    updatedAt: ts,
-    deletedAt: null,
-  }
+  const row = buildSessionRow({ exerciseId, date, sets: [], cardio })
   await db.sessions.add(row)
   return row
 }
@@ -153,8 +126,7 @@ export async function updateCardioSession(id: string, cardio: CardioEntry): Prom
 
 /** セッションを論理削除（DM-06 / FR-DEL-01）。 */
 export async function deleteSession(id: string): Promise<void> {
-  const ts = nowISO()
-  await db.sessions.update(id, { deletedAt: ts, updatedAt: ts })
+  await softDelete(db.sessions, id)
 }
 
 /**
@@ -187,18 +159,14 @@ export interface SessionCopyItem {
  */
 export async function copyDaySessions(items: SessionCopyItem[], date: DateKey): Promise<void> {
   const base = Date.now()
-  const rows: SessionRow[] = items.map((it, i) => {
-    const ts = new Date(base + i).toISOString()
-    return {
-      id: uuid(),
+  const rows: SessionRow[] = items.map((it, i) =>
+    buildSessionRow({
       exerciseId: it.exerciseId,
       date,
-      sets: cleanSets(it.sets),
-      ...(it.cardio ? { cardio: cleanCardio(it.cardio) } : {}),
-      createdAt: ts,
-      updatedAt: ts,
-      deletedAt: null,
-    }
-  })
+      sets: it.sets,
+      cardio: it.cardio,
+      ts: new Date(base + i).toISOString(),
+    }),
+  )
   await db.sessions.bulkAdd(rows)
 }

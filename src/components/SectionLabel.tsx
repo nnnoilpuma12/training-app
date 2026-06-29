@@ -9,7 +9,14 @@ interface SectionLabelProps {
 
 export function SectionLabel({ children, tk, right }: SectionLabelProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 0 10px' }}>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        padding: '0 0 10px',
+      }}
+    >
       <span
         style={{
           fontSize: 16,

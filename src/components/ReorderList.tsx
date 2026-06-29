@@ -17,7 +17,13 @@ interface ReorderListProps<T> {
  * 行の高さが可変でも追従するよう、translate は常に (clientY - grabY) で算出し、
  * 並びが入れ替わるたびに grabY を通過した行の高さぶん補正して見た目を連続させる。
  */
-export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: ReorderListProps<T>) {
+export function ReorderList<T>({
+  items,
+  keyOf,
+  renderContent,
+  onReorder,
+  tk,
+}: ReorderListProps<T>) {
   const [order, setOrder] = useState<T[]>(items)
   const [dragKey, setDragKey] = useState<string | null>(null)
   const [dy, setDy] = useState(0)
@@ -52,10 +58,10 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
 
     // 1ティックにつき隣と1回だけ入れ替える。
     if (d.index < cur.length - 1) {
-      const below = rows.current.get(keyOf(cur[d.index + 1]))
+      const below = rows.current.get(keyOf(cur[d.index + 1]!))
       if (below && dragCenter > below.offsetTop + below.offsetHeight / 2) {
         const next = cur.slice()
-        ;[next[d.index], next[d.index + 1]] = [next[d.index + 1], next[d.index]]
+        ;[next[d.index], next[d.index + 1]] = [next[d.index + 1]!, next[d.index]!]
         d.grabY += below.offsetHeight
         d.index += 1
         d.moved = true
@@ -63,10 +69,10 @@ export function ReorderList<T>({ items, keyOf, renderContent, onReorder, tk }: R
       }
     }
     if (d.index > 0) {
-      const above = rows.current.get(keyOf(cur[d.index - 1]))
+      const above = rows.current.get(keyOf(cur[d.index - 1]!))
       if (above && dragCenter < above.offsetTop + above.offsetHeight / 2) {
         const next = cur.slice()
-        ;[next[d.index], next[d.index - 1]] = [next[d.index - 1], next[d.index]]
+        ;[next[d.index], next[d.index - 1]] = [next[d.index - 1]!, next[d.index]!]
         d.grabY -= above.offsetHeight
         d.index -= 1
         d.moved = true

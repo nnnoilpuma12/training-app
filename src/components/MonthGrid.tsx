@@ -20,7 +20,16 @@ interface MonthGridProps {
 }
 
 /** 月ナビ＋曜日行＋日セルのカレンダーグリッド（CalendarScreen / DayCopySheet で共用）。 */
-export function MonthGrid({ tk, month, onMonth, marked, sel, onSel, maxDate, disabledDate }: MonthGridProps) {
+export function MonthGrid({
+  tk,
+  month,
+  onMonth,
+  marked,
+  sel,
+  onSel,
+  maxDate,
+  disabledDate,
+}: MonthGridProps) {
   const y = month.getFullYear()
   const m = month.getMonth()
   const first = new Date(y, m, 1).getDay()
@@ -31,20 +40,59 @@ export function MonthGrid({ tk, month, onMonth, marked, sel, onSel, maxDate, dis
 
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <button onClick={() => onMonth(new Date(y, m - 1, 1))} aria-label="前の月" style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'rotate(180deg)' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 14,
+        }}
+      >
+        <button
+          onClick={() => onMonth(new Date(y, m - 1, 1))}
+          aria-label="前の月"
+          style={{
+            width: 36,
+            height: 36,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: 'rotate(180deg)',
+          }}
+        >
           {Ic.chevR(tk.inkSoft, 20)}
         </button>
         <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink, whiteSpace: 'nowrap' }}>
           {y}年 {m + 1}月
         </span>
-        <button onClick={() => onMonth(new Date(y, m + 1, 1))} aria-label="次の月" style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button
+          onClick={() => onMonth(new Date(y, m + 1, 1))}
+          aria-label="次の月"
+          style={{
+            width: 36,
+            height: 36,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           {Ic.chevR(tk.inkSoft, 20)}
         </button>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2, marginBottom: 4 }}>
+      <div
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2, marginBottom: 4 }}
+      >
         {WEEKDAYS_JA.map((d, i) => (
-          <div key={d} style={{ textAlign: 'center', fontSize: 11, fontWeight: 500, color: i === 0 ? '#d30005' : tk.inkFaint, padding: '2px 0' }}>
+          <div
+            key={d}
+            style={{
+              textAlign: 'center',
+              fontSize: 11,
+              fontWeight: 500,
+              color: i === 0 ? tk.danger : tk.inkFaint,
+              padding: '2px 0',
+            }}
+          >
             {d}
           </div>
         ))}
@@ -76,8 +124,23 @@ export function MonthGrid({ tk, month, onMonth, marked, sel, onSel, maxDate, dis
                 opacity: disabled ? 0.35 : 1,
               }}
             >
-              <span style={{ fontSize: 14, fontWeight: isToday ? 700 : 400, color: isSel ? tk.onAccentBtn : tk.ink }}>{d}</span>
-              <span style={{ width: 4, height: 4, borderRadius: 9999, background: has ? (isSel ? tk.onAccentBtn : tk.ink) : 'transparent' }} />
+              <span
+                style={{
+                  fontSize: 14,
+                  fontWeight: isToday ? 700 : 400,
+                  color: isSel ? tk.onAccentBtn : tk.ink,
+                }}
+              >
+                {d}
+              </span>
+              <span
+                style={{
+                  width: 4,
+                  height: 4,
+                  borderRadius: 9999,
+                  background: has ? (isSel ? tk.onAccentBtn : tk.ink) : 'transparent',
+                }}
+              />
             </button>
           )
         })}

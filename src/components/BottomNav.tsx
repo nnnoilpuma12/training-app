@@ -43,7 +43,14 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
             }}
           >
             {icon(on ? tk.ink : tk.inkFaint, 22)}
-            <span style={{ fontSize: 11, fontWeight: on ? 600 : 400, color: on ? tk.ink : tk.inkFaint, letterSpacing: '0.01em' }}>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: on ? 600 : 400,
+                color: on ? tk.ink : tk.inkFaint,
+                letterSpacing: '0.01em',
+              }}
+            >
               {label}
             </span>
           </button>

@@ -79,7 +79,11 @@ function onSystemChange(): void {
 }
 
 function subscribe(cb: () => void): () => void {
-  if (listeners.size === 0 && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  if (
+    listeners.size === 0 &&
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function'
+  ) {
     mq = window.matchMedia(DARK_QUERY)
     mq.addEventListener('change', onSystemChange)
   }
@@ -116,10 +120,18 @@ export function getSettings(): Settings {
 
 /** 現在の設定（端末ダーク追従＋永続値）。 */
 export function useSettings(): Settings {
-  return useSyncExternalStore(subscribe, () => snapshot, () => SERVER_SNAPSHOT)
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => SERVER_SNAPSHOT,
+  )
 }
 
 /** 永続設定の購読用フック（設定画面で個別値を読むため）。 */
 export function useStoredSettings(): StoredSettings {
-  return useSyncExternalStore(subscribe, () => stored, () => DEFAULT_STORED)
+  return useSyncExternalStore(
+    subscribe,
+    () => stored,
+    () => DEFAULT_STORED,
+  )
 }

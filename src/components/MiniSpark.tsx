@@ -17,7 +17,13 @@ interface MiniSparkProps {
  * 推移一覧は種目数だけ並ぶので、props が同じなら再描画を避けるため memo 化する。
  * 呼び出し側は `metric` を安定参照（モジュール定数 or useMemo）で渡すこと。
  */
-export const MiniSpark = memo(function MiniSpark({ history, tk, w = 64, h = 30, metric = (s) => sessionTop1RM(s.sets) }: MiniSparkProps) {
+export const MiniSpark = memo(function MiniSpark({
+  history,
+  tk,
+  w = 64,
+  h = 30,
+  metric = (s) => sessionTop1RM(s.sets),
+}: MiniSparkProps) {
   const pts = history.filter((s) => s.sets.length > 0).map((s) => metric(s))
   if (pts.length < 2) return <div style={{ width: w, height: h }} />
   const min = Math.min(...pts)
@@ -27,8 +33,15 @@ export const MiniSpark = memo(function MiniSpark({ history, tk, w = 64, h = 30, 
   const d = pts.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')
   return (
     <svg width={w} height={h}>
-      <path d={d} fill="none" stroke={tk.accent} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={X(pts.length - 1)} cy={Y(pts[pts.length - 1])} r="3" fill={tk.accent} />
+      <path
+        d={d}
+        fill="none"
+        stroke={tk.accent}
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <circle cx={X(pts.length - 1)} cy={Y(pts[pts.length - 1]!)} r="3" fill={tk.accent} />
     </svg>
   )
 })

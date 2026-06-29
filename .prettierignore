@@ -1,0 +1,6 @@
+dist
+dev-dist
+android
+ios
+coverage
+*.md

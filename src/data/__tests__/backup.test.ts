@@ -63,8 +63,10 @@ describe('parseBackup (ARC-19 / FUT-05)', () => {
   it('v1（type 無し）の種目は 筋トレ を補完する（db upgrade 相当）', () => {
     const v1ex = { ...exRow() } as Partial<ExerciseRow>
     delete v1ex.type
-    const parsed = parseBackup(JSON.stringify(validFile({ schemaVersion: 1, exercises: [v1ex as ExerciseRow] })))
-    expect(parsed.exercises[0].type).toBe('筋トレ')
+    const parsed = parseBackup(
+      JSON.stringify(validFile({ schemaVersion: 1, exercises: [v1ex as ExerciseRow] })),
+    )
+    expect(parsed.exercises[0]!.type).toBe('筋トレ')
   })
 
   it('schemaVersion 欠落は v1 とみなす', () => {
@@ -79,7 +81,9 @@ describe('parseBackup (ARC-19 / FUT-05)', () => {
       parseBackup(JSON.stringify(validFile({ exercises: [{ id: 'e1' } as ExerciseRow] }))),
     ).toThrow('バックアップのデータが壊れています')
     expect(() =>
-      parseBackup(JSON.stringify(validFile({ sessions: [{ id: 's1', date: '2026-06-01' } as SessionRow] }))),
+      parseBackup(
+        JSON.stringify(validFile({ sessions: [{ id: 's1', date: '2026-06-01' } as SessionRow] })),
+      ),
     ).toThrow('バックアップのデータが壊れています')
   })
 })

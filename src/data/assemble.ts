@@ -6,10 +6,7 @@ import type { ExerciseRow, SessionRow } from './types'
  * 論理削除済みを除外し、history を date 昇順（古い→新しい）に整える。
  * 純粋関数なので IndexedDB なしで単体テストできる。
  */
-export function assembleExercises(
-  exRows: ExerciseRow[],
-  sessRows: SessionRow[],
-): Exercise[] {
+export function assembleExercises(exRows: ExerciseRow[], sessRows: SessionRow[]): Exercise[] {
   const byExercise = new Map<string, SessionRow[]>()
   for (const s of sessRows) {
     if (s.deletedAt) continue
@@ -24,7 +21,14 @@ export function assembleExercises(
     const history = (byExercise.get(ex.id) ?? [])
       .slice()
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-      .map((s) => ({ id: s.id, date: s.date, sets: s.sets, cardio: s.cardio, order: s.order, createdAt: s.createdAt }))
+      .map((s) => ({
+        id: s.id,
+        date: s.date,
+        sets: s.sets,
+        cardio: s.cardio,
+        order: s.order,
+        createdAt: s.createdAt,
+      }))
     result.push({
       id: ex.id,
       name: ex.name,

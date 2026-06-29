@@ -1,6 +1,9 @@
 /** UIフォント（標準）。Inter で Latin を補完しつつ Noto Sans JP で日本語を出す。 */
 const FONT = "'Inter', 'Noto Sans JP', system-ui, sans-serif"
 
+/** 破壊的操作（削除）の固定色。token(danger) の実体であり、tk を持たない汎用部品からも参照する。 */
+export const DANGER = '#d30005'
+
 export interface Tokens {
   dark: boolean
   accent: string
@@ -18,6 +21,12 @@ export interface Tokens {
   shadow: string
   accentForBtn: string
   onAccentBtn: string
+  /** 破壊的操作（削除）の色。文言・ボタン背景で使う。 */
+  danger: string
+  /** danger 背景に乗せる文字色。 */
+  onDanger: string
+  /** 編集中の入力欄/行のハイライト背景（gold 系の淡色）。 */
+  editBg: string
   font: string
 }
 
@@ -48,6 +57,9 @@ export function makeTokens(t: TokenInput): Tokens {
       shadow: 'none',
       accentForBtn: '#ffffff',
       onAccentBtn: '#111111',
+      danger: DANGER,
+      onDanger: '#ffffff',
+      editBg: 'rgba(176,125,46,0.15)',
       font: FONT,
     }
   }
@@ -70,6 +82,9 @@ export function makeTokens(t: TokenInput): Tokens {
     shadow: 'none',
     accentForBtn: '#111111',
     onAccentBtn: '#ffffff',
+    danger: '#d30005',
+    onDanger: '#ffffff',
+    editBg: '#fbf6ec',
     font: FONT,
   }
 }

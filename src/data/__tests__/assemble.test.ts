@@ -42,7 +42,7 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
       ],
     )
     expect(out).toHaveLength(1)
-    expect(out[0].history.map((s) => s.id)).toEqual(['s1', 's2', 's3'])
+    expect(out[0]!.history.map((s) => s.id)).toEqual(['s1', 's2', 's3'])
   })
 
   it('論理削除されたセッションを除外する', () => {
@@ -53,7 +53,7 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
         sessRow('s2', 'a', '2026-06-03', { deletedAt: '2026-06-04T00:00:00Z' }),
       ],
     )
-    expect(out[0].history.map((s) => s.id)).toEqual(['s1'])
+    expect(out[0]!.history.map((s) => s.id)).toEqual(['s1'])
   })
 
   it('論理削除された種目を除外する', () => {
@@ -66,17 +66,22 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
 
   it('履歴の無い種目は空の history を持つ', () => {
     const out = assembleExercises([exRow('a')], [])
-    expect(out[0].history).toEqual([])
+    expect(out[0]!.history).toEqual([])
   })
 
   it('有酸素種目: type と cardio を保持し、sets は空のまま通す（FR-CARDIO-02）', () => {
     const out = assembleExercises(
       [exRow('run', { type: '有酸素', muscle: undefined, weightStep: undefined })],
-      [sessRow('c1', 'run', '2026-06-01', { sets: [], cardio: { durationSec: 1800, distanceKm: 5 } })],
+      [
+        sessRow('c1', 'run', '2026-06-01', {
+          sets: [],
+          cardio: { durationSec: 1800, distanceKm: 5 },
+        }),
+      ],
     )
-    expect(out[0].type).toBe('有酸素')
-    expect(out[0].history[0].sets).toEqual([])
-    expect(out[0].history[0].cardio).toEqual({ durationSec: 1800, distanceKm: 5 })
+    expect(out[0]!.type).toBe('有酸素')
+    expect(out[0]!.history[0]!.sets).toEqual([])
+    expect(out[0]!.history[0]!.cardio).toEqual({ durationSec: 1800, distanceKm: 5 })
   })
 
   it('type 無しの旧データは 筋トレ にフォールバックする（DB upgrade 互換）', () => {
@@ -84,12 +89,12 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
       [exRow('legacy', { type: undefined as unknown as ExerciseRow['type'] })],
       [],
     )
-    expect(out[0].type).toBe('筋トレ')
+    expect(out[0]!.type).toBe('筋トレ')
   })
 
   it('ドメイン形に余計なメタ（exerciseId/updatedAt）を含めない', () => {
     const out = assembleExercises([exRow('a')], [sessRow('s1', 'a', '2026-06-01', { order: 2 })])
-    expect(out[0].history[0]).toEqual({
+    expect(out[0]!.history[0]!).toEqual({
       id: 's1',
       date: '2026-06-01',
       sets: [{ weight: 50, reps: 8 }],
@@ -97,7 +102,7 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
       createdAt: 't',
     })
     // 余計なメタは持ち込まない。
-    expect(out[0].history[0]).not.toHaveProperty('exerciseId')
-    expect(out[0].history[0]).not.toHaveProperty('updatedAt')
+    expect(out[0]!.history[0]!).not.toHaveProperty('exerciseId')
+    expect(out[0]!.history[0]!).not.toHaveProperty('updatedAt')
   })
 })

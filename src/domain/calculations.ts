@@ -18,10 +18,9 @@ export function sessionTop1RM(sets: SetEntry[]): number {
 /** セッションの代表セット（推定1RM が最大のセット。要件 BL-03）。
  *  セットが空（有酸素セッション等）のときは null。 */
 export function sessionBest(sets: SetEntry[]): SetEntry | null {
-  if (sets.length === 0) return null
-  let best = sets[0]
+  let best: SetEntry | null = null
   for (const s of sets) {
-    if (est1RM(s.weight, s.reps) > est1RM(best.weight, best.reps)) best = s
+    if (best === null || est1RM(s.weight, s.reps) > est1RM(best.weight, best.reps)) best = s
   }
   return best
 }
@@ -29,7 +28,7 @@ export function sessionBest(sets: SetEntry[]): SetEntry | null {
 /** 最新セッション（history は古い→新しい順）。 */
 export function lastSession(ex: Exercise): Session | null {
   if (!ex.history || ex.history.length === 0) return null
-  return ex.history[ex.history.length - 1]
+  return ex.history[ex.history.length - 1] ?? null
 }
 
 /** 種目の自己ベスト（全履歴で推定1RM 最大のセット。要件 BL-04）。履歴が空なら null。 */
@@ -68,6 +67,29 @@ export function exerciseRepsPB(ex: Exercise): number | null {
  */
 export function sessionMetric(type: ExerciseType, sets: SetEntry[]): number {
   return type === '回数' ? sessionTotalReps(sets) : sessionTop1RM(sets)
+}
+
+/**
+ * 新規セッションのセットが種目の自己ベストを更新したか判定する（BL-05 / 保存演出 FR-REC-10）。
+ * 更新時のみ表示用の {weight, reps} を返し、非更新なら null。タイプで基準が違う：
+ * 回数のみは合計回数、筋トレは推定1RM。`ex` は保存前（新セッション追加前）の履歴を渡すこと。
+ */
+export function evaluatePB(
+  ex: Exercise,
+  sets: SetEntry[],
+): { weight: number; reps: number } | null {
+  if (ex.type === '回数') {
+    const prev = exerciseRepsPB(ex)
+    const total = sessionTotalReps(sets)
+    if (total > 0 && (prev == null || total > prev)) return { weight: 0, reps: total }
+    return null
+  }
+  const prevPB = exercisePB(ex)
+  const best = sessionBest(sets)
+  if (best && (!prevPB || est1RM(best.weight, best.reps) > prevPB.oneRM + 0.001)) {
+    return { weight: best.weight, reps: best.reps }
+  }
+  return null
 }
 
 // ── 有酸素の表示ヘルパー（FR-CARDIO-03）。いずれも純粋関数。ベスト/グラフは現状未定。 ──
