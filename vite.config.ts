@@ -92,5 +92,20 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      // 既定ではテストが import したファイルしか集計されず、未テストのファイルが
+      // レポートから消えて実態より高く見える。src 全体を明示して真の値を出す。
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/__tests__/**',
+        'src/test/**',
+        'src/vite-env.d.ts',
+        // エントリ/SW グルー（DOM マウントと virtual:pwa-register のみで検証対象のロジックなし）
+        'src/main.tsx',
+        'src/pwa.ts',
+      ],
+      reporter: ['text', 'json-summary'],
+    },
   },
 })
