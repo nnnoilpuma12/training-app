@@ -106,6 +106,14 @@ export default defineConfig({
         'src/pwa.ts',
       ],
       reporter: ['text', 'json-summary'],
+      // 導入時の実測（lines 55% / branches 42%）の少し下に置いた後退防止ライン。
+      // テストを増やしたら実測に合わせて引き上げる（下げる変更は原則しない）。
+      thresholds: {
+        lines: 50,
+        statements: 50,
+        branches: 38,
+        functions: 40,
+      },
     },
   },
 })
