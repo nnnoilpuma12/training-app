@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 // node 環境には localStorage が無いので最小スタブを用意する。
 // ESM の import はこのブロックより先に評価されるため、モジュール初期化時は
@@ -47,5 +47,46 @@ describe('settings store', () => {
     // system は端末設定依存（node では matchMedia 不在 → false）
     setSettings({ darkMode: 'system' })
     expect(getSettings().dark).toBe(false)
+  })
+})
+
+// loadStored() はモジュール読み込み時（トップレベル）に一度だけ走るため、
+// localStorage の内容を変えて再検証するには vi.resetModules() + 動的 import で
+// モジュールを読み直す必要がある。
+describe('loadStored のフォールバック', () => {
+  it('壊れた JSON が入っていてもクラッシュせず既定値にフォールバックする', async () => {
+    mem.set('training-app:settings', '{not valid json')
+    vi.resetModules()
+    const mod = await import('@/store/settings')
+
+    expect(mod.getStoredSettings()).toEqual(mod.DEFAULT_STORED)
+    // フォールバック後も通常どおり動作する（致命的な状態のまま固まらない）。
+    mod.setSettings({ celebration: 'big' })
+    expect(mod.getStoredSettings().celebration).toBe('big')
+  })
+
+  it('localStorage が空（未初期化）でも既定値になる', async () => {
+    mem.clear()
+    vi.resetModules()
+    const mod = await import('@/store/settings')
+
+    expect(mod.getStoredSettings()).toEqual(mod.DEFAULT_STORED)
+  })
+
+  it('旧バージョンの accent/font キーが混在していても既知フィールドは正しく読める', async () => {
+    mem.set(
+      'training-app:settings',
+      JSON.stringify({ recordLayout: 'compact', accent: 'blue', font: 'serif' }),
+    )
+    vi.resetModules()
+    const mod = await import('@/store/settings')
+
+    const s = mod.getStoredSettings()
+    // 既知フィールドは正しくマージされる。
+    expect(s.recordLayout).toBe('compact')
+    expect(s.celebration).toBe(mod.DEFAULT_STORED.celebration)
+    expect(s.darkMode).toBe(mod.DEFAULT_STORED.darkMode)
+    // 型が Settings であることを要求する箇所（dark 算出）が壊れない。
+    expect(mod.getSettings().dark).toBe(false)
   })
 })

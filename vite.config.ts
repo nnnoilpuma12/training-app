@@ -92,5 +92,28 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      // 既定ではテストが import したファイルしか集計されず、未テストのファイルが
+      // レポートから消えて実態より高く見える。src 全体を明示して真の値を出す。
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/__tests__/**',
+        'src/test/**',
+        'src/vite-env.d.ts',
+        // エントリ/SW グルー（DOM マウントと virtual:pwa-register のみで検証対象のロジックなし）
+        'src/main.tsx',
+        'src/pwa.ts',
+      ],
+      reporter: ['text', 'json-summary'],
+      // 導入時の実測（lines 55% / branches 42%）の少し下に置いた後退防止ライン。
+      // テストを増やしたら実測に合わせて引き上げる（下げる変更は原則しない）。
+      thresholds: {
+        lines: 50,
+        statements: 50,
+        branches: 38,
+        functions: 40,
+      },
+    },
   },
 })
