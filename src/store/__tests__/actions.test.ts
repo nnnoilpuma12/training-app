@@ -170,6 +170,9 @@ describe('init: 一度きりガード', () => {
   it('2回呼んでも同じ Promise を返し、seedIfEmpty は一度しか走らない', async () => {
     // module レベルの initPromise が既存テストと干渉しないよう、
     // vi.resetModules + 動的 import でこのテスト専用のモジュールインスタンスを使う。
+    // また Node 20 以前は navigator グローバルが無く init → requestPersistentStorage が
+    // ReferenceError になるため、空オブジェクトでスタブする（'storage' in navigator は false）。
+    vi.stubGlobal('navigator', {})
     vi.resetModules()
     const freshRepo = await import('@/data/repository')
     const seedSpy = vi.spyOn(freshRepo, 'seedIfEmpty')
@@ -186,6 +189,7 @@ describe('init: 一度きりガード', () => {
     expect(freshStore.getState().ready).toBe(true)
 
     seedSpy.mockRestore()
+    vi.unstubAllGlobals()
     vi.resetModules()
   })
 })
