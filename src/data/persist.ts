@@ -12,3 +12,18 @@ export async function requestPersistentStorage(): Promise<boolean> {
   }
   return navigator.storage.persist()
 }
+
+/**
+ * 永続ストレージが確保済みかを返す（設定画面の状態表示用。ARC-20 / ARC-27）。
+ * API 非対応の環境では null（不明）。
+ */
+export async function isStoragePersisted(): Promise<boolean | null> {
+  if (!('storage' in navigator) || typeof navigator.storage?.persisted !== 'function') {
+    return null
+  }
+  try {
+    return await navigator.storage.persisted()
+  } catch {
+    return null
+  }
+}

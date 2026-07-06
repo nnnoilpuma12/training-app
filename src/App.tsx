@@ -40,6 +40,8 @@ export default function App() {
     addDraftName,
     error,
     clearError,
+    notice,
+    clearNotice,
     updateReady,
     applyUpdate,
     dismissUpdate,
@@ -303,7 +305,39 @@ export default function App() {
               </button>
             </div>
           )}
-          {updateReady && !error && (
+          {/* 起動時のデータ復元・消失通知（ARC-27）。エラーより弱く、更新バナーより優先。 */}
+          {notice && !error && (
+            <div
+              role="status"
+              style={{
+                position: 'absolute',
+                top: 'calc(var(--safe-top) + 10px)',
+                left: 16,
+                right: 16,
+                zIndex: 80,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                background: tk.ink,
+                color: tk.bg,
+                fontSize: 13,
+                fontWeight: 500,
+                padding: '12px 16px',
+                borderRadius: 8,
+                animation: 'fadeUp .2s',
+              }}
+            >
+              <span style={{ flex: 1 }}>{notice}</span>
+              <button
+                onClick={clearNotice}
+                aria-label="閉じる"
+                style={{ color: tk.bg, fontSize: 13, fontWeight: 600, flexShrink: 0 }}
+              >
+                閉じる
+              </button>
+            </div>
+          )}
+          {updateReady && !error && !notice && (
             <div
               role="status"
               style={{
