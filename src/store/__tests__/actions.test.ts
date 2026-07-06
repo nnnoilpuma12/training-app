@@ -167,7 +167,7 @@ describe('guard: 書込失敗時のエラー処理', () => {
 })
 
 describe('init: 一度きりガード', () => {
-  it('2回呼んでも同じ Promise を返し、seedIfEmpty は一度しか走らない', async () => {
+  it('2回呼んでも同じ Promise を返し、initializeData は一度しか走らない', async () => {
     // module レベルの initPromise が既存テストと干渉しないよう、
     // vi.resetModules + 動的 import でこのテスト専用のモジュールインスタンスを使う。
     // また Node 20 以前は navigator グローバルが無く init → requestPersistentStorage が
@@ -175,7 +175,7 @@ describe('init: 一度きりガード', () => {
     vi.stubGlobal('navigator', {})
     vi.resetModules()
     const freshRepo = await import('@/data/repository')
-    const seedSpy = vi.spyOn(freshRepo, 'seedIfEmpty')
+    const initDataSpy = vi.spyOn(freshRepo, 'initializeData')
     const { useAppStore: freshStore } = await import('@/store/appStore')
 
     const p1 = freshStore.getState().init()
@@ -185,10 +185,31 @@ describe('init: 一度きりガード', () => {
     await p1
     await p2
 
-    expect(seedSpy).toHaveBeenCalledTimes(1)
+    expect(initDataSpy).toHaveBeenCalledTimes(1)
     expect(freshStore.getState().ready).toBe(true)
 
-    seedSpy.mockRestore()
+    initDataSpy.mockRestore()
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it('DB が開けないとき error を立てて ready にする（データを消さない）', async () => {
+    vi.stubGlobal('navigator', {})
+    vi.resetModules()
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const freshRepo = await import('@/data/repository')
+    const initDataSpy = vi
+      .spyOn(freshRepo, 'initializeData')
+      .mockRejectedValue(new Error('open failed'))
+    const { useAppStore: freshStore } = await import('@/store/appStore')
+
+    await freshStore.getState().init()
+
+    expect(freshStore.getState().ready).toBe(true)
+    expect(freshStore.getState().error).toContain('読み込めませんでした')
+
+    initDataSpy.mockRestore()
+    consoleSpy.mockRestore()
     vi.unstubAllGlobals()
     vi.resetModules()
   })

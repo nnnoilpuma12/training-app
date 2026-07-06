@@ -1,6 +1,8 @@
 import { db } from './db'
 import { assembleExercises } from './assemble'
 import { seedExercises } from './seed'
+import { exportData } from './backup'
+import { hasDataMarker, readAutoBackup, updateSafetyNet } from './safety'
 import type {
   CardioEntry,
   DateKey,
@@ -36,6 +38,51 @@ export async function seedIfEmpty(): Promise<void> {
     await db.exercises.bulkAdd(exercises)
     await db.sessions.bulkAdd(sessions)
   })
+}
+
+/** 起動時チェックの結果。App 側はこれを見て通知バナーを出し分ける（ARC-27）。 */
+export type StartupStatus =
+  | { kind: 'ok' } // データあり（通常起動）
+  | { kind: 'seeded' } // 真の初回起動（デモデータ投入）
+  | { kind: 'restored'; backupAt: string } // 消失を検知し自動バックアップから復元した
+  | { kind: 'lost' } // 消失を検知したが復元材料がない（シードで上書きしない）
+
+/**
+ * 起動時のデータ初期化（ARC-27）。
+ * DB が空でも無条件にシードせず、localStorage 側の痕跡で
+ * 「真の初回起動」と「ブラウザ都合の消失（エビクション・破損）」を見分ける。
+ * 消失なら自動バックアップから復元し、材料が無ければ空のまま消失として報告する
+ * （デモデータで上書きすると消失が隠れ、手動バックアップからの復旧も妨げるため）。
+ */
+export async function initializeData(): Promise<StartupStatus> {
+  const [exCount, sessCount] = await Promise.all([db.exercises.count(), db.sessions.count()])
+  if (exCount > 0) return { kind: 'ok' }
+
+  const backup = readAutoBackup()
+  if (backup && (backup.exercises.length > 0 || backup.sessions.length > 0)) {
+    // bulkPut（追記・上書き型）で復元する。部分的に残ったデータがあっても消さない。
+    await db.transaction('rw', db.exercises, db.sessions, async () => {
+      await db.exercises.bulkPut(backup.exercises)
+      await db.sessions.bulkPut(backup.sessions)
+    })
+    return { kind: 'restored', backupAt: backup.exportedAt }
+  }
+  if (hasDataMarker() || sessCount > 0) return { kind: 'lost' }
+
+  await seedIfEmpty()
+  return { kind: 'seeded' }
+}
+
+/**
+ * localStorage 安全ネット（マーカー＋自動バックアップ）を現在の全データで最新化する。
+ * 起動時と書込のたびに fire-and-forget で呼ぶ。失敗しても本体動作を妨げない。
+ */
+export async function refreshSafetyNet(): Promise<void> {
+  try {
+    updateSafetyNet(await exportData())
+  } catch {
+    // 安全ネットの更新失敗は致命ではない（次回の書込で再試行される）。
+  }
 }
 
 export interface NewExerciseInput {

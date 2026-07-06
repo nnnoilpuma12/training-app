@@ -4,7 +4,8 @@ import { evaluatePB, logForDate, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
 import {
   loadExercises,
-  seedIfEmpty,
+  initializeData,
+  refreshSafetyNet,
   addExercise,
   updateExercise,
   deleteExercise,
@@ -17,6 +18,7 @@ import {
   copyDaySessions,
   type NewExerciseInput,
   type ExercisePatch,
+  type StartupStatus,
 } from '@/data/repository'
 import { requestPersistentStorage } from '@/data/persist'
 
@@ -61,6 +63,8 @@ interface AppState {
   copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
   error: string | null
+  /** 起動時のデータ復元・消失などの情報通知（null なら非表示。ARC-27）。 */
+  notice: string | null
   /** 「もう一度戻ると終了します」ヒントの表示（true でトースト表示。src/back.ts が制御）。 */
   exitHint: boolean
   /** 新しいバージョンの SW が waiting 中（true で更新バナー表示。src/pwa.ts が立てる）。 */
@@ -83,6 +87,7 @@ interface AppState {
   /** copyFrom の日の全記録を toDate へ丸ごと追加コピーする（FUT 日コピー）。 */
   copyDay: (toDate: DateKey) => Promise<void>
   clearError: () => void
+  clearNotice: () => void
   /** 更新バナーを閉じる（適用はしない。次回検出時に再表示される）。 */
   dismissUpdate: () => void
 
@@ -111,6 +116,32 @@ interface AppState {
 
 // StrictMode の二重呼び出しや並行呼び出しでも初回投入が一度だけになるようにガード。
 let initPromise: Promise<void> | null = null
+
+/** 通知バナー用の日時表示（例: 7/6 09:30）。ISO が不正なら空文字。 */
+function fmtNoticeTime(iso: string): string {
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat('ja-JP', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d)
+}
+
+/** 起動時チェックの結果をユーザー向け通知文にする（通常起動・初回起動は通知なし）。 */
+function startupNotice(status: StartupStatus): string | null {
+  switch (status.kind) {
+    case 'restored': {
+      const at = fmtNoticeTime(status.backupAt)
+      return `保存データが見つからなかったため、自動バックアップ${at ? `（${at}時点）` : ''}から復元しました。`
+    }
+    case 'lost':
+      return '保存データが見つかりませんでした。書き出したバックアップがあれば、設定から読み込んでください。'
+    default:
+      return null
+  }
+}
 
 export const useAppStore = create<AppState>((set, get) => {
   const returnAfter = () => {
@@ -178,6 +209,7 @@ export const useAppStore = create<AppState>((set, get) => {
     addDraftName: '',
     copyFrom: null,
     error: null,
+    notice: null,
     exitHint: false,
     updateReady: false,
     applyUpdate: () => {},
@@ -185,16 +217,32 @@ export const useAppStore = create<AppState>((set, get) => {
     init: () => {
       if (initPromise) return initPromise
       initPromise = (async () => {
-        await requestPersistentStorage()
-        await seedIfEmpty()
-        const exercises = await loadExercises()
-        set({ exercises, ready: true, calSel: todayKey() })
+        // persist 要求の失敗（未対応環境など）でデータ読込を止めない。
+        await requestPersistentStorage().catch(() => false)
+        try {
+          const status = await initializeData()
+          const exercises = await loadExercises()
+          set({ exercises, ready: true, calSel: todayKey(), notice: startupNotice(status) })
+          // 起動直後にも安全ネットを最新化する（前回の書込後に失敗していた場合の再試行）。
+          void refreshSafetyNet()
+        } catch (e) {
+          // DB が開けない（破損・バージョン逆行など）。削除や再作成は絶対にせず、
+          // 空のままエラーを知らせる（データを守る側に倒す）。
+          console.error(e)
+          set({
+            ready: true,
+            error:
+              'データを読み込めませんでした。アプリを再起動してください。保存データは削除されていません。',
+          })
+        }
       })()
       return initPromise
     },
 
     reload: async () => {
       set({ exercises: await loadExercises() })
+      // 書込のたびに localStorage 側の自動バックアップを追従させる（ARC-27）。
+      void refreshSafetyNet()
     },
 
     go: (view, dir = 'in') => set({ anim: dir, view }),
@@ -207,6 +255,7 @@ export const useAppStore = create<AppState>((set, get) => {
     askCopyDay: (date) => set({ copyFrom: date }),
     cancelCopyDay: () => set({ copyFrom: null }),
     clearError: () => set({ error: null }),
+    clearNotice: () => set({ notice: null }),
     dismissUpdate: () => set({ updateReady: false }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,
