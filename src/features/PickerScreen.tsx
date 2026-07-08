@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Exercise, Muscle } from '@/domain/types'
 import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
@@ -43,6 +43,12 @@ export function PickerScreen({
   onUpdate,
 }: PickerScreenProps) {
   const [q, setQ] = useState('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  // 種目追加シートの入力欄と検索キーボードが重なって見づらいため、追加操作前に検索欄のキーボードを閉じる。
+  const handleAdd = (name?: string) => {
+    searchInputRef.current?.blur()
+    onAdd(name)
+  }
   // 編集モード：行タップを「記録」から「削除」操作へ切り替える（FUT-03）。
   const [editing, setEditing] = useState(false)
   // 削除確認シートの対象（null なら非表示）。
@@ -218,7 +224,7 @@ export function PickerScreen({
             tk={tk}
             right={
               <button
-                onClick={() => onAdd(q.trim() || undefined)}
+                onClick={() => handleAdd(q.trim() || undefined)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -251,6 +257,7 @@ export function PickerScreen({
           >
             {Ic.search(tk.inkFaint, 18)}
             <input
+              ref={searchInputRef}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="種目を検索"
@@ -284,7 +291,7 @@ export function PickerScreen({
                 <div style={{ padding: '24px 16px', textAlign: 'center', color: tk.inkSoft }}>
                   <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
                   <button
-                    onClick={() => onAdd(q.trim() || undefined)}
+                    onClick={() => handleAdd(q.trim() || undefined)}
                     style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}
                   >
                     ＋「{q}」を新しい種目として追加
