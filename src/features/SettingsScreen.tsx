@@ -9,7 +9,7 @@ import {
   type Celebration,
   type DarkMode,
 } from '@/store/settings'
-import { exportData, downloadBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
+import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 
 interface SettingsScreenProps {
   tk: Tokens
@@ -90,8 +90,15 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
 
   const handleExport = async () => {
     try {
-      downloadBackup(await exportData())
-      setStatus({ kind: 'ok', msg: 'バックアップを書き出しました' })
+      const result = await saveBackup(await exportData())
+      if (result.method === 'cancelled') return // 保存をやめただけなのでエラー表示しない
+      const msg =
+        result.method === 'picker'
+          ? `「${result.fileName}」を保存しました`
+          : result.method === 'share'
+            ? `バックアップを共有しました（${result.fileName}）`
+            : `ダウンロードフォルダに保存しました（${result.fileName}）`
+      setStatus({ kind: 'ok', msg })
     } catch {
       setStatus({ kind: 'err', msg: '書き出しに失敗しました' })
     }

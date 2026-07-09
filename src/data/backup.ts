@@ -22,15 +22,75 @@ export async function exportData(): Promise<BackupFile> {
   }
 }
 
-/** ブラウザでバックアップ JSON をダウンロードさせる。 */
-export function downloadBackup(data: BackupFile): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
+/** バックアップのファイル名（`training-backup-YYYY-MM-DD.json`）。 */
+export function backupFileName(data: BackupFile): string {
+  return `training-backup-${data.exportedAt.slice(0, 10)}.json`
+}
+
+/** 保存に使われた経路。UI が「どこに保存されたか」を伝え分けるために返す。 */
+export type SaveMethod = 'picker' | 'share' | 'download'
+export type SaveResult = { method: SaveMethod; fileName: string } | { method: 'cancelled' }
+
+/** File System Access API の最小型（TS 標準 lib.dom に未収載のためここで宣言）。 */
+interface SaveFilePickerCapable {
+  showSaveFilePicker(options?: {
+    suggestedName?: string
+    types?: { description?: string; accept: Record<string, string[]> }[]
+  }): Promise<{
+    createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>
+  }>
+}
+
+function isAbort(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'AbortError'
+}
+
+/**
+ * バックアップ JSON を保存する（ARC-19 / FUT-05）。保存先が分かるよう段階的に手段を選ぶ:
+ * 1. 保存ダイアログ（File System Access API。デスクトップ Chromium）— ユーザーが場所を選ぶ
+ * 2. 共有シート（Web Share API。iOS/Android）—「"ファイル"に保存」等で保存先を選ぶ
+ * 3. `<a download>` フォールバック — 既定のダウンロードフォルダへ
+ * 1・2 は user activation が必要なので、クリックハンドラから間を置かずに呼ぶこと。
+ */
+export async function saveBackup(data: BackupFile): Promise<SaveResult> {
+  const fileName = backupFileName(data)
+  const json = JSON.stringify(data, null, 2)
+
+  const w = window as Partial<SaveFilePickerCapable>
+  if (typeof w.showSaveFilePicker === 'function') {
+    try {
+      const handle = await w.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+      })
+      const writable = await handle.createWritable()
+      await writable.write(new Blob([json], { type: 'application/json' }))
+      await writable.close()
+      return { method: 'picker', fileName }
+    } catch (err) {
+      if (isAbort(err)) return { method: 'cancelled' } // キャンセルはエラーではない
+      throw err
+    }
+  }
+
+  const file = new File([json], fileName, { type: 'application/json' })
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'トレーニング記録のバックアップ' })
+      return { method: 'share', fileName }
+    } catch (err) {
+      if (isAbort(err)) return { method: 'cancelled' }
+      throw err
+    }
+  }
+
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `training-backup-${data.exportedAt.slice(0, 10)}.json`
+  a.download = fileName
   a.click()
   URL.revokeObjectURL(url)
+  return { method: 'download', fileName }
 }
 
 /** 行の最低限の形チェック（取込は全置換なので、壊れた行で現データを潰さない）。 */
