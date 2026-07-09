@@ -2,13 +2,7 @@ import { useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { useDismissOnEscape } from '@/components/useDismissOnEscape'
-import {
-  useStoredSettings,
-  setSettings,
-  type RecordLayout,
-  type Celebration,
-  type DarkMode,
-} from '@/store/settings'
+import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 
 interface SettingsScreenProps {
@@ -29,11 +23,6 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['rows', '標準'],
   ['cards', 'カード'],
   ['compact', 'コンパクト'],
-]
-const CELEB_OPTS: [Celebration, string][] = [
-  ['subtle', '控えめ'],
-  ['medium', 'ほどよく'],
-  ['big', '華やか'],
 ]
 
 export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProps) {
@@ -193,7 +182,6 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         {segment('記録レイアウト', s.recordLayout, LAYOUT_OPTS, (v) =>
           setSettings({ recordLayout: v }),
         )}
-        {segment('達成の演出', s.celebration, CELEB_OPTS, (v) => setSettings({ celebration: v }))}
 
         <div style={{ height: 1, background: tk.line, margin: '8px 0 24px' }} />
 
