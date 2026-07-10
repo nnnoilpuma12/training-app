@@ -29,8 +29,7 @@ describe('settings store', () => {
   })
 
   it('部分更新でき、localStorage に永続化される', () => {
-    setSettings({ celebration: 'big', recordLayout: 'cards' })
-    expect(getStoredSettings().celebration).toBe('big')
+    setSettings({ recordLayout: 'cards' })
     expect(getStoredSettings().recordLayout).toBe('cards')
     // 他の値は維持
     expect(getStoredSettings().darkMode).toBe('system')
@@ -61,8 +60,8 @@ describe('loadStored のフォールバック', () => {
 
     expect(mod.getStoredSettings()).toEqual(mod.DEFAULT_STORED)
     // フォールバック後も通常どおり動作する（致命的な状態のまま固まらない）。
-    mod.setSettings({ celebration: 'big' })
-    expect(mod.getStoredSettings().celebration).toBe('big')
+    mod.setSettings({ recordLayout: 'cards' })
+    expect(mod.getStoredSettings().recordLayout).toBe('cards')
   })
 
   it('localStorage が空（未初期化）でも既定値になる', async () => {
@@ -73,18 +72,22 @@ describe('loadStored のフォールバック', () => {
     expect(mod.getStoredSettings()).toEqual(mod.DEFAULT_STORED)
   })
 
-  it('旧バージョンの accent/font キーが混在していても既知フィールドは正しく読める', async () => {
+  it('旧バージョンの accent/font/celebration キーが混在していても既知フィールドは正しく読める', async () => {
     mem.set(
       'training-app:settings',
-      JSON.stringify({ recordLayout: 'compact', accent: 'blue', font: 'serif' }),
+      JSON.stringify({
+        recordLayout: 'compact',
+        accent: 'blue',
+        font: 'serif',
+        celebration: 'big',
+      }),
     )
     vi.resetModules()
     const mod = await import('@/store/settings')
 
     const s = mod.getStoredSettings()
-    // 既知フィールドは正しくマージされる。
+    // 既知フィールドは正しくマージされる（廃止キー accent/font/celebration は型・UI 上は無視）。
     expect(s.recordLayout).toBe('compact')
-    expect(s.celebration).toBe(mod.DEFAULT_STORED.celebration)
     expect(s.darkMode).toBe(mod.DEFAULT_STORED.darkMode)
     // 型が Settings であることを要求する箇所（dark 算出）が壊れない。
     expect(mod.getSettings().dark).toBe(false)

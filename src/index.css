@@ -110,19 +110,8 @@ input {
     opacity: 1;
   }
 }
-@keyframes confettiFall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(820px) rotate(540deg);
-    opacity: 0;
-  }
-}
-
 /* OS の「視差効果を減らす／動きを減らす」設定を尊重（a11y）。
-   画面遷移・ポップ・紙吹雪などのアニメを実質無効化し、結果状態だけ見せる。 */
+   画面遷移・ポップなどのアニメを実質無効化し、結果状態だけ見せる。 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
