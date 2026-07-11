@@ -2,14 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { useDismissOnEscape } from '@/components/useDismissOnEscape'
-import {
-  useStoredSettings,
-  setSettings,
-  type RecordLayout,
-  type Celebration,
-  type DarkMode,
-} from '@/store/settings'
-import { exportData, downloadBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
+import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
+import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 import { autoBackupAt, lastExportAt, noteExport } from '@/data/safety'
 import { isStoragePersisted } from '@/data/persist'
 
@@ -31,11 +25,6 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['rows', '標準'],
   ['cards', 'カード'],
   ['compact', 'コンパクト'],
-]
-const CELEB_OPTS: [Celebration, string][] = [
-  ['subtle', '控えめ'],
-  ['medium', 'ほどよく'],
-  ['big', '華やか'],
 ]
 
 /** 設定画面のデータ管理情報に出す日時（例: 2026/7/6 09:30）。不正な ISO は null。 */
@@ -122,10 +111,17 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   const handleExport = async () => {
     try {
       const data = await exportData()
-      downloadBackup(data)
+      const result = await saveBackup(data)
+      if (result.method === 'cancelled') return // 保存をやめただけなのでエラー表示しない
       noteExport(data.exportedAt)
       setExportedAt(data.exportedAt)
-      setStatus({ kind: 'ok', msg: 'バックアップを書き出しました' })
+      const msg =
+        result.method === 'picker'
+          ? `「${result.fileName}」を保存しました`
+          : result.method === 'share'
+            ? `バックアップを共有しました（${result.fileName}）`
+            : `ダウンロードフォルダに保存しました（${result.fileName}）`
+      setStatus({ kind: 'ok', msg })
     } catch {
       setStatus({ kind: 'err', msg: '書き出しに失敗しました' })
     }
@@ -235,7 +231,6 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         {segment('記録レイアウト', s.recordLayout, LAYOUT_OPTS, (v) =>
           setSettings({ recordLayout: v }),
         )}
-        {segment('達成の演出', s.celebration, CELEB_OPTS, (v) => setSettings({ celebration: v }))}
 
         <div style={{ height: 1, background: tk.line, margin: '8px 0 24px' }} />
 

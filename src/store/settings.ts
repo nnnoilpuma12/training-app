@@ -1,31 +1,27 @@
 import { useSyncExternalStore } from 'react'
 
 export type RecordLayout = 'rows' | 'cards' | 'compact'
-export type Celebration = 'subtle' | 'medium' | 'big'
 export type DarkMode = 'system' | 'light' | 'dark'
 
 /** 永続化する設定（FUT-07）。`dark` は darkMode から算出するので保存しない。
- *  注: 旧バージョンが保存した `accent`・`font` は設計変更で廃止（読み飛ばす）。 */
+ *  注: 旧バージョンが保存した `accent`・`font`・`celebration` は設計変更で廃止（読み飛ばす）。 */
 export interface StoredSettings {
   recordLayout: RecordLayout
-  celebration: Celebration
   darkMode: DarkMode
 }
 
 /** UI/テーマが参照する設定。`dark` は darkMode と端末設定から算出した実効値。 */
 export interface Settings {
   recordLayout: RecordLayout
-  celebration: Celebration
   dark: boolean
 }
 
 /**
- * 既定値（壁打ち決定: レイアウト=標準(rows) / 演出=ほどよく(medium)）。
+ * 既定値（壁打ち決定: レイアウト=標準(rows)）。
  * darkMode は既定で端末のカラースキームに追従する。
  */
 export const DEFAULT_STORED: StoredSettings = {
   recordLayout: 'rows',
-  celebration: 'medium',
   darkMode: 'system',
 }
 
@@ -56,7 +52,7 @@ function computeDark(s: StoredSettings): boolean {
 }
 
 function buildSnapshot(s: StoredSettings): Settings {
-  return { recordLayout: s.recordLayout, celebration: s.celebration, dark: computeDark(s) }
+  return { recordLayout: s.recordLayout, dark: computeDark(s) }
 }
 
 /** サーバ/初回レンダ用の安定したスナップショット（dark 追従なし）。 */

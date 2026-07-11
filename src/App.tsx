@@ -120,7 +120,6 @@ export default function App() {
       content = (
         <SaveScreen
           result={{ ...view.result, ex: liveEx(view.result.ex) }}
-          settings={settings}
           tk={tk}
           onHome={goBack}
           onDetail={(ex) => go({ screen: 'detail', ex })}

@@ -1,6 +1,5 @@
 import type { Exercise } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
-import type { Settings } from '@/store/settings'
 import { Ic } from '@/components/icons'
 
 interface SaveResult {
@@ -10,14 +9,12 @@ interface SaveResult {
 
 interface SaveScreenProps {
   result: SaveResult
-  settings: Settings
   tk: Tokens
   onHome: () => void
   onDetail: (ex: Exercise) => void
 }
 
-export function SaveScreen({ result, settings, tk, onHome, onDetail }: SaveScreenProps) {
-  const intensity = settings.celebration
+export function SaveScreen({ result, tk, onHome, onDetail }: SaveScreenProps) {
   const isPB = !!result.pb
 
   return (
@@ -31,30 +28,6 @@ export function SaveScreen({ result, settings, tk, onHome, onDetail }: SaveScree
         overflow: 'hidden',
       }}
     >
-      {isPB && intensity === 'big' && (
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}>
-          {Array.from({ length: 26 }).map((_, i) => {
-            const colors = [tk.gold, '#d8a84e', tk.ink, tk.cardSoft]
-            return (
-              <span
-                key={i}
-                style={{
-                  position: 'absolute',
-                  top: -20,
-                  left: `${(i * 37) % 100}%`,
-                  width: 8,
-                  height: 12,
-                  background: colors[i % colors.length],
-                  borderRadius: 0,
-                  animation: `confettiFall ${1.6 + (i % 5) * 0.25}s ${i * 0.05}s ease-in forwards`,
-                  transform: `rotate(${i * 40}deg)`,
-                }}
-              />
-            )
-          })}
-        </div>
-      )}
-
       <div
         role="status"
         aria-live="polite"

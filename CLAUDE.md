@@ -93,4 +93,5 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - `docs/NATIVE.md`: Capacitor ネイティブ配信の手順。
 - `docs/MONETIZATION.md`: 収益化戦略（買い切りアンロック）。
 - `docs/POSITIONING.md`: ポジショニング（誰に・どんな価値で売るか。ゼロ・オンボーディングの正本）。
+- `docs/RELEASE_VALIDATION.md`: リリース前検証の優先度順リスト（リリース判断を保留するブロッカーの正本）。
 - `CONTRIBUTING.md`: 開発フロー・ブランチ運用・PR の出し方。

@@ -12,7 +12,7 @@ import type { Settings } from '@/store/settings'
 // onSave にセット内容が渡ることを担保する。RecordScreen は appStore を直接
 // 参照しない純粋な props コンポーネントなので useAppStore のセットアップは不要。
 const tk = makeTokens({ dark: false })
-const settings: Settings = { recordLayout: 'rows', celebration: 'medium', dark: false }
+const settings: Settings = { recordLayout: 'rows', dark: false }
 
 const repsEx: Exercise = {
   id: 'ex1',
