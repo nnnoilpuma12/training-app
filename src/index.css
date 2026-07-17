@@ -42,10 +42,18 @@ button {
   padding: 0;
   cursor: pointer;
   color: inherit;
+  transition: opacity 0.06s;
 }
 
 button:disabled {
   cursor: default;
+}
+
+/* 押下フィードバック（UIデザインレビュー Phase 1-1）。
+   -webkit-tap-highlight-color を消している分、全ボタンに減光で応答を返す。
+   値 0.6 と .06s は Stepper の既存押下表現と同値。インラインスタイルはこの規則に勝つ。 */
+button:not(:disabled):active {
+  opacity: 0.6;
 }
 
 /* キーボード／スイッチ操作時のフォーカス表示（a11y）。
