@@ -9,6 +9,7 @@ import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { HistoryCopySheet } from '@/components/HistoryCopySheet'
 import { RecordHeader } from '@/components/RecordHeader'
+import { BusyDots } from '@/components/BusyDots'
 
 interface CardioRecordScreenProps {
   ex: Exercise
@@ -234,6 +235,8 @@ export function CardioRecordScreen({
           borderTop: `1px solid ${tk.line}`,
         }}
       >
+        {/* busy 中は無効化 + ラベル差し替え + 3ドットパルス。幅・高さは常時固定で
+            レイアウトジャンプを起こさない。 */}
         <button
           onClick={() => void handleSave()}
           disabled={saving || (durationSec <= 0 && dist <= 0)}
@@ -246,10 +249,22 @@ export function CardioRecordScreen({
             fontSize: 16,
             fontWeight: 500,
             letterSpacing: '0.01em',
-            opacity: saving ? 0.6 : 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
           }}
         >
-          {saving ? '保存中…' : isEdit ? '更新する' : '保存する'}
+          {saving ? (
+            <>
+              保存中…
+              <BusyDots color={tk.onAccentBtn} />
+            </>
+          ) : isEdit ? (
+            '更新する'
+          ) : (
+            '保存する'
+          )}
         </button>
       </div>
 
