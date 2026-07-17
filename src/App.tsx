@@ -73,6 +73,15 @@ export default function App() {
     void init()
   }, [init])
 
+  // テーマ追従: ステータスバー色（theme-color）・ワイド画面のガター背景（app-root の
+  // maxWidth 外側）・フォーム部品等の UA 配色を tk に合わせる。index.html の初期値
+  // #111111 は起動前デフォルトとして残し、以降はここが正。
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tk.bg)
+    document.body.style.background = tk.bg
+    document.documentElement.style.colorScheme = tk.dark ? 'dark' : 'light'
+  }, [tk.bg, tk.dark])
+
   const overlay =
     view !== null && OVERLAY_SCREENS.includes(view.screen as (typeof OVERLAY_SCREENS)[number])
 
@@ -288,7 +297,7 @@ export default function App() {
                 fontSize: 13,
                 fontWeight: 500,
                 padding: '12px 16px',
-                borderRadius: 8,
+                borderRadius: 0,
                 animation: 'fadeUp .2s',
               }}
             >
@@ -296,7 +305,7 @@ export default function App() {
               <button
                 onClick={clearError}
                 aria-label="閉じる"
-                style={{ color: '#fff', fontSize: 13, fontWeight: 600, flexShrink: 0 }}
+                style={{ color: tk.onDanger, fontSize: 13, fontWeight: 600, flexShrink: 0 }}
               >
                 閉じる
               </button>
@@ -319,7 +328,7 @@ export default function App() {
                 fontSize: 13,
                 fontWeight: 500,
                 padding: '12px 16px',
-                borderRadius: 8,
+                borderRadius: 0,
                 animation: 'fadeUp .2s',
               }}
             >
@@ -360,7 +369,7 @@ export default function App() {
                 fontSize: 13,
                 fontWeight: 600,
                 padding: '12px 16px',
-                borderRadius: 999,
+                borderRadius: 9999,
                 animation: 'fadeUp .2s',
               }}
             >

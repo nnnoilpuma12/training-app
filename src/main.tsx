@@ -16,3 +16,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 setupPWA()
 setupBackHandler()
+
+// iOS Safari で :active（押下フィードバック）を発火させるためのおまじない
+document.addEventListener('touchstart', () => {}, { passive: true })
