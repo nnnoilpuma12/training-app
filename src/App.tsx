@@ -243,6 +243,33 @@ export default function App() {
         flexDirection: 'column',
       }}
     >
+      {/* 初期ロード表示: ローカルファーストで init() は通常一瞬のため、200ms の
+          animation-delay + 初期不可視（opacity:0）で高速起動時には一切見せない。
+          初回シードや低速端末でのみ、中央のパルスドット1個が現れる。
+          テキスト・ロゴは出さない（ゼロ・オンボーディングのトーン。docs/POSITIONING.md）。 */}
+      {!ready && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 9999,
+              background: tk.inkFaint,
+              opacity: 0,
+              animation: 'pop .5s ease-in-out .2s infinite alternate',
+            }}
+          />
+        </div>
+      )}
       {ready && (
         <>
           <div
