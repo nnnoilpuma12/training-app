@@ -316,7 +316,7 @@ export function PickerScreen({
                   fontSize: 12,
                   fontWeight: 600,
                   color: tk.inkSoft,
-                  letterSpacing: 0.4,
+                  letterSpacing: '0.04em',
                   padding: '0 2px 8px',
                 }}
               >

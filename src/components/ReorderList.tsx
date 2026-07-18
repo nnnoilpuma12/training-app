@@ -111,7 +111,9 @@ export function ReorderList<T>({
               transform: dragging ? `translateY(${dy}px)` : undefined,
               transition: dragging ? 'none' : 'transform .18s ease',
               zIndex: dragging ? 2 : 1,
-              boxShadow: dragging ? '0 8px 24px rgba(0,0,0,0.18)' : 'none',
+              // フラット設計（影なし）: 持ち上げは transform + 1px ボーダーで表現。
+              // outline はレイアウトに影響しないため行高が動かない。
+              outline: dragging ? `1px solid ${tk.line}` : undefined,
             }}
           >
             <div

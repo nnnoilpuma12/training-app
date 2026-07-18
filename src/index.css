@@ -42,10 +42,18 @@ button {
   padding: 0;
   cursor: pointer;
   color: inherit;
+  transition: opacity 0.06s;
 }
 
 button:disabled {
   cursor: default;
+}
+
+/* 押下フィードバック（DESIGN.md: hover なし・pressed のみ）。
+   0.6 は Stepper の既存押下値と同一。インラインで opacity を制御する部品
+   （Stepper/NumberPad）はインラインが勝つため影響しない。 */
+button:not(:disabled):active {
+  opacity: 0.6;
 }
 
 /* キーボード／スイッチ操作時のフォーカス表示（a11y）。
