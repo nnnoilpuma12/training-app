@@ -1,6 +1,7 @@
 import type { Exercise } from '@/domain/types'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { Button } from '@/components/Button'
 
 interface SaveResult {
   ex: Exercise
@@ -155,14 +156,14 @@ export function SaveScreen({ result, tk, onHome, onDetail }: SaveScreenProps) {
               style={{
                 width: 84,
                 height: 84,
-                background: tk.accentForBtn,
+                background: tk.accent,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 animation: 'pop .45s cubic-bezier(.2,.8,.3,1.2) both',
               }}
             >
-              {Ic.check(tk.onAccentBtn, 40)}
+              {Ic.check(tk.onAccent, 40)}
             </div>
             <h1
               style={{
@@ -205,39 +206,12 @@ export function SaveScreen({ result, tk, onHome, onDetail }: SaveScreenProps) {
           paddingTop: 14,
         }}
       >
-        <button
-          onClick={() => onDetail(result.ex)}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: tk.cardSoft,
-            border: 'none',
-            color: tk.ink,
-            fontSize: 16,
-            fontWeight: 500,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-          }}
-        >
+        <Button tk={tk} variant="secondary" onClick={() => onDetail(result.ex)}>
           {Ic.chart(tk.ink, 18)} 推移を見る
-        </button>
-        <button
-          onClick={onHome}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
-            fontSize: 16,
-            fontWeight: 500,
-          }}
-        >
+        </Button>
+        <Button tk={tk} onClick={onHome}>
           ホームに戻る
-        </button>
+        </Button>
       </div>
     </div>
   )

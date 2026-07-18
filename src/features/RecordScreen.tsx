@@ -6,6 +6,7 @@ import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import type { Settings } from '@/store/settings'
 import { Ic } from '@/components/icons'
+import { Button } from '@/components/Button'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { SwipeRow } from '@/components/SwipeRow'
@@ -483,24 +484,15 @@ export function RecordScreen({
           borderTop: `1px solid ${tk.line}`,
         }}
       >
-        <button
+        <Button
+          tk={tk}
           data-nodrag
           onClick={() => void handleSave()}
-          disabled={saving}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
-            fontSize: 16,
-            fontWeight: 500,
-            letterSpacing: '0.01em',
-            opacity: saving ? 0.6 : 1,
-          }}
+          busy={saving}
+          style={{ letterSpacing: '0.01em' }}
         >
-          {saving ? '保存中…' : isEdit ? '更新する' : '保存する'}
-        </button>
+          {isEdit ? '更新する' : '保存する'}
+        </Button>
       </div>
       <NumberPad
         open={!!pad && !!padRow}

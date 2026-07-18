@@ -104,8 +104,8 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
               borderRadius: 9999,
               fontSize: 14,
               fontWeight: 500,
-              background: type === t ? tk.accentForBtn : tk.cardSoft,
-              color: type === t ? tk.onAccentBtn : tk.ink,
+              background: type === t ? tk.accent : tk.cardSoft,
+              color: type === t ? tk.onAccent : tk.ink,
               opacity: typeLocked && type !== t ? 0.4 : 1,
             }}
           >
@@ -149,8 +149,8 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
                   borderRadius: 9999,
                   fontSize: 14,
                   fontWeight: 500,
-                  background: muscle === m ? tk.accentForBtn : tk.cardSoft,
-                  color: muscle === m ? tk.onAccentBtn : tk.ink,
+                  background: muscle === m ? tk.accent : tk.cardSoft,
+                  color: muscle === m ? tk.onAccent : tk.ink,
                 }}
               >
                 {m}
@@ -183,8 +183,8 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
                   borderRadius: 9999,
                   fontSize: 14,
                   fontWeight: 500,
-                  background: step === s ? tk.accentForBtn : tk.cardSoft,
-                  color: step === s ? tk.onAccentBtn : tk.ink,
+                  background: step === s ? tk.accent : tk.cardSoft,
+                  color: step === s ? tk.onAccent : tk.ink,
                 }}
               >
                 {s}kg
@@ -226,8 +226,8 @@ export function AddSheet({ open, tk, onClose, onAdd, edit, initialName }: AddShe
           width: '100%',
           height: 48,
           borderRadius: 9999,
-          background: name.trim() ? tk.accentForBtn : tk.cardSoft,
-          color: name.trim() ? tk.onAccentBtn : tk.inkFaint,
+          background: name.trim() ? tk.accent : tk.cardSoft,
+          color: name.trim() ? tk.onAccent : tk.inkFaint,
           fontSize: 16,
           fontWeight: 500,
           cursor: name.trim() ? 'pointer' : 'default',

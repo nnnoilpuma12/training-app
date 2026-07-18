@@ -120,7 +120,7 @@ export function MonthGrid({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 3,
-                background: isSel ? tk.accentForBtn : 'transparent',
+                background: isSel ? tk.accent : 'transparent',
                 opacity: disabled ? 0.35 : 1,
               }}
             >
@@ -128,7 +128,7 @@ export function MonthGrid({
                 style={{
                   fontSize: 14,
                   fontWeight: isToday ? 700 : 400,
-                  color: isSel ? tk.onAccentBtn : tk.ink,
+                  color: isSel ? tk.onAccent : tk.ink,
                 }}
               >
                 {d}
@@ -138,7 +138,7 @@ export function MonthGrid({
                   width: 4,
                   height: 4,
                   borderRadius: 9999,
-                  background: has ? (isSel ? tk.onAccentBtn : tk.ink) : 'transparent',
+                  background: has ? (isSel ? tk.onAccent : tk.ink) : 'transparent',
                 }}
               />
             </button>

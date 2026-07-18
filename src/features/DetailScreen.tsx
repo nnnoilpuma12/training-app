@@ -13,6 +13,7 @@ import { Ic } from '@/components/icons'
 import { LineChart } from '@/components/LineChart'
 import { SessionChips } from '@/components/SessionChips'
 import { BottomSheet } from '@/components/BottomSheet'
+import { Button } from '@/components/Button'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import type { ExercisePatch } from '@/data/repository'
 
@@ -112,8 +113,8 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                   borderRadius: 9999,
                   fontSize: 14,
                   fontWeight: 500,
-                  background: tab === k ? tk.accentForBtn : tk.cardSoft,
-                  color: tab === k ? tk.onAccentBtn : tk.inkSoft,
+                  background: tab === k ? tk.accent : tk.cardSoft,
+                  color: tab === k ? tk.onAccent : tk.inkSoft,
                   border: 'none',
                 }}
               >
@@ -276,20 +277,9 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
       </div>
 
       <div style={{ flexShrink: 0, padding: '12px 18px 16px', borderTop: `1px solid ${tk.line}` }}>
-        <button
-          onClick={() => onRecord(ex)}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
-            fontSize: 16,
-            fontWeight: 500,
-          }}
-        >
+        <Button tk={tk} onClick={() => onRecord(ex)}>
           この種目を記録する
-        </button>
+        </Button>
       </div>
 
       <AddSheet
@@ -313,38 +303,25 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
             {ex.history.length > 0 &&
               `この種目の記録 ${ex.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
           </div>
-          <button
+          <Button
+            tk={tk}
+            variant="danger"
             onClick={() => {
               setConfirmDel(false)
               void onDelete(ex.id)
             }}
-            style={{
-              width: '100%',
-              height: 48,
-              borderRadius: 9999,
-              background: tk.danger,
-              color: tk.onDanger,
-              fontSize: 16,
-              fontWeight: 500,
-              marginBottom: 10,
-            }}
+            style={{ marginBottom: 10 }}
           >
             削除する
-          </button>
-          <button
+          </Button>
+          <Button
+            tk={tk}
+            variant="secondary"
             onClick={() => setConfirmDel(false)}
-            style={{
-              width: '100%',
-              height: 48,
-              borderRadius: 9999,
-              background: tk.cardSoft,
-              color: tk.ink,
-              fontSize: 15,
-              fontWeight: 500,
-            }}
+            style={{ fontSize: 15 }}
           >
             キャンセル
-          </button>
+          </Button>
         </BottomSheet>
       )}
     </div>

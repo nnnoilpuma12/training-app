@@ -26,14 +26,14 @@ export function Fab({ tk, onClick }: FabProps) {
         height: 56,
         borderRadius: 9999,
         border: 'none',
-        background: tk.accentForBtn,
-        color: tk.onAccentBtn,
+        background: tk.accent,
+        color: tk.onAccent,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {Ic.plus(tk.onAccentBtn, 26)}
+      {Ic.plus(tk.onAccent, 26)}
     </button>
   )
 }

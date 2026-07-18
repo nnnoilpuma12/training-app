@@ -5,6 +5,7 @@ import { prevSessionBefore, paceLabel, mdLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { Button } from '@/components/Button'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { HistoryCopySheet } from '@/components/HistoryCopySheet'
@@ -234,23 +235,15 @@ export function CardioRecordScreen({
           borderTop: `1px solid ${tk.line}`,
         }}
       >
-        <button
+        <Button
+          tk={tk}
           onClick={() => void handleSave()}
-          disabled={saving || (durationSec <= 0 && dist <= 0)}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: durationSec > 0 || dist > 0 ? tk.accentForBtn : tk.cardSoft,
-            color: durationSec > 0 || dist > 0 ? tk.onAccentBtn : tk.inkFaint,
-            fontSize: 16,
-            fontWeight: 500,
-            letterSpacing: '0.01em',
-            opacity: saving ? 0.6 : 1,
-          }}
+          busy={saving}
+          disabled={durationSec <= 0 && dist <= 0}
+          style={{ letterSpacing: '0.01em' }}
         >
-          {saving ? '保存中…' : isEdit ? '更新する' : '保存する'}
-        </button>
+          {isEdit ? '更新する' : '保存する'}
+        </Button>
       </div>
 
       <NumberPad

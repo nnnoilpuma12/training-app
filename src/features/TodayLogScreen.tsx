@@ -4,6 +4,7 @@ import { logForDate, sessionSetPB, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { Button } from '@/components/Button'
 import { ReorderList } from '@/components/ReorderList'
 import { SessionChips } from '@/components/SessionChips'
 import type { DayLogEntry } from '@/domain'
@@ -131,27 +132,32 @@ export function TodayLogScreen({
     </div>
   )
 
-  const addBtn = (big: boolean) => (
-    <button
-      onClick={() => onOpenPicker(viewDate)}
-      style={{
-        width: '100%',
-        height: 48,
-        borderRadius: 9999,
-        background: big ? tk.accentForBtn : 'transparent',
-        color: big ? tk.onAccentBtn : tk.ink,
-        border: big ? 'none' : `1px solid ${tk.line}`,
-        fontSize: 16,
-        fontWeight: 500,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-      }}
-    >
-      {Ic.plus(big ? tk.onAccentBtn : tk.ink, 18)} 種目を追加
-    </button>
-  )
+  const addBtn = (big: boolean) =>
+    big ? (
+      <Button tk={tk} onClick={() => onOpenPicker(viewDate)}>
+        {Ic.plus(tk.onAccent, 18)} 種目を追加
+      </Button>
+    ) : (
+      <button
+        onClick={() => onOpenPicker(viewDate)}
+        style={{
+          width: '100%',
+          height: 48,
+          borderRadius: 9999,
+          background: 'transparent',
+          color: tk.ink,
+          border: `1px solid ${tk.line}`,
+          fontSize: 16,
+          fontWeight: 500,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+        }}
+      >
+        {Ic.plus(tk.ink, 18)} 種目を追加
+      </button>
+    )
 
   const reorderRow = (r: DayLogEntry) => (
     <div>

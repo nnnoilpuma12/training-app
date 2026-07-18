@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
-import { useDismissOnEscape } from '@/components/useDismissOnEscape'
+import { BottomSheet } from '@/components/BottomSheet'
+import { Button } from '@/components/Button'
 import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 
@@ -28,9 +29,9 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
 export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProps) {
   const s = useStoredSettings()
   const fileRef = useRef<HTMLInputElement>(null)
+  // インポート確認シートの対象（null なら非表示）。Escape 閉じは BottomSheet が担う。
   const [pending, setPending] = useState<BackupFile | null>(null)
   const [status, setStatus] = useState<Status>(null)
-  useDismissOnEscape(pending !== null, () => setPending(null))
 
   const segment = <T extends string>(
     label: string,
@@ -65,8 +66,8 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
                 borderRadius: 9999,
                 fontSize: 14,
                 fontWeight: 500,
-                background: on ? tk.accentForBtn : tk.cardSoft,
-                color: on ? tk.onAccentBtn : tk.ink,
+                background: on ? tk.accent : tk.cardSoft,
+                color: on ? tk.onAccent : tk.ink,
               }}
             >
               {l}
@@ -120,18 +121,14 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   }
 
   const dataBtn = (icon: ReturnType<typeof Ic.download>, label: string, onClick: () => void) => (
-    <button
+    <Button
+      tk={tk}
+      variant="secondary"
       onClick={onClick}
       style={{
-        width: '100%',
         height: 52,
-        borderRadius: 9999,
-        background: tk.cardSoft,
-        color: tk.ink,
         fontSize: 15,
-        fontWeight: 500,
-        display: 'flex',
-        alignItems: 'center',
+        justifyContent: 'flex-start',
         gap: 12,
         padding: '0 18px',
         marginBottom: 10,
@@ -139,7 +136,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
     >
       {icon}
       {label}
-    </button>
+    </Button>
   )
 
   return (
@@ -241,77 +238,32 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       </div>
 
       {pending && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 60,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-          }}
+        <BottomSheet
+          tk={tk}
+          label="バックアップを読み込む"
+          zIndex={60}
+          onClose={() => setPending(null)}
         >
-          <div
-            onClick={() => setPending(null)}
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0,0,0,0.4)',
-              animation: 'fadeUp .18s',
-            }}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="バックアップを読み込む"
-            style={{
-              position: 'relative',
-              background: tk.card,
-              padding: '22px 18px calc(28px + var(--safe-bottom))',
-              borderTop: `1px solid ${tk.line}`,
-              animation: 'fadeUp .22s',
-            }}
-          >
-            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-              バックアップを読み込みますか？
-            </div>
-            <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-              種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
-              <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
-              、この操作は取り消せません。
-            </div>
-            <button
-              onClick={confirmImport}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: tk.danger,
-                color: tk.onDanger,
-                fontSize: 16,
-                fontWeight: 500,
-                marginBottom: 10,
-              }}
-            >
-              置き換えて読み込む
-            </button>
-            <button
-              onClick={() => setPending(null)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: tk.cardSoft,
-                color: tk.ink,
-                fontSize: 15,
-                fontWeight: 500,
-              }}
-            >
-              キャンセル
-            </button>
+          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+            バックアップを読み込みますか？
           </div>
-        </div>
+          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
+            種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
+            <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
+            、この操作は取り消せません。
+          </div>
+          <Button tk={tk} variant="danger" onClick={confirmImport} style={{ marginBottom: 10 }}>
+            置き換えて読み込む
+          </Button>
+          <Button
+            tk={tk}
+            variant="secondary"
+            onClick={() => setPending(null)}
+            style={{ fontSize: 15 }}
+          >
+            キャンセル
+          </Button>
+        </BottomSheet>
       )}
     </div>
   )

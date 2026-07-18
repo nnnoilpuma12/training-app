@@ -5,7 +5,8 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
-import { useDismissOnEscape } from '@/components/useDismissOnEscape'
+import { BottomSheet } from '@/components/BottomSheet'
+import { Button } from '@/components/Button'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -53,9 +54,8 @@ export function PickerScreen({
   const [editing, setEditing] = useState(false)
   // 削除確認シートの対象（null なら非表示）。
   const [confirmEx, setConfirmEx] = useState<Exercise | null>(null)
-  // 編集シートの対象（null なら非表示）。
+  // 編集シートの対象（null なら非表示）。Escape 閉じは BottomSheet が担う。
   const [editTarget, setEditTarget] = useState<Exercise | null>(null)
-  useDismissOnEscape(confirmEx !== null, () => setConfirmEx(null))
 
   // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
   const sorted = useMemo(
@@ -131,7 +131,7 @@ export function PickerScreen({
                 cursor: 'pointer',
               }}
             >
-              {Ic.edit(tk.accentForBtn, 18)}
+              {Ic.edit(tk.accent, 18)}
             </button>
             <button
               type="button"
@@ -202,7 +202,7 @@ export function PickerScreen({
           <button
             onClick={() => setEditing((v) => !v)}
             style={{
-              color: tk.accentForBtn,
+              color: tk.accent,
               fontSize: 14,
               fontWeight: 500,
               padding: '8px 4px',
@@ -229,14 +229,14 @@ export function PickerScreen({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
-                  color: tk.accentForBtn,
+                  color: tk.accent,
                   fontSize: 13,
                   fontWeight: 500,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                 }}
               >
-                {Ic.plus(tk.accentForBtn, 14)} 新しい種目
+                {Ic.plus(tk.accent, 14)} 新しい種目
               </button>
             }
           >
@@ -292,7 +292,7 @@ export function PickerScreen({
                   <div style={{ fontSize: 14 }}>「{q}」は見つかりません</div>
                   <button
                     onClick={() => handleAdd(q.trim() || undefined)}
-                    style={{ marginTop: 10, color: tk.accentForBtn, fontWeight: 500, fontSize: 14 }}
+                    style={{ marginTop: 10, color: tk.accent, fontWeight: 500, fontSize: 14 }}
                   >
                     ＋「{q}」を新しい種目として追加
                   </button>
@@ -332,81 +332,36 @@ export function PickerScreen({
       </div>
 
       {confirmEx && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 60,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <div
-            onClick={() => setConfirmEx(null)}
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0,0,0,0.4)',
-              animation: 'fadeUp .18s',
-            }}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="種目を削除"
-            style={{
-              position: 'relative',
-              background: tk.card,
-              padding: '22px 18px calc(28px + var(--safe-bottom))',
-              borderTop: `1px solid ${tk.line}`,
-              animation: 'fadeUp .22s',
-            }}
-          >
-            <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-              種目を削除しますか？
-            </div>
-            <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-              「{confirmEx.name}」を一覧から削除します。
-              {confirmEx.history.length > 0 &&
-                `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
-            </div>
-            <button
-              onClick={() => {
-                const id = confirmEx.id
-                setConfirmEx(null)
-                void onDelete(id)
-              }}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: tk.danger,
-                color: tk.onDanger,
-                fontSize: 16,
-                fontWeight: 500,
-                marginBottom: 10,
-              }}
-            >
-              削除する
-            </button>
-            <button
-              onClick={() => setConfirmEx(null)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 9999,
-                background: tk.cardSoft,
-                color: tk.ink,
-                fontSize: 15,
-                fontWeight: 500,
-              }}
-            >
-              キャンセル
-            </button>
+        <BottomSheet tk={tk} label="種目を削除" zIndex={60} onClose={() => setConfirmEx(null)}>
+          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+            種目を削除しますか？
           </div>
-        </div>
+          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
+            「{confirmEx.name}」を一覧から削除します。
+            {confirmEx.history.length > 0 &&
+              `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
+          </div>
+          <Button
+            tk={tk}
+            variant="danger"
+            onClick={() => {
+              const id = confirmEx.id
+              setConfirmEx(null)
+              void onDelete(id)
+            }}
+            style={{ marginBottom: 10 }}
+          >
+            削除する
+          </Button>
+          <Button
+            tk={tk}
+            variant="secondary"
+            onClick={() => setConfirmEx(null)}
+            style={{ fontSize: 15 }}
+          >
+            キャンセル
+          </Button>
+        </BottomSheet>
       )}
 
       <AddSheet

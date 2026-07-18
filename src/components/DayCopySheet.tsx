@@ -4,6 +4,7 @@ import { logForDate, workoutDates, mdLabel, fromDateKey, WEEKDAYS_JA } from '@/d
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { MonthGrid } from './MonthGrid'
+import { Button } from './Button'
 import { BottomSheet } from './BottomSheet'
 
 interface DayCopySheetProps {
@@ -81,26 +82,16 @@ function DayCopySheetBody({ fromDate, exercises, tk, onClose, onCopy }: DayCopyS
           disabledDate={fromDate}
         />
       </div>
-      <button
+      <Button
+        tk={tk}
         disabled={!dest}
         onClick={() => dest && onCopy(dest)}
-        style={{
-          marginTop: 16,
-          width: '100%',
-          height: 48,
-          borderRadius: 9999,
-          background: dest ? tk.accentForBtn : tk.cardSoft,
-          color: dest ? tk.onAccentBtn : tk.inkFaint,
-          fontSize: 16,
-          fontWeight: 500,
-          cursor: dest ? 'pointer' : 'default',
-          flexShrink: 0,
-        }}
+        style={{ marginTop: 16, flexShrink: 0 }}
       >
         {dest
           ? `${mdLabel(dest)}（${WEEKDAYS_JA[fromDateKey(dest).getDay()]}）へコピーする`
           : 'コピー先の日を選んでください'}
-      </button>
+      </Button>
     </BottomSheet>
   )
 }

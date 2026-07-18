@@ -126,8 +126,8 @@ export function HistoryCopySheet({
                 style={{
                   fontSize: 13,
                   fontWeight: 500,
-                  color: tk.onAccentBtn,
-                  background: tk.accentForBtn,
+                  color: tk.onAccent,
+                  background: tk.accent,
                   padding: '8px 18px',
                   borderRadius: 9999,
                   flexShrink: 0,
