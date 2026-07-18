@@ -55,7 +55,25 @@ export function Stepper({
   // onTapNumber が渡された時だけ下線・押下反応・カーソルを出す（汎用利用時は素のテキスト扱い）。
   const editable = !!onTapNumber
 
+  // タップ領域は 44px を下限にする（A11Y）。sm(40px) は当たり判定だけ広げ、
+  // 見た目の円は従来どおり dims.btn で内側の span に描く（負マージン相殺で
+  // レイアウト寸法は不変。md/lg は元々 44px 以上なので差し引きゼロ）。
+  const hit = Math.max(dims.btn, 44)
   const btnStyle = {
+    width: hit,
+    height: hit,
+    margin: (dims.btn - hit) / 2,
+    flexShrink: 0,
+    borderRadius: 9999,
+    background: 'none',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    touchAction: 'none' as const,
+    WebkitTapHighlightColor: 'transparent',
+    transition: 'opacity .06s',
+  }
+  const circleStyle = {
     width: dims.btn,
     height: dims.btn,
     flexShrink: 0,
@@ -64,9 +82,6 @@ export function Stepper({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    touchAction: 'none' as const,
-    WebkitTapHighlightColor: 'transparent',
-    transition: 'opacity .06s',
   }
 
   return (
@@ -83,7 +98,7 @@ export function Stepper({
           e.currentTarget.style.opacity = ''
         }}
       >
-        {Ic.minus(tk.onAccentBtn, dims.glyph)}
+        <span style={circleStyle}>{Ic.minus(tk.onAccentBtn, dims.glyph)}</span>
       </button>
       <button
         onClick={onTapNumber}
@@ -159,7 +174,7 @@ export function Stepper({
           e.currentTarget.style.opacity = ''
         }}
       >
-        {Ic.plus(tk.onAccentBtn, dims.glyph)}
+        <span style={circleStyle}>{Ic.plus(tk.onAccentBtn, dims.glyph)}</span>
       </button>
     </div>
   )

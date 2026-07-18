@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { useDismissOnEscape } from './useDismissOnEscape'
+import { useFocusTrap } from './useFocusTrap'
 
 interface BottomSheetProps {
   tk: Tokens
@@ -32,7 +34,9 @@ export function BottomSheet({
   panelStyle,
   children,
 }: BottomSheetProps) {
+  const panelRef = useRef<HTMLDivElement>(null)
   useDismissOnEscape(true, onClose)
+  useFocusTrap(true, panelRef)
   return (
     <div
       style={{
@@ -55,6 +59,8 @@ export function BottomSheet({
         }}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label}

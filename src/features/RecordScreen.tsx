@@ -161,6 +161,7 @@ export function RecordScreen({
           canDelete={alive.length > 1}
           removing={!!s._removed}
           onDelete={() => delSet(s._k)}
+          deleteLabel={`${n + 1}セット目を削除`}
         >
           <div
             style={{
@@ -209,6 +210,7 @@ export function RecordScreen({
           canDelete={alive.length > 1}
           removing={!!s._removed}
           onDelete={() => delSet(s._k)}
+          deleteLabel={`${n + 1}セット目を削除`}
         >
           <div
             style={{
@@ -301,6 +303,7 @@ export function RecordScreen({
                 canDelete={alive.length > 1}
                 removing={!!s._removed}
                 onDelete={() => delSet(s._k)}
+                deleteLabel={`${n + 1}セット目を削除`}
               >
                 <div
                   style={{
@@ -354,6 +357,7 @@ export function RecordScreen({
           canDelete={alive.length > 1}
           removing={!!s._removed}
           onDelete={() => delSet(s._k)}
+          deleteLabel={`${n + 1}セット目を削除`}
         >
           <div
             style={{

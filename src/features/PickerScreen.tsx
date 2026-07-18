@@ -6,6 +6,7 @@ import { Ic } from '@/components/icons'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import { useDismissOnEscape } from '@/components/useDismissOnEscape'
+import { useFocusTrap } from '@/components/useFocusTrap'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -56,6 +57,8 @@ export function PickerScreen({
   // 編集シートの対象（null なら非表示）。
   const [editTarget, setEditTarget] = useState<Exercise | null>(null)
   useDismissOnEscape(confirmEx !== null, () => setConfirmEx(null))
+  const confirmPanelRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(confirmEx !== null, confirmPanelRef)
 
   // 50音順（reading）で安定ソート。グループ内の並びもこの順を引き継ぐ。
   const sorted = useMemo(
@@ -119,12 +122,15 @@ export function PickerScreen({
                 ev.stopPropagation()
                 setEditTarget(e)
               }}
+              // ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
+              // 隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 44,
+                margin: '-4px -2px',
                 background: 'transparent',
                 border: 'none',
                 padding: 0,
@@ -144,9 +150,9 @@ export function PickerScreen({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 36,
-                height: 36,
-                marginRight: -4,
+                width: 40,
+                height: 44,
+                margin: '-4px -6px -4px -2px',
                 background: 'transparent',
                 border: 'none',
                 padding: 0,
@@ -188,13 +194,14 @@ export function PickerScreen({
           <button
             onClick={onBack}
             aria-label="戻る"
+            // 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま）
             style={{
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              marginLeft: -8,
+              margin: '-2px -2px -2px -10px',
             }}
           >
             {Ic.back(tk.ink)}
@@ -353,6 +360,8 @@ export function PickerScreen({
             }}
           />
           <div
+            ref={confirmPanelRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="種目を削除"

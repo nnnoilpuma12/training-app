@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
 import { useDismissOnEscape } from './useDismissOnEscape'
+import { useFocusTrap } from './useFocusTrap'
 
 interface NumberPadProps {
   open: boolean
@@ -19,6 +20,8 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
     if (open) setBuf(String(value ?? ''))
   }, [open, value])
   useDismissOnEscape(open, onClose)
+  const panelRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(open, panelRef)
   if (!open) return null
 
   const commit = (next: string) => {
@@ -56,6 +59,8 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
         }}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label ? `${label}を入力` : '数値を入力'}
