@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { SCRIM } from '@/theme/metrics'
@@ -17,12 +18,23 @@ interface BottomSheetProps {
   children: ReactNode
 }
 
+/** 退場アニメの再生時間（秒）。animationend 不発時の保険タイマーはこれより長く取る。 */
+const CLOSE_SEC = 0.18
+
 /**
  * 画面下からせり上がるボトムシートの共通枠（背景の暗転＋ダイアログパネル）。
  * 記録コピー・種目追加/編集・削除確認・日コピー等の各シートで重複していた
  * オーバーレイ構造を集約する。背景タップと Escape（useDismissOnEscape）で閉じる。
  * タイトル・本文・ボタンなどの中身は children に渡す。シートは開いている間だけ
  * マウントする前提（呼び出し側が閉状態で null を返す）。
+ *
+ * 閉じ操作（背景タップ・Escape）は即時アンマウントせず、closing 状態で既存
+ * fadeUp keyframes の逆再生（下方向へフェードアウト）を流してから onClose を呼ぶ。
+ * 退場アニメはスクリム・パネルではなく無アニメの外枠に当てる — 登場時と同じ
+ * animation-name の再指定では CSS アニメーションが再スタートしないため。
+ * prefers-reduced-motion 時は index.css の一括無効化で実質即時に閉じる。
+ * children 内のボタンが onClose を直接呼ぶ経路は従来どおり即時（呼び出し側の
+ * 後続処理を遅延させないため）。
  */
 export function BottomSheet({
   tk,
@@ -33,9 +45,31 @@ export function BottomSheet({
   panelStyle,
   children,
 }: BottomSheetProps) {
-  useDismissOnEscape(true, onClose)
+  const [closing, setClosing] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const requestClose = () => setClosing(true)
+  useDismissOnEscape(true, requestClose)
+
+  // 退場アニメ完了（animationend）で onClose。children 内のアニメがバブリング
+  // しても誤発火しないよう target を外枠自身に限る。animationend が発火しない
+  // 環境（表示中断など）でも閉じ損ねないよう保険タイマーを併走させる。
+  useEffect(() => {
+    if (!closing) return
+    const el = rootRef.current
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === el) onClose()
+    }
+    el?.addEventListener('animationend', onEnd)
+    const t = setTimeout(onClose, CLOSE_SEC * 1000 + 120)
+    return () => {
+      el?.removeEventListener('animationend', onEnd)
+      clearTimeout(t)
+    }
+  }, [closing, onClose])
+
   return (
     <div
+      ref={rootRef}
       style={{
         position: 'absolute',
         inset: 0,
@@ -43,10 +77,11 @@ export function BottomSheet({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-end',
+        animation: closing ? `fadeUp ${CLOSE_SEC}s ease reverse forwards` : undefined,
       }}
     >
       <div
-        onClick={onClose}
+        onClick={requestClose}
         aria-hidden="true"
         style={{
           position: 'absolute',

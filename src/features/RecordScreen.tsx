@@ -484,6 +484,8 @@ export function RecordScreen({
           borderTop: `1px solid ${tk.line}`,
         }}
       >
+        {/* busy 中は無効化 + ラベル差し替え + 3ドットパルス（Button が担う）。
+            幅・高さは常時固定でレイアウトジャンプを起こさない。 */}
         <Button
           tk={tk}
           data-nodrag

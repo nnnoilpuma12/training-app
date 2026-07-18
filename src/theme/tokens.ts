@@ -17,8 +17,8 @@ export interface Tokens {
   inkFaint: string
   line: string
   lineSoft: string
+  /** 装飾専用（シェブロン・区切り記号・空状態アイコン）。単独でテキスト情報を運ばない。 */
   ghost: string
-  shadow: string
   /** 破壊的操作（削除）の色。文言・ボタン背景で使う。 */
   danger: string
   /** danger 背景に乗せる文字色。 */
@@ -34,14 +34,13 @@ export interface TokenInput {
 }
 
 export function makeTokens(t: TokenInput): Tokens {
-  const gold = '#b07d2e'
-
   if (t.dark) {
     return {
       dark: true,
       accent: '#ffffff',
       onAccent: '#111111',
-      gold,
+      // bg(#111111) 上で約 6.2:1、editBg 合成色上でも約 5.3:1（WCAG AA 4.5:1 達成）。
+      gold: '#c08a3a',
       bg: '#111111',
       card: '#1a1a1a',
       cardSoft: '#222222',
@@ -52,7 +51,6 @@ export function makeTokens(t: TokenInput): Tokens {
       line: '#333333',
       lineSoft: '#2a2a2a',
       ghost: '#4b4b4d',
-      shadow: 'none',
       danger: DANGER,
       onDanger: '#ffffff',
       editBg: 'rgba(176,125,46,0.15)',
@@ -64,18 +62,20 @@ export function makeTokens(t: TokenInput): Tokens {
     dark: false,
     accent: '#111111',
     onAccent: '#ffffff',
-    gold,
+    // bg(#ffffff) 上で約 5.5:1、cardSoft(#f5f5f5) 上で約 5.0:1（WCAG AA 4.5:1 達成）。
+    gold: '#8a6223',
     bg: '#ffffff',
     card: '#ffffff',
     cardSoft: '#f5f5f5',
     ink: '#111111',
-    inkSoft: '#707072',
-    // bg(#ffffff) 上で約 4.6:1（WCAG AA 4.5:1 達成）。inkSoft よりわずかに明るく階層維持。
-    inkFaint: '#757577',
+    // bg(#ffffff) 上で約 5.4:1、cardSoft(#f5f5f5) 上でも約 5.0:1（WCAG AA 4.5:1 達成）。
+    inkSoft: '#6a6a6c',
+    // bg(#ffffff) 上で約 4.9:1、cardSoft(#f5f5f5) 上でも約 4.5:1（WCAG AA 4.5:1 達成）。
+    // inkSoft よりわずかに明るく階層維持（faint < soft）。
+    inkFaint: '#707072',
     line: '#cacacb',
     lineSoft: '#e5e5e5',
     ghost: '#9e9ea0',
-    shadow: 'none',
     danger: '#d30005',
     onDanger: '#ffffff',
     editBg: '#fbf6ec',

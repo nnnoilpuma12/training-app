@@ -49,9 +49,9 @@ button:disabled {
   cursor: default;
 }
 
-/* 押下フィードバック（UIデザインレビュー Phase 1-1）。
-   -webkit-tap-highlight-color を消している分、全ボタンに減光で応答を返す。
-   値 0.6 と .06s は Stepper の既存押下表現と同値。インラインスタイルはこの規則に勝つ。 */
+/* 押下フィードバック（DESIGN.md: hover なし・pressed のみ）。
+   0.6 は Stepper の既存押下値と同一。インラインで opacity を制御する部品
+   （Stepper/NumberPad）はインラインが勝つため影響しない。 */
 button:not(:disabled):active {
   opacity: 0.6;
 }

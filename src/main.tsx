@@ -17,5 +17,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 setupPWA()
 setupBackHandler()
 
-// iOS Safari は :active の発火に touch リスナーの存在が必要（押下フィードバック規則の前提）。
+// iOS Safari で :active（押下フィードバック）を発火させるためのおまじない
 document.addEventListener('touchstart', () => {}, { passive: true })

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ButtonHTMLAttributes } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { FS, RADIUS } from '@/theme/metrics'
+import { BusyDots } from './BusyDots'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger'
 
@@ -10,8 +11,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** primary: accent ピル（CTA）/ secondary: cardSoft 地 / danger: 破壊的操作。 */
   variant?: ButtonVariant
   /**
-   * 進行中（保存中など）。disabled + ラベル差し替え + 減光のみ。
-   * 進行演出（ドットパルス等）は Phase 4 で実装する予定の器。
+   * 進行中（保存中など）。disabled + ラベル差し替え + 3ドットパルス（BusyDots）。
+   * 幅・高さは常時固定なのでレイアウトジャンプは起きない。
    */
   busy?: boolean
   /** busy 中に差し替えるラベル。 */
@@ -81,15 +82,20 @@ export function Button({
         justifyContent: 'center',
         gap: 8,
         ...shown,
-        // 常時 opacity を書くとグローバル :active 減光（インラインが勝つ）を打ち消すため busy 時のみ。
-        opacity: busy ? 0.6 : undefined,
         transform: pressed && !isDisabled ? 'scale(0.97)' : undefined,
         transition: 'opacity .06s, transform .06s',
         ...style,
       }}
       {...rest}
     >
-      {busy ? busyLabel : children}
+      {busy ? (
+        <>
+          {busyLabel}
+          <BusyDots color={shown.color} />
+        </>
+      ) : (
+        children
+      )}
     </button>
   )
 }
