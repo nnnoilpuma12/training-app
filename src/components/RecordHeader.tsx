@@ -37,13 +37,14 @@ export function RecordHeader({
           data-nodrag
           onClick={onBack}
           aria-label="戻る"
+          // 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま）
           style={{
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginLeft: -8,
+            margin: '-2px -2px -2px -10px',
           }}
         >
           {Ic.back(tk.ink)}

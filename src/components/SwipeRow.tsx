@@ -7,17 +7,33 @@ interface SwipeRowProps {
   children: ReactNode
   canDelete: boolean
   onDelete: () => void
+  /** 削除ボタンの aria-label（例:「2セット目を削除」）。 */
+  deleteLabel?: string
   /** 親が削除マーク済みの行（折りたたみアニメーション表示中）。 */
   removing?: boolean
 }
+
+/** 背面の削除ボタンの幅。スワイプ時の Ic.del 表示位置（右 26px + アイコン 22px）を
+ *  中央に含む幅で、キーボードフォーカス時はこの幅ぶん行をずらして露出させる。 */
+const DELETE_W = 74
 
 /** 左スワイプで削除（セットが2件以上のときのみ。FR-REC-07）。
  *  削除は即時に onDelete を呼び、親が state に削除マークを付ける（楽観的更新）。
  *  ここで遅延させると「見た目は消えたが state には残っている」時間窓ができ、
  *  その間の保存で消したはずのセットが記録されるバグになる。折りたたみ
- *  アニメーションは親制御の removing prop による見た目だけの演出。 */
-export function SwipeRow({ children, canDelete, onDelete, removing = false }: SwipeRowProps) {
+ *  アニメーションは親制御の removing prop による見た目だけの演出。
+ *  背面の削除は実 button（常時フォーカス可能）で、スワイプ露出に加えて
+ *  キーボードフォーカスでも露出する（ポインタ専用経路の解消。A11Y）。 */
+export function SwipeRow({
+  children,
+  canDelete,
+  onDelete,
+  deleteLabel,
+  removing = false,
+}: SwipeRowProps) {
   const [tx, setTx] = useState(0)
+  // キーボードで背面の削除ボタンにフォーカスしている間、行をずらして露出させる。
+  const [kbReveal, setKbReveal] = useState(false)
   const st = useRef({ x: 0, y: 0, drag: false, decided: false })
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -66,10 +82,25 @@ export function SwipeRow({ children, canDelete, onDelete, removing = false }: Sw
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          paddingRight: 26,
         }}
       >
-        {Ic.del('#fff', 22)}
+        <button
+          type="button"
+          aria-label={deleteLabel ?? 'このセットを削除'}
+          disabled={!canDelete || removing}
+          onClick={onDelete}
+          onFocus={() => setKbReveal(true)}
+          onBlur={() => setKbReveal(false)}
+          style={{
+            width: DELETE_W,
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {Ic.del('#fff', 22)}
+        </button>
       </div>
       <div
         onPointerDown={down}
@@ -78,7 +109,7 @@ export function SwipeRow({ children, canDelete, onDelete, removing = false }: Sw
         onPointerCancel={up}
         style={{
           position: 'relative',
-          transform: `translateX(${tx}px)`,
+          transform: `translateX(${tx !== 0 ? tx : kbReveal ? -DELETE_W : 0}px)`,
           transition: st.current.drag ? 'none' : 'transform .2s',
           touchAction: 'pan-y',
         }}
