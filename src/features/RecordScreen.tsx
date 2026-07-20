@@ -6,12 +6,12 @@ import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import type { Settings } from '@/store/settings'
 import { Ic } from '@/components/icons'
+import { Button } from '@/components/Button'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { SwipeRow } from '@/components/SwipeRow'
 import { HistoryCopySheet } from '@/components/HistoryCopySheet'
 import { RecordHeader } from '@/components/RecordHeader'
-import { BusyDots } from '@/components/BusyDots'
 
 interface RecordScreenProps {
   ex: Exercise
@@ -488,38 +488,17 @@ export function RecordScreen({
           borderTop: `1px solid ${tk.line}`,
         }}
       >
-        {/* busy 中は無効化 + ラベル差し替え + 3ドットパルス。幅・高さは常時固定で
-            レイアウトジャンプを起こさない。 */}
-        <button
+        {/* busy 中は無効化 + ラベル差し替え + 3ドットパルス（Button が担う）。
+            幅・高さは常時固定でレイアウトジャンプを起こさない。 */}
+        <Button
+          tk={tk}
           data-nodrag
           onClick={() => void handleSave()}
-          disabled={saving}
-          style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 9999,
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
-            fontSize: 16,
-            fontWeight: 500,
-            letterSpacing: '0.01em',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-          }}
+          busy={saving}
+          style={{ letterSpacing: '0.01em' }}
         >
-          {saving ? (
-            <>
-              保存中…
-              <BusyDots color={tk.onAccentBtn} />
-            </>
-          ) : isEdit ? (
-            '更新する'
-          ) : (
-            '保存する'
-          )}
-        </button>
+          {isEdit ? '更新する' : '保存する'}
+        </Button>
       </div>
       <NumberPad
         open={!!pad && !!padRow}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
+import { SCRIM } from '@/theme/metrics'
 import { Ic } from './icons'
 import { useDismissOnEscape } from './useDismissOnEscape'
 import { useFocusTrap } from './useFocusTrap'
@@ -54,7 +55,7 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'rgba(0,0,0,0.4)',
+          background: SCRIM,
           animation: 'fadeUp .18s',
         }}
       />
@@ -122,8 +123,8 @@ export function NumberPad({ open, label, value, unit, onInput, onClose, tk }: Nu
             width: '100%',
             height: 48,
             borderRadius: 9999,
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
+            background: tk.accent,
+            color: tk.onAccent,
             fontSize: 16,
             fontWeight: 500,
           }}

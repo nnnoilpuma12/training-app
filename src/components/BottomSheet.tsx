@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Tokens } from '@/theme/tokens'
+import { SCRIM } from '@/theme/metrics'
 import { useDismissOnEscape } from './useDismissOnEscape'
 import { useFocusTrap } from './useFocusTrap'
 
@@ -88,7 +89,7 @@ export function BottomSheet({
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'rgba(0,0,0,0.4)',
+          background: SCRIM,
           animation: 'fadeUp .18s',
         }}
       />

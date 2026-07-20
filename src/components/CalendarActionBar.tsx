@@ -40,8 +40,8 @@ export function CalendarActionBar({
             height: 48,
             borderRadius: 9999,
             border: 'none',
-            background: tk.accentForBtn,
-            color: tk.onAccentBtn,
+            background: tk.accent,
+            color: tk.onAccent,
             fontSize: 15,
             fontWeight: 600,
             display: 'flex',
@@ -50,7 +50,7 @@ export function CalendarActionBar({
             gap: 6,
           }}
         >
-          {Ic.plus(tk.onAccentBtn, 16)} この日に種目を追加
+          {Ic.plus(tk.onAccent, 16)} この日に種目を追加
         </button>
       )}
       {showCopy && (

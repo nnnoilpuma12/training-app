@@ -78,7 +78,7 @@ export function Stepper({
     height: dims.btn,
     flexShrink: 0,
     borderRadius: 9999,
-    background: tk.accentForBtn,
+    background: tk.accent,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -98,7 +98,7 @@ export function Stepper({
           e.currentTarget.style.opacity = ''
         }}
       >
-        <span style={circleStyle}>{Ic.minus(tk.onAccentBtn, dims.glyph)}</span>
+        <span style={circleStyle}>{Ic.minus(tk.onAccent, dims.glyph)}</span>
       </button>
       <button
         onClick={onTapNumber}
@@ -174,7 +174,7 @@ export function Stepper({
           e.currentTarget.style.opacity = ''
         }}
       >
-        <span style={circleStyle}>{Ic.plus(tk.onAccentBtn, dims.glyph)}</span>
+        <span style={circleStyle}>{Ic.plus(tk.onAccent, dims.glyph)}</span>
       </button>
     </div>
   )

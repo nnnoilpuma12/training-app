@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { MonthGrid } from '../MonthGrid'
 import { makeTokens } from '@/theme/tokens'
@@ -9,6 +9,13 @@ import type { DateKey } from '@/domain/types'
 // カレンダー月グリッド。月初の曜日オフセット（日曜始まり）・月の日数・
 // 日付タップで渡される DateKey・当月ナビ・disabled 判定を担保する。
 const tk = makeTokens({ dark: false })
+
+// 「今日」を 7/2 に固定して実時刻依存を排除する。実時刻が各テストの検索対象日
+// （7/20 等）と一致すると、その日の aria-label に「（今日）」が付いて
+// getByLabelText の完全一致が外れるため。7/2 はどのテストも完全一致で検索しない。
+beforeEach(() => {
+  setNowProvider(() => new Date(2026, 6, 2))
+})
 
 afterEach(() => {
   cleanup()

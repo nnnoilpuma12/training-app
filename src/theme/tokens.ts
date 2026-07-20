@@ -19,8 +19,6 @@ export interface Tokens {
   lineSoft: string
   /** 装飾専用（シェブロン・区切り記号・空状態アイコン）。単独でテキスト情報を運ばない。 */
   ghost: string
-  accentForBtn: string
-  onAccentBtn: string
   /** 破壊的操作（削除）の色。文言・ボタン背景で使う。 */
   danger: string
   /** danger 背景に乗せる文字色。 */
@@ -53,8 +51,6 @@ export function makeTokens(t: TokenInput): Tokens {
       line: '#333333',
       lineSoft: '#2a2a2a',
       ghost: '#4b4b4d',
-      accentForBtn: '#ffffff',
-      onAccentBtn: '#111111',
       danger: DANGER,
       onDanger: '#ffffff',
       editBg: 'rgba(176,125,46,0.15)',
@@ -80,8 +76,6 @@ export function makeTokens(t: TokenInput): Tokens {
     line: '#cacacb',
     lineSoft: '#e5e5e5',
     ghost: '#9e9ea0',
-    accentForBtn: '#111111',
-    onAccentBtn: '#ffffff',
     danger: '#d30005',
     onDanger: '#ffffff',
     editBg: '#fbf6ec',
