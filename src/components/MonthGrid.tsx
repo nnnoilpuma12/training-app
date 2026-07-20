@@ -51,9 +51,11 @@ export function MonthGrid({
         <button
           onClick={() => onMonth(new Date(y, m - 1, 1))}
           aria-label="前の月"
+          // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 36px のまま）
           style={{
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
+            margin: -4,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -69,8 +71,9 @@ export function MonthGrid({
           onClick={() => onMonth(new Date(y, m + 1, 1))}
           aria-label="次の月"
           style={{
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
+            margin: -4,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

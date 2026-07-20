@@ -145,9 +145,11 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         <button
           onClick={onBack}
           aria-label="戻る"
+          // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま）
           style={{
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
+            margin: -2,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

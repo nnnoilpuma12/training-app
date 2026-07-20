@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { SCRIM } from '@/theme/metrics'
 import { useDismissOnEscape } from './useDismissOnEscape'
+import { useFocusTrap } from './useFocusTrap'
 
 interface BottomSheetProps {
   tk: Tokens
@@ -47,8 +48,10 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const [closing, setClosing] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const requestClose = () => setClosing(true)
   useDismissOnEscape(true, requestClose)
+  useFocusTrap(true, panelRef)
 
   // 退場アニメ完了（animationend）で onClose。children 内のアニメがバブリング
   // しても誤発火しないよう target を外枠自身に限る。animationend が発火しない
@@ -91,6 +94,8 @@ export function BottomSheet({
         }}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={label}

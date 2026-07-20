@@ -85,9 +85,11 @@ export function TodayLogScreen({
       <button
         onClick={() => shift(-1)}
         aria-label="前の日"
+        // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま）
         style={{
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
+          margin: -2,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -118,8 +120,9 @@ export function TodayLogScreen({
         disabled={!canNext}
         aria-label="次の日"
         style={{
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
+          margin: -2,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -177,8 +180,9 @@ export function TodayLogScreen({
             onClick={onOpenSettings}
             aria-label="設定"
             style={{
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
+              margin: -2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

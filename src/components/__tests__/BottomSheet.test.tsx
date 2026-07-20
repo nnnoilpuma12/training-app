@@ -76,4 +76,48 @@ describe('BottomSheet', () => {
     fireEvent.animationEnd(screen.getByRole('dialog').parentElement!)
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  // フォーカストラップ（useFocusTrap）。aria-modal="true" の宣言どおり
+  // 「背面は存在しない」振る舞いをキーボードにも保証する。
+  it('マウント時にパネル内の最初のフォーカス可能要素へフォーカスし、Tab が端で循環する', () => {
+    render(
+      <BottomSheet tk={tk} label="トラップ" onClose={() => {}}>
+        <button>A</button>
+        <button>B</button>
+      </BottomSheet>,
+    )
+    const a = screen.getByRole('button', { name: 'A' })
+    const b = screen.getByRole('button', { name: 'B' })
+    expect(document.activeElement).toBe(a)
+    // 先頭から Shift+Tab → 末尾へ循環
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(b)
+    // 末尾から Tab → 先頭へ循環
+    fireEvent.keyDown(document, { key: 'Tab' })
+    expect(document.activeElement).toBe(a)
+  })
+
+  it('閉じる（アンマウント）と開く前の要素へフォーカスを戻す', () => {
+    const outside = document.createElement('button')
+    document.body.appendChild(outside)
+    outside.focus()
+    const { unmount } = render(
+      <BottomSheet tk={tk} label="トラップ" onClose={() => {}}>
+        <button>A</button>
+      </BottomSheet>,
+    )
+    expect(document.activeElement).not.toBe(outside)
+    unmount()
+    expect(document.activeElement).toBe(outside)
+    outside.remove()
+  })
+
+  it('フォーカス可能要素が無ければパネル自体（tabIndex=-1）へフォーカスする', () => {
+    render(
+      <BottomSheet tk={tk} label="トラップ" onClose={() => {}}>
+        <div>テキストのみ</div>
+      </BottomSheet>,
+    )
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'トラップ' }))
+  })
 })
