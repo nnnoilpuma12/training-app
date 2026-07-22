@@ -206,27 +206,14 @@ export function TodayLogScreen({
             textAlign: 'center',
           }}
         >
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              background: tk.cardSoft,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 18,
-            }}
-          >
-            {Ic.dumbbell(tk.ghost, 34)}
-          </div>
-          <div style={{ fontSize: 17, fontWeight: 500, color: tk.ink }}>
+          <div style={{ fontSize: 18, fontWeight: 500, color: tk.ink }}>
             {isToday ? 'まだ記録がありません' : 'この日は記録がありません'}
           </div>
           <div
             style={{
               fontSize: 14,
               color: tk.inkSoft,
-              marginTop: 8,
+              marginTop: 10,
               lineHeight: 1.6,
               whiteSpace: 'pre-line',
             }}
@@ -235,7 +222,7 @@ export function TodayLogScreen({
               ? '今日の1種目めを記録しましょう。\nやった分だけここに積み上がります。'
               : 'この日のトレーニングをあとから記録できます。'}
           </div>
-          <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>{addBtn(true)}</div>
+          <div style={{ width: '100%', maxWidth: 300, marginTop: 28 }}>{addBtn(true)}</div>
         </div>
       ) : (
         <div style={{ padding: '12px 18px 8px' }}>
