@@ -11,7 +11,7 @@ import type { DateKey } from '@/domain/types'
 const tk = makeTokens({ dark: false })
 
 // 「今日」を 7/2 に固定して実時刻依存を排除する。実時刻が各テストの検索対象日
-// （7/20 等）と一致すると、その日の aria-label に「（今日）」が付いて
+// （7/11 や 7/20 等）と一致すると、その日の aria-label に「（今日）」が付いて
 // getByLabelText の完全一致が外れるため。7/2 はどのテストも完全一致で検索しない。
 beforeEach(() => {
   setNowProvider(() => new Date(2026, 6, 2))

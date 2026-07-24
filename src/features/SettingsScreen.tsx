@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { BottomSheet } from '@/components/BottomSheet'
 import { Button } from '@/components/Button'
 import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
+import { autoBackupAt, lastExportAt, noteExport } from '@/data/safety'
+import { isStoragePersisted } from '@/data/persist'
 
 interface SettingsScreenProps {
   tk: Tokens
@@ -26,12 +28,41 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['compact', 'コンパクト'],
 ]
 
+/** 設定画面のデータ管理情報に出す日時（例: 2026/7/6 09:30）。不正な ISO は null。 */
+function fmtDateTime(iso: string | null): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return null
+  return new Intl.DateTimeFormat('ja-JP', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d)
+}
+
 export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProps) {
   const s = useStoredSettings()
   const fileRef = useRef<HTMLInputElement>(null)
   // インポート確認シートの対象（null なら非表示）。Escape 閉じは BottomSheet が担う。
   const [pending, setPending] = useState<BackupFile | null>(null)
   const [status, setStatus] = useState<Status>(null)
+  // データ消失対策の状態表示（ARC-20 / ARC-27）。persisted は非同期照会、null は不明。
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [exportedAt, setExportedAt] = useState<string | null>(() => lastExportAt())
+  // インポートで置き換える前のデータ（この画面にいる間だけ「元に戻す」を可能にする）。
+  const [undoData, setUndoData] = useState<BackupFile | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void isStoragePersisted().then((v) => {
+      if (alive) setPersisted(v)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const segment = <T extends string>(
     label: string,
@@ -80,8 +111,12 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
 
   const handleExport = async () => {
     try {
-      const result = await saveBackup(await exportData())
+      const data = await exportData()
+      const result = await saveBackup(data)
       if (result.method === 'cancelled') return // 保存をやめただけなのでエラー表示しない
+      // 書き出し実施を記録（設定画面の「最後の書き出し」表示・書き出し促しの材料。ARC-27）。
+      noteExport(data.exportedAt)
+      setExportedAt(data.exportedAt)
       const msg =
         result.method === 'picker'
           ? `「${result.fileName}」を保存しました`
@@ -110,13 +145,28 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
     if (!pending) return
     const count = pending.sessions.length
     try {
+      // 置き換え前の全データを控えておき、誤ったファイルの読み込みを取り消せるようにする。
+      const before = await exportData()
       await importData(pending)
       await onDataChanged()
+      setUndoData(before.exercises.length > 0 || before.sessions.length > 0 ? before : null)
       setStatus({ kind: 'ok', msg: `${count}件の記録を読み込みました` })
     } catch {
       setStatus({ kind: 'err', msg: '読み込みに失敗しました' })
     } finally {
       setPending(null)
+    }
+  }
+
+  const undoImport = async () => {
+    if (!undoData) return
+    try {
+      await importData(undoData)
+      await onDataChanged()
+      setUndoData(null)
+      setStatus({ kind: 'ok', msg: '読み込み前のデータに戻しました' })
+    } catch {
+      setStatus({ kind: 'err', msg: '元に戻せませんでした' })
     }
   }
 
@@ -195,8 +245,20 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         >
           データ管理
         </div>
-        <div style={{ fontSize: 13, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 16 }}>
+        <div style={{ fontSize: 13, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 12 }}>
           記録はこの端末に保存されます。機種変更や万一に備え、ときどき書き出しておきましょう。
+        </div>
+        {/* データ消失対策の状態（ARC-20 / ARC-27）。サポート時の切り分けにも使う。 */}
+        <div style={{ fontSize: 12, color: tk.inkSoft, lineHeight: 1.9, marginBottom: 16 }}>
+          <div>端末内の自動バックアップ: {fmtDateTime(autoBackupAt()) ?? 'まだありません'}</div>
+          <div>最後の書き出し: {fmtDateTime(exportedAt) ?? 'まだ書き出していません'}</div>
+          {persisted != null && (
+            <div style={{ color: persisted ? tk.inkSoft : tk.danger }}>
+              {persisted
+                ? '保存領域の保護: 有効'
+                : '保存領域の保護: 未確保（長く使わないとOSがデータを削除することがあります。バックアップの書き出しをおすすめします）'}
+            </div>
+          )}
         </div>
         {dataBtn(Ic.download(tk.ink, 20), 'バックアップを書き出す', handleExport)}
         {dataBtn(Ic.upload(tk.ink, 20), 'バックアップから読み込む', () => fileRef.current?.click())}
@@ -217,9 +279,25 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
               fontSize: 13,
               fontWeight: 500,
               color: status.kind === 'ok' ? tk.gold : tk.danger,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
             }}
           >
-            {status.msg}
+            <span>{status.msg}</span>
+            {undoData && (
+              <button
+                onClick={() => void undoImport()}
+                style={{
+                  color: tk.ink,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  textDecoration: 'underline',
+                }}
+              >
+                元に戻す
+              </button>
+            )}
           </div>
         )}
 
