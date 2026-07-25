@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { IconButton } from '@/components/IconButton'
 import { BottomSheet } from '@/components/BottomSheet'
 import { Button } from '@/components/Button'
 import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
@@ -192,21 +193,10 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px 4px' }}>
-        <button
-          onClick={onBack}
-          aria-label="戻る"
-          // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま）
-          style={{
-            width: 44,
-            height: 44,
-            margin: -2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+        <IconButton label="戻る" inset={-2} onClick={onBack}>
           {Ic.back(tk.ink, 24)}
-        </button>
+        </IconButton>
         <div style={{ fontSize: 18, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>
           設定
         </div>

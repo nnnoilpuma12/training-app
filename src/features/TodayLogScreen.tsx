@@ -5,6 +5,8 @@ import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { Button } from '@/components/Button'
+import { IconButton } from '@/components/IconButton'
+import { PBBadge } from '@/components/PBBadge'
 import { ReorderList } from '@/components/ReorderList'
 import { SessionChips } from '@/components/SessionChips'
 import type { DayLogEntry } from '@/domain'
@@ -82,22 +84,15 @@ export function TodayLogScreen({
         padding: '8px 0 6px',
       }}
     >
-      <button
+      {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+      <IconButton
+        label="前の日"
+        inset={-2}
         onClick={() => shift(-1)}
-        aria-label="前の日"
-        // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま）
-        style={{
-          width: 44,
-          height: 44,
-          margin: -2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: 'rotate(180deg)',
-        }}
+        style={{ transform: 'rotate(180deg)' }}
       >
         {Ic.chevR(tk.inkSoft, 22)}
-      </button>
+      </IconButton>
       <div style={{ textAlign: 'center' }}>
         <div style={{ fontSize: 20, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>
           {isToday ? `今日 ${mdLabel(viewDate)}` : mdLabel(viewDate)}
@@ -115,23 +110,15 @@ export function TodayLogScreen({
           {log.length > 0 && ` · ${log.length}種目 ${totalSets}セット`}
         </div>
       </div>
-      <button
-        onClick={() => shift(1)}
+      <IconButton
+        label="次の日"
+        inset={-2}
         disabled={!canNext}
-        aria-label="次の日"
-        style={{
-          width: 44,
-          height: 44,
-          margin: -2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: canNext ? 1 : 0.2,
-          cursor: canNext ? 'pointer' : 'default',
-        }}
+        onClick={() => shift(1)}
+        style={{ opacity: canNext ? 1 : 0.2, cursor: canNext ? 'pointer' : 'default' }}
       >
         {Ic.chevR(tk.inkSoft, 22)}
-      </button>
+      </IconButton>
     </div>
   )
 
@@ -176,20 +163,10 @@ export function TodayLogScreen({
       {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
       <div style={{ position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
-          <button
-            onClick={onOpenSettings}
-            aria-label="設定"
-            style={{
-              width: 44,
-              height: 44,
-              margin: -2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+          {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+          <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
             {Ic.gear(tk.inkSoft, 22)}
-          </button>
+          </IconButton>
         </div>
         <div style={{ padding: '0 18px' }}>{pager}</div>
       </div>
@@ -301,40 +278,18 @@ export function TodayLogScreen({
                         <span style={{ fontSize: 16, fontWeight: 500, color: tk.ink }}>
                           {r.ex.name}
                         </span>
-                        {pb && (
-                          <span
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 4,
-                              fontSize: 11,
-                              fontWeight: 600,
-                              color: tk.gold,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {Ic.spark(tk.gold, 13)} 自己ベスト
-                          </span>
-                        )}
+                        {pb && <PBBadge tk={tk} />}
                       </div>
                       <SessionChips type={r.ex.type} sess={r.sess} tk={tk} />
                     </button>
-                    <button
+                    <IconButton
+                      label="削除"
                       onClick={() => onAskDelete(r.ex, r.sess)}
-                      aria-label="削除"
-                      style={{
-                        width: 48,
-                        flexShrink: 0,
-                        background: 'transparent',
-                        border: 'none',
-                        borderRadius: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
+                      // 行の高さいっぱいに伸ばす（行内の縦中央にアイコンを置く）。
+                      style={{ width: 48, height: 'auto', flexShrink: 0 }}
                     >
                       {Ic.del(tk.inkFaint, 18)}
-                    </button>
+                    </IconButton>
                   </div>
                 )
               })}

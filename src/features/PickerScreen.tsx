@@ -3,6 +3,7 @@ import type { Exercise, Muscle } from '@/domain/types'
 import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { IconButton } from '@/components/IconButton'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import { BottomSheet } from '@/components/BottomSheet'
@@ -112,52 +113,32 @@ export function PickerScreen({
         <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
         {editing ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
+            {/* ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
+                隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。 */}
+            <IconButton
               type="button"
-              aria-label={`${e.name}を編集`}
+              label={`${e.name}を編集`}
+              inset="-4px -2px"
               onClick={(ev) => {
                 ev.stopPropagation()
                 setEditTarget(e)
               }}
-              // ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
-              // 隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 44,
-                margin: '-4px -2px',
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
+              style={{ width: 40 }}
             >
               {Ic.edit(tk.accent, 18)}
-            </button>
-            <button
+            </IconButton>
+            <IconButton
               type="button"
-              aria-label={`${e.name}を削除`}
+              label={`${e.name}を削除`}
+              inset="-4px -6px -4px -2px"
               onClick={(ev) => {
                 ev.stopPropagation()
                 setConfirmEx(e)
               }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 44,
-                margin: '-4px -6px -4px -2px',
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
+              style={{ width: 40 }}
             >
               {Ic.del(tk.danger, 18)}
-            </button>
+            </IconButton>
           </div>
         ) : (
           <>
@@ -188,21 +169,10 @@ export function PickerScreen({
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button
-            onClick={onBack}
-            aria-label="戻る"
-            // 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま）
-            style={{
-              width: 44,
-              height: 44,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '-2px -2px -2px -10px',
-            }}
-          >
+          {/* 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま） */}
+          <IconButton label="戻る" inset="-2px -2px -2px -10px" onClick={onBack}>
             {Ic.back(tk.ink)}
-          </button>
+          </IconButton>
           <button
             onClick={() => setEditing((v) => !v)}
             style={{

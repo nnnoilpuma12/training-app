@@ -3,6 +3,7 @@ import type { DateKey } from '@/domain/types'
 import { mdLabel, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from './icons'
+import { IconButton } from './IconButton'
 
 interface RecordHeaderProps {
   tk: Tokens
@@ -33,22 +34,10 @@ export function RecordHeader({
       style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <button
-          data-nodrag
-          onClick={onBack}
-          aria-label="戻る"
-          // 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま）
-          style={{
-            width: 44,
-            height: 44,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            margin: '-2px -2px -2px -10px',
-          }}
-        >
+        {/* 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま） */}
+        <IconButton data-nodrag label="戻る" inset="-2px -2px -2px -10px" onClick={onBack}>
           {Ic.back(tk.ink)}
-        </button>
+        </IconButton>
         <div style={{ flex: 1 }} />
       </div>
       <div style={{ marginTop: 4 }}>

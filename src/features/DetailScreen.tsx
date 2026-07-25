@@ -10,6 +10,8 @@ import {
 } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { IconButton } from '@/components/IconButton'
+import { PBBadge } from '@/components/PBBadge'
 import { LineChart } from '@/components/LineChart'
 import { SessionChips } from '@/components/SessionChips'
 import { BottomSheet } from '@/components/BottomSheet'
@@ -55,47 +57,16 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
         style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.line}` }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button
-            onClick={onBack}
-            aria-label="戻る"
-            style={{
-              width: 40,
-              height: 40,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -8,
-            }}
-          >
+          <IconButton label="戻る" size={40} onClick={onBack} style={{ marginLeft: -8 }}>
             {Ic.back(tk.ink)}
-          </button>
+          </IconButton>
           <div style={{ display: 'flex', gap: 2, marginRight: -8 }}>
-            <button
-              onClick={() => setEditOpen(true)}
-              aria-label="種目を編集"
-              style={{
-                width: 40,
-                height: 40,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            <IconButton label="種目を編集" size={40} onClick={() => setEditOpen(true)}>
               {Ic.edit(tk.inkSoft)}
-            </button>
-            <button
-              onClick={() => setConfirmDel(true)}
-              aria-label="種目を削除"
-              style={{
-                width: 40,
-                height: 40,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
+            </IconButton>
+            <IconButton label="種目を削除" size={40} onClick={() => setConfirmDel(true)}>
               {Ic.del(tk.inkSoft)}
-            </button>
+            </IconButton>
           </div>
         </div>
         <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 500, color: tk.ink }}>
@@ -254,20 +225,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                   <span style={{ fontSize: 14, fontWeight: 500, color: tk.ink }}>
                     {partsOfDateKey(s.date).year}/{mdLabel(s.date)}
                   </span>
-                  {isPBRow(s) && (
-                    <span
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: tk.gold,
-                      }}
-                    >
-                      {Ic.spark(tk.gold, 13)} 自己ベスト
-                    </span>
-                  )}
+                  {isPBRow(s) && <PBBadge tk={tk} />}
                 </div>
                 <SessionChips type={ex.type} sess={s} tk={tk} />
               </div>

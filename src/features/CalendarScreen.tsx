@@ -3,6 +3,8 @@ import type { DateKey, Exercise, Session } from '@/domain/types'
 import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { IconButton } from '@/components/IconButton'
+import { PBBadge } from '@/components/PBBadge'
 import { MonthGrid } from '@/components/MonthGrid'
 import { SessionChips } from '@/components/SessionChips'
 
@@ -120,20 +122,7 @@ export function CalendarScreen({
                       <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink }}>
                         {r.ex.name}
                       </span>
-                      {pb && (
-                        <span
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 3,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: tk.gold,
-                          }}
-                        >
-                          {Ic.spark(tk.gold, 12)} ベスト
-                        </span>
-                      )}
+                      {pb && <PBBadge tk={tk} label="ベスト" dense />}
                     </div>
                     <SessionChips
                       type={r.ex.type}
@@ -143,21 +132,14 @@ export function CalendarScreen({
                       dimUnit={false}
                     />
                   </button>
-                  <button
+                  <IconButton
+                    label="削除"
                     onClick={() => onAskDelete(r.ex, r.sess)}
-                    aria-label="削除"
-                    style={{
-                      width: 48,
-                      flexShrink: 0,
-                      background: 'transparent',
-                      border: 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    // 行の高さいっぱいに伸ばす（行内の縦中央にアイコンを置く）。
+                    style={{ width: 48, height: 'auto', flexShrink: 0 }}
                   >
                     {Ic.del(tk.inkFaint, 18)}
-                  </button>
+                  </IconButton>
                 </div>
               )
             })}
