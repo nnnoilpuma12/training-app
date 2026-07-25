@@ -12,9 +12,9 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { IconButton } from '@/components/IconButton'
 import { PBBadge } from '@/components/PBBadge'
+import { ExerciseDeleteSheet } from '@/components/ExerciseDeleteSheet'
 import { LineChart } from '@/components/LineChart'
 import { SessionChips } from '@/components/SessionChips'
-import { BottomSheet } from '@/components/BottomSheet'
 import { Button } from '@/components/Button'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
 import type { ExercisePatch } from '@/data/repository'
@@ -251,37 +251,12 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
         }}
       />
 
-      {confirmDel && (
-        <BottomSheet tk={tk} label="種目を削除" zIndex={60} onClose={() => setConfirmDel(false)}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-            種目を削除しますか？
-          </div>
-          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-            「{ex.name}」を一覧から削除します。
-            {ex.history.length > 0 &&
-              `この種目の記録 ${ex.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
-          </div>
-          <Button
-            tk={tk}
-            variant="danger"
-            onClick={() => {
-              setConfirmDel(false)
-              void onDelete(ex.id)
-            }}
-            style={{ marginBottom: 10 }}
-          >
-            削除する
-          </Button>
-          <Button
-            tk={tk}
-            variant="secondary"
-            onClick={() => setConfirmDel(false)}
-            style={{ fontSize: 15 }}
-          >
-            キャンセル
-          </Button>
-        </BottomSheet>
-      )}
+      <ExerciseDeleteSheet
+        ex={confirmDel ? ex : null}
+        tk={tk}
+        onConfirm={(id) => void onDelete(id)}
+        onClose={() => setConfirmDel(false)}
+      />
     </div>
   )
 }

@@ -4,10 +4,9 @@ import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { IconButton } from '@/components/IconButton'
+import { ExerciseDeleteSheet } from '@/components/ExerciseDeleteSheet'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
-import { BottomSheet } from '@/components/BottomSheet'
-import { Button } from '@/components/Button'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -305,38 +304,12 @@ export function PickerScreen({
         <div style={{ height: 'calc(12px + var(--safe-bottom))' }} />
       </div>
 
-      {confirmEx && (
-        <BottomSheet tk={tk} label="種目を削除" zIndex={60} onClose={() => setConfirmEx(null)}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-            種目を削除しますか？
-          </div>
-          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-            「{confirmEx.name}」を一覧から削除します。
-            {confirmEx.history.length > 0 &&
-              `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
-          </div>
-          <Button
-            tk={tk}
-            variant="danger"
-            onClick={() => {
-              const id = confirmEx.id
-              setConfirmEx(null)
-              void onDelete(id)
-            }}
-            style={{ marginBottom: 10 }}
-          >
-            削除する
-          </Button>
-          <Button
-            tk={tk}
-            variant="secondary"
-            onClick={() => setConfirmEx(null)}
-            style={{ fontSize: 15 }}
-          >
-            キャンセル
-          </Button>
-        </BottomSheet>
-      )}
+      <ExerciseDeleteSheet
+        ex={confirmEx}
+        tk={tk}
+        onConfirm={(id) => void onDelete(id)}
+        onClose={() => setConfirmEx(null)}
+      />
 
       <AddSheet
         open={editTarget !== null}

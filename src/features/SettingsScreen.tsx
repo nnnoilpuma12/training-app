@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { IconButton } from '@/components/IconButton'
-import { BottomSheet } from '@/components/BottomSheet'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/Button'
 import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
@@ -308,32 +308,21 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       </div>
 
       {pending && (
-        <BottomSheet
+        <ConfirmDialog
           tk={tk}
           label="バックアップを読み込む"
-          zIndex={60}
+          title="バックアップを読み込みますか？"
+          body={
+            <>
+              種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
+              <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
+              、この操作は取り消せません。
+            </>
+          }
+          confirmLabel="置き換えて読み込む"
+          onConfirm={() => void confirmImport()}
           onClose={() => setPending(null)}
-        >
-          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-            バックアップを読み込みますか？
-          </div>
-          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-            種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
-            <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
-            、この操作は取り消せません。
-          </div>
-          <Button tk={tk} variant="danger" onClick={confirmImport} style={{ marginBottom: 10 }}>
-            置き換えて読み込む
-          </Button>
-          <Button
-            tk={tk}
-            variant="secondary"
-            onClick={() => setPending(null)}
-            style={{ fontSize: 15 }}
-          >
-            キャンセル
-          </Button>
-        </BottomSheet>
+        />
       )}
     </div>
   )
