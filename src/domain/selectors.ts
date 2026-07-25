@@ -1,5 +1,5 @@
 import type { DateKey, SetEntry, Session, Exercise } from './types'
-import { sessionMetric, lastSession } from './calculations'
+import { sessionMetric } from './calculations'
 
 const DEFAULT_REPS = 10
 
@@ -65,13 +65,6 @@ export function initialSetsForDate(
   if (editSession) return editSession.sets.map((s) => ({ ...s }))
   const prev = prevSessionBefore(ex, date)
   if (prev) return prev.sets.map((s) => ({ ...s }))
-  return defaultSetsFor(ex)
-}
-
-/** 前回値コピー（日付非依存の簡易版）。前回が無ければ既定値。 */
-export function initialSetsFor(ex: Exercise): SetEntry[] {
-  const last = lastSession(ex)
-  if (last) return last.sets.map((s) => ({ ...s }))
   return defaultSetsFor(ex)
 }
 

@@ -6,9 +6,9 @@ import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { Button } from '@/components/Button'
 import { IconButton } from '@/components/IconButton'
-import { PBBadge } from '@/components/PBBadge'
 import { ReorderList } from '@/components/ReorderList'
 import { SessionChips } from '@/components/SessionChips'
+import { SessionRow } from '@/components/SessionRow'
 import type { DayLogEntry } from '@/domain'
 
 interface TodayLogScreenProps {
@@ -242,57 +242,17 @@ export function TodayLogScreen({
                 borderTop: `1px solid ${tk.line}`,
               }}
             >
-              {rows.map(({ entry: r, pb }) => {
-                return (
-                  <div
-                    key={r.sess.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'stretch',
-                      gap: 0,
-                      borderBottom: `1px solid ${tk.line}`,
-                    }}
-                  >
-                    <button
-                      onClick={() => onEditSession(r.ex, r.sess)}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        textAlign: 'left',
-                        background: tk.card,
-                        border: 'none',
-                        borderRadius: 0,
-                        padding: '16px 0',
-                        display: 'block',
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 8,
-                          marginBottom: 8,
-                        }}
-                      >
-                        <span style={{ fontSize: 16, fontWeight: 500, color: tk.ink }}>
-                          {r.ex.name}
-                        </span>
-                        {pb && <PBBadge tk={tk} />}
-                      </div>
-                      <SessionChips type={r.ex.type} sess={r.sess} tk={tk} />
-                    </button>
-                    <IconButton
-                      label="削除"
-                      onClick={() => onAskDelete(r.ex, r.sess)}
-                      // 行の高さいっぱいに伸ばす（行内の縦中央にアイコンを置く）。
-                      style={{ width: 48, height: 'auto', flexShrink: 0 }}
-                    >
-                      {Ic.del(tk.inkFaint, 18)}
-                    </IconButton>
-                  </div>
-                )
-              })}
+              {rows.map(({ entry: r, pb }) => (
+                <SessionRow
+                  key={r.sess.id}
+                  ex={r.ex}
+                  sess={r.sess}
+                  pb={pb}
+                  tk={tk}
+                  onEdit={() => onEditSession(r.ex, r.sess)}
+                  onDelete={() => onAskDelete(r.ex, r.sess)}
+                />
+              ))}
             </div>
           )}
         </div>

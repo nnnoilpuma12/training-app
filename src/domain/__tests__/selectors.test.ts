@@ -3,7 +3,6 @@ import {
   prevSessionBefore,
   sessionOnDate,
   initialSetsForDate,
-  initialSetsFor,
   sessionSetPB,
   logForDate,
   workoutDates,
@@ -99,15 +98,6 @@ describe('initialSetsForDate (FR-REC-01 / 鉄則1)', () => {
   })
   it('履歴なし: 刻み 1.25 → 10kg', () => {
     expect(initialSetsForDate(emptyEx(1.25), '2026-06-04')[0]).toEqual({ weight: 10, reps: 10 })
-  })
-})
-
-describe('initialSetsFor (日付非依存)', () => {
-  it('前回値コピー', () => {
-    expect(initialSetsFor(ex())).toEqual([{ weight: 52.5, reps: 8 }])
-  })
-  it('履歴なしは既定', () => {
-    expect(initialSetsFor(emptyEx(2.5))[0]).toEqual({ weight: 20, reps: 10 })
   })
 })
 

@@ -57,8 +57,9 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - **`src/data/repository.ts`** が IndexedDB アクセスの唯一の窓口。書込関数はここに集約。セットは保存時に `cleanSets()` で `{weight, reps}` のみに落とす（派生値を永続化しない）。
 - **`src/store/appStore.ts`** が単一の Zustand ストア。全アプリ状態と画面遷移を保持。書込のたびに `reload()` で全件再読込→再 assemble する（差分更新はしない）。`init()` は StrictMode 二重実行対策のため `initPromise` でガードし、起動時に persist 要求→`initializeData()`（消失検知込みの初期化）→読込を一度だけ行う。
 - **データ消失対策（ARC-27、`src/data/safety.ts`）**: IndexedDB はブラウザ都合で消え得る（エビクション・破損）ため、全データの自動バックアップと「データが存在した」マーカーを localStorage に二重化し、起動時と `reload()` のたびに `refreshSafetyNet()` で追従させる。起動時の `initializeData()`（repository.ts）は DB が空でも無条件にシードせず、痕跡があれば消失と判定してスナップショットから自動復元（`notice` バナーで通知）、復元材料が無ければ空のまま知らせる。**消失をシードデータで上書きして隠さないこと**が設計上の制約。手動エクスポート/インポートは `src/data/backup.ts`（インポート直後は設定画面で「元に戻す」可）。
-- 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` が `view`/`tab` を見て描画する単一の分岐点。
+- 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` はシェル（テーマ適用・初期ロード・共通シート・通知バナー）に専念し、画面の出し分けは `features/OverlayRoutes.tsx`（`view != null`）と `features/TabRoutes.tsx`（タブ画面 + FAB + 下部ナビ）が担う。
 - 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
+- 記録画面の内部（`src/features/record/`）: セット編集の状態（前回値プリセット・削除の楽観的更新・保存対象の決定）は `useRecordSets`、レイアウト設定（標準/カード/コンパクト）と回数のみ種目の描画は `SetList` が持つ。`RecordScreen` は画面の骨格と保存・シート制御だけを持つ。
 - **日コピー**（`copyFrom`/`askCopyDay`/`copyDay`）: ある日の全記録を別日へ丸ごと複製する。リポジトリ側は `copyDaySessions()`。UI は `DayCopySheet`、種目単位の履歴コピーは `HistoryCopySheet`。
 
 ### 設定とテーマ（appStore とは別系統）
@@ -84,6 +85,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - `DESIGN.md` は Nike 風のデザインシステム定義（色・タイポ）。UI 変更時はこのトークンに従う。
 - スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。バックアップ形式（`src/data/backup.ts`）も `schemaVersion` を持つ。
 - 「セット」型は JS 組込 `Set` との衝突回避のため `SetEntry` と命名。
+- 共通 UI 部品は `src/components/` の既存物を使う（インラインでコピペしない）: `Button`（`primary`/`secondary`/`danger`/`outline`）・`IconButton`（44px タップ領域のアイコンボタン）・`PBBadge`（自己ベスト表示）・`SessionRow`（日別の記録行）・`BottomSheet` と `ConfirmDialog`（取り消せない操作の確認）・`TopBanner`（画面上端の通知）・`RecordHeader`/`RecordFooter`。寸法・字送りは `src/theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）を参照する。
 
 ## 参照ドキュメント
 

@@ -8,6 +8,7 @@ import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 import { autoBackupAt, lastExportAt, noteExport } from '@/data/safety'
 import { isStoragePersisted } from '@/data/persist'
+import { formatDateTime } from '@/lib/datetime'
 
 interface SettingsScreenProps {
   tk: Tokens
@@ -28,20 +29,6 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['cards', 'カード'],
   ['compact', 'コンパクト'],
 ]
-
-/** 設定画面のデータ管理情報に出す日時（例: 2026/7/6 09:30）。不正な ISO は null。 */
-function fmtDateTime(iso: string | null): string | null {
-  if (!iso) return null
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d)
-}
 
 export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProps) {
   const s = useStoredSettings()
@@ -240,8 +227,14 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         </div>
         {/* データ消失対策の状態（ARC-20 / ARC-27）。サポート時の切り分けにも使う。 */}
         <div style={{ fontSize: 12, color: tk.inkSoft, lineHeight: 1.9, marginBottom: 16 }}>
-          <div>端末内の自動バックアップ: {fmtDateTime(autoBackupAt()) ?? 'まだありません'}</div>
-          <div>最後の書き出し: {fmtDateTime(exportedAt) ?? 'まだ書き出していません'}</div>
+          <div>
+            端末内の自動バックアップ:{' '}
+            {formatDateTime(autoBackupAt(), { withYear: true }) ?? 'まだありません'}
+          </div>
+          <div>
+            最後の書き出し:{' '}
+            {formatDateTime(exportedAt, { withYear: true }) ?? 'まだ書き出していません'}
+          </div>
           {persisted != null && (
             <div style={{ color: persisted ? tk.inkSoft : tk.danger }}>
               {persisted

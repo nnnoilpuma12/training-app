@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
 import { evaluatePB, logForDate, sessionOnDate } from '@/domain'
 import { todayKey } from '@/lib/time'
+import { formatDateTime } from '@/lib/datetime'
 import {
   loadExercises,
   initializeData,
@@ -117,23 +118,11 @@ interface AppState {
 // StrictMode の二重呼び出しや並行呼び出しでも初回投入が一度だけになるようにガード。
 let initPromise: Promise<void> | null = null
 
-/** 通知バナー用の日時表示（例: 7/6 09:30）。ISO が不正なら空文字。 */
-function fmtNoticeTime(iso: string): string {
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return ''
-  return new Intl.DateTimeFormat('ja-JP', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d)
-}
-
 /** 起動時チェックの結果をユーザー向け通知文にする（通常起動・初回起動は通知なし）。 */
 function startupNotice(status: StartupStatus): string | null {
   switch (status.kind) {
     case 'restored': {
-      const at = fmtNoticeTime(status.backupAt)
+      const at = formatDateTime(status.backupAt)
       return `保存データが見つからなかったため、自動バックアップ${at ? `（${at}時点）` : ''}から復元しました。`
     }
     case 'lost':
