@@ -4,11 +4,14 @@ import type { Tokens } from '@/theme/tokens'
 import { FS, RADIUS } from '@/theme/metrics'
 import { BusyDots } from './BusyDots'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger'
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tk: Tokens
-  /** primary: accent ピル（CTA）/ secondary: cardSoft 地 / danger: 破壊的操作。 */
+  /**
+   * primary: accent ピル（CTA）/ secondary: cardSoft 地 / danger: 破壊的操作 /
+   * outline: 地色なしの輪郭ピル（副次アクション）。
+   */
   variant?: ButtonVariant
   /**
    * 進行中（保存中など）。disabled + ラベル差し替え + 3ドットパルス（BusyDots）。
@@ -48,6 +51,7 @@ export function Button({
     primary: { background: tk.accent, color: tk.onAccent },
     secondary: { background: tk.cardSoft, color: tk.ink },
     danger: { background: tk.danger, color: tk.onDanger },
+    outline: { background: 'transparent', color: tk.ink, border: `1px solid ${tk.line}` },
   }[variant]
   // 非活性（busy 以外）は変種によらず「押せない」見た目に統一（既存の無効ピルと同値）。
   const shown = isDisabled && !busy ? { background: tk.cardSoft, color: tk.inkFaint } : colors
