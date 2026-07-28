@@ -76,15 +76,6 @@ describe('RecordScreen（repsOnly）', () => {
 
   it('通常（筋トレ）種目では kg のステッパーが表示される', () => {
     setNowProvider(() => new Date(2026, 6, 2))
-    const strengthEx: Exercise = {
-      id: 'ex2',
-      name: 'ベンチプレス',
-      reading: 'べんちぷれす',
-      type: '筋トレ',
-      muscle: '胸',
-      weightStep: 2.5,
-      history: [],
-    }
     render(
       <RecordScreen
         ex={strengthEx}
@@ -95,5 +86,54 @@ describe('RecordScreen（repsOnly）', () => {
       />,
     )
     expect(screen.getAllByText('kg').length).toBeGreaterThan(0)
+  })
+})
+
+const strengthEx: Exercise = {
+  id: 'ex2',
+  name: 'ベンチプレス',
+  reading: 'べんちぷれす',
+  type: '筋トレ',
+  muscle: '胸',
+  weightStep: 2.5,
+  history: [],
+}
+
+// 記録レイアウト設定（標準/カード/コンパクト）は見た目だけの分岐だが、
+// 行数・削除ラベル・入力欄の対応はどのレイアウトでも同じであることを担保する。
+describe('RecordScreen（記録レイアウト）', () => {
+  it('カードは重さ・回数のラベル付きで既定3セットぶん並ぶ', () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={{ ...settings, recordLayout: 'cards' }}
+        tk={tk}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+    expect(screen.getAllByText('セット目', { exact: false })).toHaveLength(3)
+    expect(screen.getAllByText('重さ')).toHaveLength(3)
+    expect(screen.getAllByText('回数')).toHaveLength(3)
+    expect(screen.getByLabelText('1セット目を削除')).toBeTruthy()
+  })
+
+  it('コンパクトは表ヘッダー付きで、行ごとに重さ・回数のステッパーを持つ', () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={{ ...settings, recordLayout: 'compact' }}
+        tk={tk}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+    expect(screen.getByText('SET')).toBeTruthy()
+    expect(screen.getByText('重さ (kg)')).toBeTruthy()
+    // 1行あたり 重さ・回数の2ステッパー × 3行。
+    expect(screen.getAllByLabelText('増やす')).toHaveLength(6)
+    expect(screen.getByLabelText('3セット目を削除')).toBeTruthy()
   })
 })

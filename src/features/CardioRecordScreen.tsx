@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import type { CSSProperties } from 'react'
 import type { CardioEntry, Exercise, Session } from '@/domain/types'
 import { prevSessionBefore, paceLabel, mdLabel } from '@/domain'
 import { todayKey } from '@/lib/time'
 import type { Tokens } from '@/theme/tokens'
-import { Ic } from '@/components/icons'
-import { Button } from '@/components/Button'
 import { Stepper } from '@/components/Stepper'
 import { NumberPad } from '@/components/NumberPad'
 import { HistoryCopySheet } from '@/components/HistoryCopySheet'
 import { RecordHeader } from '@/components/RecordHeader'
+import { RecordFooter } from '@/components/RecordFooter'
+import { CopyFromHistoryButton } from '@/components/CopyFromHistoryButton'
 
 interface CardioRecordScreenProps {
   ex: Exercise
@@ -103,16 +102,7 @@ export function CardioRecordScreen({
   )
 
   return (
-    <div
-      style={
-        {
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          background: tk.bg,
-        } as CSSProperties
-      }
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: tk.bg }}>
       <RecordHeader
         tk={tk}
         exName={ex.name}
@@ -135,24 +125,11 @@ export function CardioRecordScreen({
         </div>
 
         {copyable && (
-          <button
+          <CopyFromHistoryButton
+            tk={tk}
             onClick={() => setCopyOpen(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              marginBottom: 12,
-              padding: '7px 14px',
-              borderRadius: 9999,
-              border: `1px solid ${tk.line}`,
-              background: 'transparent',
-              color: tk.inkSoft,
-              fontSize: 13,
-              fontWeight: 500,
-            }}
-          >
-            {Ic.cal(tk.inkSoft, 14)} 過去の記録からコピー
-          </button>
+            style={{ marginBottom: 12 }}
+          />
         )}
 
         <div
@@ -227,26 +204,13 @@ export function CardioRecordScreen({
         <div style={{ height: 4 }} />
       </div>
 
-      <div
-        style={{
-          flexShrink: 0,
-          padding: '12px 18px calc(14px + var(--safe-bottom))',
-          background: tk.bg,
-          borderTop: `1px solid ${tk.line}`,
-        }}
-      >
-        {/* busy 中は無効化 + ラベル差し替え + 3ドットパルス（Button が担う）。
-            幅・高さは常時固定でレイアウトジャンプを起こさない。 */}
-        <Button
-          tk={tk}
-          onClick={() => void handleSave()}
-          busy={saving}
-          disabled={durationSec <= 0 && dist <= 0}
-          style={{ letterSpacing: '0.01em' }}
-        >
-          {isEdit ? '更新する' : '保存する'}
-        </Button>
-      </div>
+      <RecordFooter
+        tk={tk}
+        isEdit={isEdit}
+        busy={saving}
+        disabled={durationSec <= 0 && dist <= 0}
+        onSave={() => void handleSave()}
+      />
 
       <NumberPad
         open={!!pad}

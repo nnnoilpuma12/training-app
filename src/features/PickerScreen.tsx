@@ -3,10 +3,10 @@ import type { Exercise, Muscle } from '@/domain/types'
 import { matchesQuery } from '@/domain/search'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
+import { IconButton } from '@/components/IconButton'
+import { ExerciseDeleteSheet } from '@/components/ExerciseDeleteSheet'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
-import { BottomSheet } from '@/components/BottomSheet'
-import { Button } from '@/components/Button'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -112,52 +112,32 @@ export function PickerScreen({
         <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
         {editing ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <button
+            {/* ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
+                隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。 */}
+            <IconButton
               type="button"
-              aria-label={`${e.name}を編集`}
+              label={`${e.name}を編集`}
+              inset="-4px -2px"
               onClick={(ev) => {
                 ev.stopPropagation()
                 setEditTarget(e)
               }}
-              // ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
-              // 隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 44,
-                margin: '-4px -2px',
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
+              style={{ width: 40 }}
             >
               {Ic.edit(tk.accent, 18)}
-            </button>
-            <button
+            </IconButton>
+            <IconButton
               type="button"
-              aria-label={`${e.name}を削除`}
+              label={`${e.name}を削除`}
+              inset="-4px -6px -4px -2px"
               onClick={(ev) => {
                 ev.stopPropagation()
                 setConfirmEx(e)
               }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 40,
-                height: 44,
-                margin: '-4px -6px -4px -2px',
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-              }}
+              style={{ width: 40 }}
             >
               {Ic.del(tk.danger, 18)}
-            </button>
+            </IconButton>
           </div>
         ) : (
           <>
@@ -188,21 +168,10 @@ export function PickerScreen({
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button
-            onClick={onBack}
-            aria-label="戻る"
-            // 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま）
-            style={{
-              width: 44,
-              height: 44,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '-2px -2px -2px -10px',
-            }}
-          >
+          {/* 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま） */}
+          <IconButton label="戻る" inset="-2px -2px -2px -10px" onClick={onBack}>
             {Ic.back(tk.ink)}
-          </button>
+          </IconButton>
           <button
             onClick={() => setEditing((v) => !v)}
             style={{
@@ -335,38 +304,12 @@ export function PickerScreen({
         <div style={{ height: 'calc(12px + var(--safe-bottom))' }} />
       </div>
 
-      {confirmEx && (
-        <BottomSheet tk={tk} label="種目を削除" zIndex={60} onClose={() => setConfirmEx(null)}>
-          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-            種目を削除しますか？
-          </div>
-          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-            「{confirmEx.name}」を一覧から削除します。
-            {confirmEx.history.length > 0 &&
-              `この種目の記録 ${confirmEx.history.length} 件は残りますが、一覧・推移には表示されなくなります。`}
-          </div>
-          <Button
-            tk={tk}
-            variant="danger"
-            onClick={() => {
-              const id = confirmEx.id
-              setConfirmEx(null)
-              void onDelete(id)
-            }}
-            style={{ marginBottom: 10 }}
-          >
-            削除する
-          </Button>
-          <Button
-            tk={tk}
-            variant="secondary"
-            onClick={() => setConfirmEx(null)}
-            style={{ fontSize: 15 }}
-          >
-            キャンセル
-          </Button>
-        </BottomSheet>
-      )}
+      <ExerciseDeleteSheet
+        ex={confirmEx}
+        tk={tk}
+        onConfirm={(id) => void onDelete(id)}
+        onClose={() => setConfirmEx(null)}
+      />
 
       <AddSheet
         open={editTarget !== null}

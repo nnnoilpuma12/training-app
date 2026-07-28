@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
-import { BottomSheet } from '@/components/BottomSheet'
+import { IconButton } from '@/components/IconButton'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/Button'
 import { useStoredSettings, setSettings, type RecordLayout, type DarkMode } from '@/store/settings'
 import { exportData, saveBackup, parseBackup, importData, type BackupFile } from '@/data/backup'
 import { autoBackupAt, lastExportAt, noteExport } from '@/data/safety'
 import { isStoragePersisted } from '@/data/persist'
+import { formatDateTime } from '@/lib/datetime'
 
 interface SettingsScreenProps {
   tk: Tokens
@@ -27,20 +29,6 @@ const LAYOUT_OPTS: [RecordLayout, string][] = [
   ['cards', 'カード'],
   ['compact', 'コンパクト'],
 ]
-
-/** 設定画面のデータ管理情報に出す日時（例: 2026/7/6 09:30）。不正な ISO は null。 */
-function fmtDateTime(iso: string | null): string | null {
-  if (!iso) return null
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d)
-}
 
 export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProps) {
   const s = useStoredSettings()
@@ -192,21 +180,10 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px 4px' }}>
-        <button
-          onClick={onBack}
-          aria-label="戻る"
-          // 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま）
-          style={{
-            width: 44,
-            height: 44,
-            margin: -2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+        <IconButton label="戻る" inset={-2} onClick={onBack}>
           {Ic.back(tk.ink, 24)}
-        </button>
+        </IconButton>
         <div style={{ fontSize: 18, fontWeight: 700, color: tk.ink, letterSpacing: '-0.01em' }}>
           設定
         </div>
@@ -250,8 +227,14 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         </div>
         {/* データ消失対策の状態（ARC-20 / ARC-27）。サポート時の切り分けにも使う。 */}
         <div style={{ fontSize: 12, color: tk.inkSoft, lineHeight: 1.9, marginBottom: 16 }}>
-          <div>端末内の自動バックアップ: {fmtDateTime(autoBackupAt()) ?? 'まだありません'}</div>
-          <div>最後の書き出し: {fmtDateTime(exportedAt) ?? 'まだ書き出していません'}</div>
+          <div>
+            端末内の自動バックアップ:{' '}
+            {formatDateTime(autoBackupAt(), { withYear: true }) ?? 'まだありません'}
+          </div>
+          <div>
+            最後の書き出し:{' '}
+            {formatDateTime(exportedAt, { withYear: true }) ?? 'まだ書き出していません'}
+          </div>
           {persisted != null && (
             <div style={{ color: persisted ? tk.inkSoft : tk.danger }}>
               {persisted
@@ -318,32 +301,21 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
       </div>
 
       {pending && (
-        <BottomSheet
+        <ConfirmDialog
           tk={tk}
           label="バックアップを読み込む"
-          zIndex={60}
+          title="バックアップを読み込みますか？"
+          body={
+            <>
+              種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
+              <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
+              、この操作は取り消せません。
+            </>
+          }
+          confirmLabel="置き換えて読み込む"
+          onConfirm={() => void confirmImport()}
           onClose={() => setPending(null)}
-        >
-          <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-            バックアップを読み込みますか？
-          </div>
-          <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-            種目 {pending.exercises.length} 件・記録 {pending.sessions.length} 件を読み込みます。
-            <strong style={{ color: tk.ink }}>現在のデータはすべて置き換わり</strong>
-            、この操作は取り消せません。
-          </div>
-          <Button tk={tk} variant="danger" onClick={confirmImport} style={{ marginBottom: 10 }}>
-            置き換えて読み込む
-          </Button>
-          <Button
-            tk={tk}
-            variant="secondary"
-            onClick={() => setPending(null)}
-            style={{ fontSize: 15 }}
-          >
-            キャンセル
-          </Button>
-        </BottomSheet>
+        />
       )}
     </div>
   )

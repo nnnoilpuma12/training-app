@@ -1,8 +1,7 @@
 import type { Exercise, Session } from '@/domain/types'
 import { mdLabel } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
-import { BottomSheet } from './BottomSheet'
-import { Button } from './Button'
+import { ConfirmDialog } from './ConfirmDialog'
 
 interface ConfirmSheetProps {
   data: { ex: Exercise; sess: Session } | null
@@ -11,22 +10,18 @@ interface ConfirmSheetProps {
   onClose: () => void
 }
 
+/** その日の記録（セッション）1件の削除確認（FR-DEL-01）。論理削除なので復元余地は残る。 */
 export function ConfirmSheet({ data, tk, onConfirm, onClose }: ConfirmSheetProps) {
   if (!data) return null
   return (
-    <BottomSheet tk={tk} label="記録を削除" zIndex={60} onClose={onClose}>
-      <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
-        記録を削除しますか？
-      </div>
-      <div style={{ fontSize: 14, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
-        {data.ex.name}（{mdLabel(data.sess.date)}）の記録を削除します。この操作は取り消せません。
-      </div>
-      <Button tk={tk} variant="danger" onClick={onConfirm} style={{ marginBottom: 10 }}>
-        削除する
-      </Button>
-      <Button tk={tk} variant="secondary" onClick={onClose} style={{ fontSize: 15 }}>
-        キャンセル
-      </Button>
-    </BottomSheet>
+    <ConfirmDialog
+      tk={tk}
+      label="記録を削除"
+      title="記録を削除しますか？"
+      body={`${data.ex.name}（${mdLabel(data.sess.date)}）の記録を削除します。この操作は取り消せません。`}
+      confirmLabel="削除する"
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
   )
 }

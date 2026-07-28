@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
 import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
-import { Ic } from '@/components/icons'
 import { MonthGrid } from '@/components/MonthGrid'
-import { SessionChips } from '@/components/SessionChips'
+import { SessionRow } from '@/components/SessionRow'
 
 interface CalendarScreenProps {
   exercises: Exercise[]
@@ -93,74 +92,18 @@ export function CalendarScreen({
           </div>
         ) : (
           <div style={{ borderTop: `1px solid ${tk.line}` }}>
-            {dayRecords.map((r) => {
-              const pb = r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)
-              return (
-                <div
-                  key={r.sess.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    borderBottom: `1px solid ${tk.line}`,
-                  }}
-                >
-                  <button
-                    onClick={() => onEdit(r.ex, r.sess)}
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      textAlign: 'left',
-                      background: 'transparent',
-                      border: 'none',
-                      borderRadius: 0,
-                      padding: '14px 0',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                      <span style={{ fontSize: 15, fontWeight: 500, color: tk.ink }}>
-                        {r.ex.name}
-                      </span>
-                      {pb && (
-                        <span
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 3,
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: tk.gold,
-                          }}
-                        >
-                          {Ic.spark(tk.gold, 12)} ベスト
-                        </span>
-                      )}
-                    </div>
-                    <SessionChips
-                      type={r.ex.type}
-                      sess={r.sess}
-                      tk={tk}
-                      size="sm"
-                      dimUnit={false}
-                    />
-                  </button>
-                  <button
-                    onClick={() => onAskDelete(r.ex, r.sess)}
-                    aria-label="削除"
-                    style={{
-                      width: 48,
-                      flexShrink: 0,
-                      background: 'transparent',
-                      border: 'none',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {Ic.del(tk.inkFaint, 18)}
-                  </button>
-                </div>
-              )
-            })}
+            {dayRecords.map((r) => (
+              <SessionRow
+                key={r.sess.id}
+                ex={r.ex}
+                sess={r.sess}
+                pb={r.ex.type === '有酸素' ? false : sessionSetPB(r.ex, r.sess)}
+                tk={tk}
+                onEdit={() => onEdit(r.ex, r.sess)}
+                onDelete={() => onAskDelete(r.ex, r.sess)}
+                dense
+              />
+            ))}
           </div>
         )}
       </div>
