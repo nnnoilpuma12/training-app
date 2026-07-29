@@ -98,6 +98,24 @@ input {
     opacity: 1;
   }
 }
+/* ホームの日付送り（左右スワイプ／シェブロン。FR-HOME-09）。
+   screenIn/Back は 18px のニュアンス移動なので、ページ全幅の送りには使わない。 */
+@keyframes dayInNext {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes dayInPrev {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes fadeUp {
   from {
     opacity: 0;
