@@ -75,7 +75,12 @@ export function TabRoutes({ tk }: TabRoutesProps) {
           flexDirection: 'column',
         }}
       >
-        <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        {/* overflowX は明示的に hidden にする。overflow-y だけ指定すると x が auto に
+            計算され、日付送りで translate した本文が横スクロールを生む。 */}
+        <div
+          className="app-scroll"
+          style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}
+        >
           {screen}
         </div>
         {/* ホームの最重要アクション。記録がある日だけ常時固定で出す（空状態は中央 CTA に任せる） */}
