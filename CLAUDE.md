@@ -18,6 +18,7 @@ npm run lint         # ESLint（論理バグ・React 規約。整形は Prettier
 npm run format       # Prettier で src を整形（format:check は検査のみ）
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
+npm run test:coverage # カバレッジ付き（CI はこれを実行。閾値割れで失敗する）
 npm run preview      # ビルド成果物のローカル確認
 
 # ネイティブ（Capacitor）配信。CAP_BUILD=1 で Service Worker を外してビルドする
@@ -33,7 +34,11 @@ npx vitest run src/domain/__tests__/calculations.test.ts   # 単一ファイル
 npx vitest run -t "est1RM"                                   # テスト名で絞る
 ```
 
-テスト環境は `node`（jsdom ではない）。IndexedDB は `src/test/setup.ts` の `fake-indexeddb/auto` で提供される。
+テスト環境の既定は `node`（`vite.config.ts` の `test.environment`）。IndexedDB は `src/test/setup.ts` の `fake-indexeddb/auto` で提供される。**DOM が要るテストだけ**ファイル先頭に `// @vitest-environment jsdom` を書いて切り替える（コンポーネントテストは `@testing-library/react`）。全体を jsdom にはしない（純粋ロジックのテストを速く保つため）。
+
+カバレッジは `src/**` 全体を分母にする設定（未テストファイルが分母から消えて実態より高く見えるのを防ぐ）。`vite.config.ts` の `thresholds` は後退防止ライン **引き上げはするが下げない**。
+
+CI（`.github/workflows/ci.yml`、job 名 `build-and-test`）は typecheck → lint → format:check → test:coverage → build を回す。PR を出す前にローカルで同じものを green にする（`CONTRIBUTING.md`）。
 
 パスエイリアス `@/*` → `src/*`（tsconfig と vite.config 双方に定義）。
 
@@ -48,6 +53,13 @@ npx vitest run -t "est1RM"                                   # テスト名で�
 - **変換** (`src/data/assemble.ts`): `assembleExercises(rows) → Exercise[]` は純粋関数。論理削除を除外し history を日付昇順に整える。IndexedDB なしで単体テスト可能。
 - **種目タイプ（筋トレ/回数/有酸素）** (`FR-CARDIO-*` / `FR-REPS-*`): `Exercise.type: '筋トレ' | '回数' | '有酸素'` で計測軸を分岐する single-table 設計（別テーブルには分けない）。筋トレは `Session.sets`（`{weight,reps}`）、有酸素は1本記録で `Session.cardio`（`{durationSec,distanceKm}`、`sets` は空）。**回数のみ**（懸垂・腕立て等の自重）は `Session.sets` を `weight=0` で流用し、指標は「合計回数」（`sessionTotalReps`/`exerciseRepsPB`/`sessionMetric`）。`muscle` は筋トレ・回数が持ち、`weightStep` は筋トレのみ（有酸素は両方なし）。推定1RM/PB は筋トレ専用で、回数は est1RM を呼ばず合計回数でグラフ・ベスト・保存演出を出す（`LineChart`/`MiniSpark` の `metric` prop、`RecordScreen` の `repsOnly` prop）。有酸素は履歴一覧のみ。記録入力は有酸素のみ `CardioRecordScreen`、回数は `RecordScreen`（repsOnly）。表示は `cardioLabel`/`paceLabel`（`src/domain/calculations.ts`）。
 
+### エントリポイントと React 外の初期化
+
+`src/main.tsx` は `<StrictMode><ErrorBoundary><App/></ErrorBoundary></StrictMode>` をマウントしたあと、React の外で **一度だけ** `setupPWA()`（`src/pwa.ts`）と `setupBackHandler()`（`src/back.ts`）を呼ぶ。React 再レンダに巻き込むと多重登録になるため、この2つを component の中へ移さないこと。
+
+- **`src/components/ErrorBoundary.tsx`**: 最後の砦。描画例外で白画面になるとローカルのデータに触れなくなるため、必ず再読み込み導線を出す（テーマトークンに依存しない素のスタイルで描く）。
+- **`src/back.ts`**: OS の戻る操作（Android バックボタン/ジェスチャ・ブラウザバック）をアプリ内の「1段戻る」へ橋渡しする。PWA では履歴に常時ちょうど1個の「罠」エントリを置き、`popstate` で `goBack()` を呼んで罠を貼り直す方式（独自の view/tab ナビを壊さないため）。戻り先が無ければ2回押しで終了（1回目は `exitHint` トースト、`EXIT_WINDOW_MS` 内の2回目で離脱／ネイティブは `exitApp`）。戻る判定は appStore の `hasBackTarget()` / `goBack()` に一元化されている。
+
 ### データフロー
 
 ```
@@ -58,7 +70,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - **`src/store/appStore.ts`** が単一の Zustand ストア。全アプリ状態と画面遷移を保持。書込のたびに `reload()` で全件再読込→再 assemble する（差分更新はしない）。`init()` は StrictMode 二重実行対策のため `initPromise` でガードし、起動時に persist 要求→`initializeData()`（消失検知込みの初期化）→読込を一度だけ行う。
 - **データ消失対策（ARC-27、`src/data/safety.ts`）**: IndexedDB はブラウザ都合で消え得る（エビクション・破損）ため、全データの自動バックアップと「データが存在した」マーカーを localStorage に二重化し、起動時と `reload()` のたびに `refreshSafetyNet()` で追従させる。起動時の `initializeData()`（repository.ts）は DB が空でも無条件にシードせず、痕跡があれば消失と判定してスナップショットから自動復元（`notice` バナーで通知）、復元材料が無ければ空のまま知らせる。**消失をシードデータで上書きして隠さないこと**が設計上の制約。手動エクスポート/インポートは `src/data/backup.ts`（インポート直後は設定画面で「元に戻す」可）。
 - 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` はシェル（テーマ適用・初期ロード・共通シート・通知バナー）に専念し、画面の出し分けは `features/OverlayRoutes.tsx`（`view != null`）と `features/TabRoutes.tsx`（タブ画面 + FAB + 下部ナビ）が担う。
-- 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
+- 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え。左右スワイプで前日/翌日へ送る。未来日へは進めない。FR-HOME-01 / FR-HOME-09）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
 - 記録画面の内部（`src/features/record/`）: セット編集の状態（前回値プリセット・削除の楽観的更新・保存対象の決定）は `useRecordSets`、レイアウト設定（標準/カード/コンパクト）と回数のみ種目の描画は `SetList` が持つ。`RecordScreen` は画面の骨格と保存・シート制御だけを持つ。
 - **日コピー**（`copyFrom`/`askCopyDay`/`copyDay`）: ある日の全記録を別日へ丸ごと複製する。リポジトリ側は `copyDaySessions()`。UI は `DayCopySheet`、種目単位の履歴コピーは `HistoryCopySheet`。
 
@@ -69,7 +81,25 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 ### ドメイン計算
 
-`src/domain/calculations.ts`: 推定1RM は Epley 式 `weight × (1 + reps/30)`。「代表セット」「自己ベスト(PB)」は推定1RM 最大のセットで決まる。`src/domain/selectors.ts` が画面向けの派生データ（PB・グラフ系列など）を組み立てる。`src/domain/index.ts` が domain の集約 export。
+`src/domain/calculations.ts`: 推定1RM は Epley 式 `weight × (1 + reps/30)`。「代表セット」「自己ベスト(PB)」は推定1RM 最大のセットで決まる。`src/domain/selectors.ts` が画面向けの派生データ（PB・グラフ系列など）を組み立てる。`src/domain/search.ts` は種目検索のかな正規化（カタカナ→ひらがな・英字小文字化。入力途中の「べんち」で「ベンチプレス」に当てる）。`src/domain/index.ts` が domain の集約 export。
+
+### 横断ヘルパー（`src/lib/`・`src/data/` の下請け）
+
+- **`src/lib/time.ts`**: 現在日時プロバイダ（FUT-02 / ARC-25）。`now()` / `todayKey()` を経由し、`new Date()` を画面から直接呼ばない。テストは `setNowProvider` / `resetNowProvider` で時刻を注入する。
+- **`src/lib/datetime.ts`**: ISO 文字列の表示整形（バックアップ日時など「いつ実行したか」用）。保存データの日付は `DateKey` のままで、ここは通さない。
+- **`src/data/common.ts`**: 永続化行の共通ヘルパー（`uuid` / `nowISO` / `cleanSets` / `cleanCardio`）。repository の書込関数から重複を集約してあり、単体テスト可能。
+- **`src/data/persist.ts`**: `navigator.storage.persist()` の要求と状態取得（ARC-20）。起動時に要求してエビクション由来の消失リスクを下げる。
+- **`src/data/seed.ts`**: 初回投入データ。**消失検知時にこれで上書きしない**（`initializeData()` の判定を尊重する）。
+
+### UI 実装の様式
+
+- スタイリングは **インライン `style` オブジェクト + `tk` トークンの prop drilling + グローバル CSS 1枚（`src/index.css`）**。Tailwind も CSS-in-JS も使っていないので、新規コンポーネントもこの様式に合わせる。色・フォントは `tk`（`theme/tokens.ts`）、寸法・字送りは `theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）。metrics は共有コンポーネントと新しく触るコードでは必須だが、既存コードの一括置換はしない（触った所から収束させる方針）。
+- **ジェスチャ/タイマー系はロジックと React を分離する**: 純関数の `*Controller.ts` に計算を置き、`use*.ts` が React へ束ねる。`swipePagerController.ts` + `useSwipePager.ts`（左右スワイプの日送り。FR-HOME-09。`TodayLogScreen` が利用）、`holdRepeatController.ts` + `useHoldRepeat.ts`（長押し連続増減。`Stepper` が利用）。テストは controller 側に厚く書く。
+- アクセシビリティの共通部品: `useFocusTrap`（シート/ダイアログのフォーカス閉じ込め。`BottomSheet`/`NumberPad`）・`useDismissOnEscape`（Esc で閉じる）・タップ領域は `HIT`(44px) を下回らない。ポインタ専用の操作（スワイプ削除など）には必ずキーボード経路を併設する。
+
+### 設定の保存キー
+
+`StoredSettings` は `recordLayout`（`rows`/`cards`/`compact`）と `darkMode`（`system`/`light`/`dark`）**のみ**。旧版が書いた `accent` / `font` / `celebration` は設計変更で廃止済みで、読み込み時に黙って読み飛ばす（復活させない）。
 
 ### PWA とネイティブ配信（ビルド分岐に注意）
 
@@ -96,4 +126,5 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - `docs/MONETIZATION.md`: 収益化戦略（買い切りアンロック）。
 - `docs/POSITIONING.md`: ポジショニング（誰に・どんな価値で売るか。ゼロ・オンボーディングの正本）。
 - `docs/RELEASE_VALIDATION.md`: リリース前検証の優先度順リスト（リリース判断を保留するブロッカーの正本）。
-- `CONTRIBUTING.md`: 開発フロー・ブランチ運用・PR の出し方。
+- `docs/design-review.md`: UI デザインレビューと改善計画（フェーズ別。metrics 定数化などの背景）。
+- `CONTRIBUTING.md`: 開発フロー・ブランチ運用・PR の出し方（ブランチ命名・Conventional Commits 風の日本語コミット・Squash merge）。
