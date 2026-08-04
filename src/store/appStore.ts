@@ -7,6 +7,7 @@ import {
   loadExercises,
   initializeData,
   refreshSafetyNet,
+  scheduleSafetyNet,
   addExercise,
   updateExercise,
   deleteExercise,
@@ -22,6 +23,7 @@ import {
   type StartupStatus,
 } from '@/data/repository'
 import { requestPersistentStorage } from '@/data/persist'
+import { shouldPromptExport, snoozeExportPrompt } from '@/data/safety'
 
 export type Tab = 'home' | 'progress' | 'calendar'
 export type ScreenName = 'record' | 'save' | 'detail' | 'picker' | 'settings'
@@ -66,6 +68,14 @@ interface AppState {
   error: string | null
   /** 起動時のデータ復元・消失などの情報通知（null なら非表示。ARC-27）。 */
   notice: string | null
+  /**
+   * 端末外への書き出しを促すバナー（ARC-27）。true で表示。
+   * localStorage の自動バックアップは IndexedDB と同時に消える（iOS ITP・
+   * サイトデータ削除）ため、端末外への書き出しだけが独立した防御になる。
+   * 判定は safety.shouldPromptExport（初回起動では必ず false になり、
+   * ゼロ・オンボーディングを侵さない）。
+   */
+  exportPrompt: boolean
   /** 「もう一度戻ると終了します」ヒントの表示（true でトースト表示。src/back.ts が制御）。 */
   exitHint: boolean
   /** 新しいバージョンの SW が waiting 中（true で更新バナー表示。src/pwa.ts が立てる）。 */
@@ -89,6 +99,8 @@ interface AppState {
   copyDay: (toDate: DateKey) => Promise<void>
   clearError: () => void
   clearNotice: () => void
+  /** 書き出し促しを閉じる（一定期間スヌーズし、しばらく再表示しない）。 */
+  dismissExportPrompt: () => void
   /** 更新バナーを閉じる（適用はしない。次回検出時に再表示される）。 */
   dismissUpdate: () => void
 
@@ -199,6 +211,7 @@ export const useAppStore = create<AppState>((set, get) => {
     copyFrom: null,
     error: null,
     notice: null,
+    exportPrompt: false,
     exitHint: false,
     updateReady: false,
     applyUpdate: () => {},
@@ -211,7 +224,14 @@ export const useAppStore = create<AppState>((set, get) => {
         try {
           const status = await initializeData()
           const exercises = await loadExercises()
-          set({ exercises, ready: true, calSel: todayKey(), notice: startupNotice(status) })
+          set({
+            exercises,
+            ready: true,
+            calSel: todayKey(),
+            notice: startupNotice(status),
+            // 復元・消失の通知が出ている起動では促しを重ねない（1起動1件に絞る）。
+            exportPrompt: status.kind === 'ok' && shouldPromptExport(),
+          })
           // 起動直後にも安全ネットを最新化する（前回の書込後に失敗していた場合の再試行）。
           void refreshSafetyNet()
         } catch (e) {
@@ -230,8 +250,9 @@ export const useAppStore = create<AppState>((set, get) => {
 
     reload: async () => {
       set({ exercises: await loadExercises() })
-      // 書込のたびに localStorage 側の自動バックアップを追従させる（ARC-27）。
-      void refreshSafetyNet()
+      // localStorage 側の自動バックアップを追従させる（ARC-27）。全量シリアライズ
+      // なので保存操作ごとには走らせず、少し待ってまとめて 1 回にする。
+      scheduleSafetyNet()
     },
 
     go: (view, dir = 'in') => set({ anim: dir, view }),
@@ -245,6 +266,10 @@ export const useAppStore = create<AppState>((set, get) => {
     cancelCopyDay: () => set({ copyFrom: null }),
     clearError: () => set({ error: null }),
     clearNotice: () => set({ notice: null }),
+    dismissExportPrompt: () => {
+      snoozeExportPrompt()
+      set({ exportPrompt: false })
+    },
     dismissUpdate: () => set({ updateReady: false }),
 
     liveEx: (ex) => get().exercises.find((e) => e.id === ex.id) ?? ex,

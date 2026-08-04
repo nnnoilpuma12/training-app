@@ -56,7 +56,13 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 - **`src/data/repository.ts`** が IndexedDB アクセスの唯一の窓口。書込関数はここに集約。セットは保存時に `cleanSets()` で `{weight, reps}` のみに落とす（派生値を永続化しない）。
 - **`src/store/appStore.ts`** が単一の Zustand ストア。全アプリ状態と画面遷移を保持。書込のたびに `reload()` で全件再読込→再 assemble する（差分更新はしない）。`init()` は StrictMode 二重実行対策のため `initPromise` でガードし、起動時に persist 要求→`initializeData()`（消失検知込みの初期化）→読込を一度だけ行う。
-- **データ消失対策（ARC-27、`src/data/safety.ts`）**: IndexedDB はブラウザ都合で消え得る（エビクション・破損）ため、全データの自動バックアップと「データが存在した」マーカーを localStorage に二重化し、起動時と `reload()` のたびに `refreshSafetyNet()` で追従させる。起動時の `initializeData()`（repository.ts）は DB が空でも無条件にシードせず、痕跡があれば消失と判定してスナップショットから自動復元（`notice` バナーで通知）、復元材料が無ければ空のまま知らせる。**消失をシードデータで上書きして隠さないこと**が設計上の制約。手動エクスポート/インポートは `src/data/backup.ts`（インポート直後は設定画面で「元に戻す」可）。
+- **データ消失対策（ARC-27、`src/data/safety.ts`）**: IndexedDB はブラウザ都合で消え得る（エビクション・破損）ため、全データの自動バックアップと「データが存在した」マーカーを localStorage に二重化する。起動時の `initializeData()`（repository.ts）は DB が空でも無条件にシードせず、痕跡があれば消失と判定してスナップショットから自動復元（`notice` バナーで通知）、復元材料が無ければ空のまま知らせる。**消失をシードデータで上書きして隠さないこと**が設計上の制約。以下も同じ制約系に属する:
+  - **スナップショットを IndexedDB に置かないこと**。この仕組みは IndexedDB が失われたときのためのものなので、同じ IndexedDB に置くと本体と一緒に消えて無意味になる（localStorage である理由は容量ではなく、破損の運命を共有しないこと）。
+  - スナップショットは**生きている行だけ**を載せる（`liveOnly`）。localStorage は上限が小さく（おおむね 5MB 前後）、論理削除分まで載せると長期ユーザーで上限に届く。
+  - 書けなかったことを**無言にしない**。容量超過は `safetyNetStatus()` が `'quota'` を返し、設定画面が警告する。ローカル保存の失敗は放置すると誰にも気づかれない。
+  - localStorage と IndexedDB は**エビクションでは同時に消える**（iOS ITP・サイトデータ削除）ので二重化だけでは足りない。端末外への書き出しが独立した唯一の防御で、`shouldPromptExport()` が長期間書き出していない人にバナーで促す（初回起動では必ず false になり、ゼロ・オンボーディングを侵さない）。
+  - 安全ネットの更新は全量シリアライズなので、書込ごとではなく `scheduleSafetyNet()` でまとめる（画面が隠れるときに flush）。
+- 手動エクスポート/インポートは `src/data/backup.ts`。書き出しは直前に `verifyRoundTrip` で自分のパーサへ通してから保存する（「取れているつもり」を防ぐ）。インポートは全置換なので直前の全データを `undo` ストア（IndexedDB）に控え、**画面遷移・再起動をまたいで**「元に戻す」ことができる（控えは 14 日で失効）。
 - 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` はシェル（テーマ適用・初期ロード・共通シート・通知バナー）に専念し、画面の出し分けは `features/OverlayRoutes.tsx`（`view != null`）と `features/TabRoutes.tsx`（タブ画面 + FAB + 下部ナビ）が担う。
 - 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
 - 記録画面の内部（`src/features/record/`）: セット編集の状態（前回値プリセット・削除の楽観的更新・保存対象の決定）は `useRecordSets`、レイアウト設定（標準/カード/コンパクト）と回数のみ種目の描画は `SetList` が持つ。`RecordScreen` は画面の骨格と保存・シート制御だけを持つ。
@@ -83,7 +89,8 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 - コメント内の `FR-*` / `DM-*` / `ARC-*` / `BL-*` / `NFR-*` / `FUT-*` は要件トレーサビリティ ID（`要件定義書.md` を参照）。コードを変更したらこの紐付けコメントを尊重・更新する。
 - `DESIGN.md` は Nike 風のデザインシステム定義（色・タイポ）。UI 変更時はこのトークンに従う。
-- スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。バックアップ形式（`src/data/backup.ts`）も `schemaVersion` を持つ。
+- スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。生きたユーザーデータに対しては「変換」より「追加」に倒す（失敗したマイグレーションはその端末を起動不能にし得る）。
+- バックアップ**ファイル形式**の版は `BACKUP_FORMAT_VERSION`（`src/data/backup.ts`）で、DB の `SCHEMA_VERSION` とは**別に持つ**。同一視すると、ファイルの中身が変わらない DB 変更（ストア追加など）でも版が上がり、古いアプリが読めるはずのファイルを拒否してしまう。上げるのは `ExerciseRow` / `SessionRow` の形が変わったときだけ。
 - 「セット」型は JS 組込 `Set` との衝突回避のため `SetEntry` と命名。
 - 共通 UI 部品は `src/components/` の既存物を使う（インラインでコピペしない）: `Button`（`primary`/`secondary`/`danger`/`outline`）・`IconButton`（44px タップ領域のアイコンボタン）・`PBBadge`（自己ベスト表示）・`SessionRow`（日別の記録行）・`BottomSheet` と `ConfirmDialog`（取り消せない操作の確認）・`TopBanner`（画面上端の通知）・`RecordHeader`/`RecordFooter`。寸法・字送りは `src/theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）を参照する。
 

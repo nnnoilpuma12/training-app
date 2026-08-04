@@ -30,9 +30,12 @@ export default function App() {
     clearError,
     notice,
     clearNotice,
+    exportPrompt,
+    dismissExportPrompt,
     updateReady,
     applyUpdate,
     dismissUpdate,
+    go,
     init,
     closeAdd,
     cancelDelete,
@@ -142,7 +145,7 @@ export default function App() {
             onClose={cancelCopyDay}
             onCopy={(to) => void copyDay(to)}
           />
-          {/* バナーは同時に1つだけ出す（エラー > 復元通知 > 更新通知の優先順位）。 */}
+          {/* バナーは同時に1つだけ出す（エラー > 復元通知 > 更新通知 > 書き出し促しの優先順位）。 */}
           {error && (
             <TopBanner tk={tk} tone="danger" role="alert" message={error} onClose={clearError} />
           )}
@@ -165,6 +168,25 @@ export default function App() {
               message="新しいバージョンがあります"
               action={{ label: '更新', onClick: applyUpdate }}
               onClose={dismissUpdate}
+            />
+          )}
+          {/* 端末外への書き出し促し（ARC-27）。最も弱い通知なので他が無いときだけ。
+              閉じるとスヌーズされ、しばらく再表示しない。 */}
+          {exportPrompt && !error && !notice && !updateReady && (
+            <TopBanner
+              tk={tk}
+              tone="neutral"
+              role="status"
+              radius={8}
+              message="記録のバックアップをしばらく書き出していません"
+              action={{
+                label: '書き出す',
+                onClick: () => {
+                  dismissExportPrompt()
+                  go({ screen: 'settings' })
+                },
+              }}
+              onClose={dismissExportPrompt}
             />
           )}
           {exitHint && (

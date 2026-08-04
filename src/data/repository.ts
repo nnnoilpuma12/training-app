@@ -75,7 +75,8 @@ export async function initializeData(): Promise<StartupStatus> {
 
 /**
  * localStorage 安全ネット（マーカー＋自動バックアップ）を現在の全データで最新化する。
- * 起動時と書込のたびに fire-and-forget で呼ぶ。失敗しても本体動作を妨げない。
+ * 起動時に一度呼ぶ。書込後は scheduleSafetyNet 経由でまとめて呼ぶこと。
+ * 失敗しても本体動作を妨げない。
  */
 export async function refreshSafetyNet(): Promise<void> {
   try {
@@ -83,6 +84,56 @@ export async function refreshSafetyNet(): Promise<void> {
   } catch {
     // 安全ネットの更新失敗は致命ではない（次回の書込で再試行される）。
   }
+}
+
+/**
+ * 安全ネット更新のまとめ書き（ARC-27 / NFR-02）。
+ *
+ * 更新は「全件読込 → 全量 JSON 化 → localStorage への同期書込」で、コストが
+ * 記録の蓄積量に比例する。これを保存操作のたびに走らせると、長く使った人ほど
+ * 保存が重くなる。セット保存は連続しやすいので、少し待ってからまとめて 1 回だけ
+ * 走らせる。安全ネットは「いま失われても直前の状態に戻せる」ためのもので、
+ * 数秒の遅れは許容範囲。
+ */
+const SAFETY_NET_DEBOUNCE_MS = 5000
+
+let safetyTimer: ReturnType<typeof setTimeout> | null = null
+let flushHooked = false
+
+/**
+ * アプリが背面に回る/閉じられるときに取りこぼさないよう、待機中の更新を書き出す。
+ * pagehide 後に非同期処理が完走する保証は無いが、取りこぼしても次回起動の
+ * refreshSafetyNet() が追いつく（待ち時間ぶんの記録だけが遅れる）。
+ */
+function hookFlushOnHide(): void {
+  if (flushHooked || typeof document === 'undefined') return
+  flushHooked = true
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void flushSafetyNet()
+  })
+  window.addEventListener('pagehide', () => void flushSafetyNet())
+}
+
+/**
+ * 安全ネットの更新を予約する（書込のたびに呼ぶ。連続書込はまとめられる）。
+ * delayMs は待ち時間（既定 SAFETY_NET_DEBOUNCE_MS。テストから短縮するために開けてある）。
+ */
+export function scheduleSafetyNet(delayMs: number = SAFETY_NET_DEBOUNCE_MS): void {
+  hookFlushOnHide()
+  if (safetyTimer) clearTimeout(safetyTimer)
+  safetyTimer = setTimeout(() => {
+    safetyTimer = null
+    void refreshSafetyNet()
+  }, delayMs)
+}
+
+/** 予約済みの更新を今すぐ実行する（画面を離れるとき・テスト用）。 */
+export async function flushSafetyNet(): Promise<void> {
+  if (safetyTimer) {
+    clearTimeout(safetyTimer)
+    safetyTimer = null
+  }
+  await refreshSafetyNet()
 }
 
 export interface NewExerciseInput {

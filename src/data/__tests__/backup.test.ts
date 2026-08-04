@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseBackup, backupFileName, type BackupFile } from '../backup'
-import { SCHEMA_VERSION } from '../db'
+import { parseBackup, backupFileName, BACKUP_FORMAT_VERSION, type BackupFile } from '../backup'
+
 import type { ExerciseRow, SessionRow } from '../types'
 
 const exRow = (over: Partial<ExerciseRow> = {}): ExerciseRow => ({
@@ -29,7 +29,7 @@ const sessRow = (over: Partial<SessionRow> = {}): SessionRow => ({
 
 const validFile = (over: Partial<BackupFile> = {}): BackupFile => ({
   app: 'training-app',
-  schemaVersion: SCHEMA_VERSION,
+  schemaVersion: BACKUP_FORMAT_VERSION,
   exportedAt: '2026-06-10T00:00:00.000Z',
   exercises: [exRow()],
   sessions: [sessRow()],
@@ -47,7 +47,7 @@ describe('parseBackup (ARC-19 / FUT-05)', () => {
     const parsed = parseBackup(JSON.stringify(validFile()))
     expect(parsed.exercises).toHaveLength(1)
     expect(parsed.sessions).toHaveLength(1)
-    expect(parsed.schemaVersion).toBe(SCHEMA_VERSION)
+    expect(parsed.schemaVersion).toBe(BACKUP_FORMAT_VERSION)
   })
 
   it('JSON でないテキストは拒否する', () => {
@@ -62,7 +62,7 @@ describe('parseBackup (ARC-19 / FUT-05)', () => {
 
   it('未来の schemaVersion は拒否する（前方互換は保証しない）', () => {
     expect(() =>
-      parseBackup(JSON.stringify(validFile({ schemaVersion: SCHEMA_VERSION + 1 }))),
+      parseBackup(JSON.stringify(validFile({ schemaVersion: BACKUP_FORMAT_VERSION + 1 }))),
     ).toThrow('新しいバージョンのバックアップです。アプリを更新してから読み込んでください')
   })
 

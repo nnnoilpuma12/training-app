@@ -1,5 +1,15 @@
-import { db, SCHEMA_VERSION } from './db'
+import { db } from './db'
 import type { ExerciseRow, SessionRow } from './types'
+
+/**
+ * バックアップ**ファイル形式**の版。DB の SCHEMA_VERSION とは別に持つ。
+ *
+ * 両者を同一視すると、ファイルの中身が変わっていない DB 変更（ストア追加など）
+ * でも版が上がり、古いアプリが読めるはずのファイルを拒否してしまう。上げるのは
+ * exercises / sessions 行の形が変わったときだけ。
+ * （v2 = 種目に type を持つ形。SCHEMA_VERSION 3 の undo ストアはファイルに含めない）
+ */
+export const BACKUP_FORMAT_VERSION = 2
 
 /** エクスポート/インポートのファイル形式（データ所有の中核機能。ARC-19 / FUT-05）。 */
 export interface BackupFile {
@@ -15,7 +25,7 @@ export async function exportData(): Promise<BackupFile> {
   const [exercises, sessions] = await Promise.all([db.exercises.toArray(), db.sessions.toArray()])
   return {
     app: 'training-app',
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: BACKUP_FORMAT_VERSION,
     exportedAt: new Date().toISOString(),
     exercises,
     sessions,
@@ -52,9 +62,39 @@ function isAbort(err: unknown): boolean {
  * 3. `<a download>` フォールバック — 既定のダウンロードフォルダへ
  * 1・2 は user activation が必要なので、クリックハンドラから間を置かずに呼ぶこと。
  */
+/** 書き出し前の検証に失敗した（呼び出し側がこの文言をそのまま出せる）。 */
+export class BackupVerifyError extends Error {
+  constructor() {
+    super('書き出す内容を検証できなかったため、中止しました')
+    this.name = 'BackupVerifyError'
+  }
+}
+
+/**
+ * 書き出す内容を、自分のパーサで読み戻せるか検証する（ARC-19）。
+ * バックアップは「取れているつもり」が最も危険なので、ファイルにする前に
+ * 往復させ、件数まで一致することを確かめる。壊れていれば投げて中断する
+ * （壊れたファイルを「保存しました」と言わない）。
+ */
+export function verifyRoundTrip(json: string, data: BackupFile): void {
+  let parsed: BackupFile
+  try {
+    parsed = parseBackup(json)
+  } catch {
+    throw new BackupVerifyError()
+  }
+  if (
+    parsed.exercises.length !== data.exercises.length ||
+    parsed.sessions.length !== data.sessions.length
+  ) {
+    throw new BackupVerifyError()
+  }
+}
+
 export async function saveBackup(data: BackupFile): Promise<SaveResult> {
   const fileName = backupFileName(data)
   const json = JSON.stringify(data, null, 2)
+  verifyRoundTrip(json, data)
 
   const w = window as Partial<SaveFilePickerCapable>
   if (typeof w.showSaveFilePicker === 'function') {
@@ -135,7 +175,7 @@ export function parseBackup(text: string): BackupFile {
     throw new Error('対応していないバックアップ形式です')
   }
   const version = typeof b.schemaVersion === 'number' ? b.schemaVersion : 1
-  if (version > SCHEMA_VERSION) {
+  if (version > BACKUP_FORMAT_VERSION) {
     throw new Error('新しいバージョンのバックアップです。アプリを更新してから読み込んでください')
   }
   if (!b.exercises.every(isExerciseRow) || !b.sessions.every(isSessionRow)) {
@@ -156,4 +196,40 @@ export async function importData(data: BackupFile): Promise<void> {
     await db.exercises.bulkAdd(data.exercises)
     await db.sessions.bulkAdd(data.sessions)
   })
+}
+
+/**
+ * インポートの取り消し控え（ARC-27）。
+ *
+ * インポートは全置換なので、間違ったファイルを選ぶと全データが置き換わる。
+ * 取り消せる期間が「設定画面を開いている間だけ」では、取り返しのつかない操作の
+ * 保険としては弱いため、控えを IndexedDB に置いて画面遷移・再起動をまたいで残す。
+ * （消失対策の安全ネットとは目的が違う。こちらが守るのはユーザーの操作ミスなので、
+ * IndexedDB に置いてよい。ストレージ消失から守るのは safety.ts の役目。）
+ */
+const UNDO_ID = 'import'
+/** 控えは全データの複製なので、いつまでも持たない。 */
+const UNDO_KEEP_DAYS = 14
+
+/** インポート直前の全データを控える。失敗してもインポート自体は止めない想定。 */
+export async function saveUndoSnapshot(data: BackupFile): Promise<void> {
+  await db.undo.put({ id: UNDO_ID, savedAt: new Date().toISOString(), data })
+}
+
+/** 取り消し可能な控えを読む（無い・期限切れなら null。期限切れはその場で捨てる）。 */
+export async function readUndoSnapshot(): Promise<BackupFile | null> {
+  const row = await db.undo.get(UNDO_ID)
+  if (!row) return null
+  const age = (Date.now() - new Date(row.savedAt).getTime()) / 86400000
+  if (!(age < UNDO_KEEP_DAYS)) {
+    // NaN（不正な savedAt）もここに落ちて捨てられる。
+    await clearUndoSnapshot()
+    return null
+  }
+  return row.data
+}
+
+/** 控えを捨てる（取り消し実行後・不要になったとき）。 */
+export async function clearUndoSnapshot(): Promise<void> {
+  await db.undo.delete(UNDO_ID)
 }
