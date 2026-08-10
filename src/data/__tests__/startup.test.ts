@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { db, SCHEMA_VERSION } from '@/data/db'
+import { db } from '@/data/db'
 import { initializeData, refreshSafetyNet, addExercise, addSession } from '@/data/repository'
 import { readAutoBackup, updateSafetyNet } from '@/data/safety'
-import type { BackupFile } from '@/data/backup'
+import { BACKUP_FORMAT_VERSION, type BackupFile } from '@/data/backup'
 import type { ExerciseRow, SessionRow } from '@/data/types'
 
 // 起動時のデータ初期化（ARC-27）: 真の初回起動だけシードし、
@@ -47,7 +47,7 @@ function sessRow(id = 's1', exerciseId = 'ex1'): SessionRow {
 function backup(exercises: ExerciseRow[], sessions: SessionRow[]): BackupFile {
   return {
     app: 'training-app',
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: BACKUP_FORMAT_VERSION,
     exportedAt: '2026-07-05T10:00:00.000Z',
     exercises,
     sessions,

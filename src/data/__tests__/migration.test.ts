@@ -91,3 +91,29 @@ describe('スキーマ移行 v1→v2（DM-07）', () => {
     expect(running?.name).toBe('ランニング')
   })
 })
+
+// v3 は undo ストアを足すだけで既存行に触れない（「変換」より「追加」に倒す）。
+// v1 から一気に開いても記録データが無傷であることを、ストア追加後も保証する。
+describe('スキーマ移行 v2→v3: undo ストア追加（DM-07）', () => {
+  it('undo ストアが使えるようになる', async () => {
+    expect(db.tables.map((t) => t.name)).toContain('undo')
+    await db.undo.put({
+      id: 'import',
+      savedAt: '2026-07-05T10:00:00.000Z',
+      data: {
+        app: 'training-app',
+        schemaVersion: 2,
+        exportedAt: '2026-07-05T10:00:00.000Z',
+        exercises: [],
+        sessions: [],
+      },
+    })
+    expect((await db.undo.get('import'))?.savedAt).toBe('2026-07-05T10:00:00.000Z')
+  })
+
+  it('ストア追加で既存の記録データは失われない', async () => {
+    expect(await db.exercises.count()).toBe(2)
+    expect(await db.sessions.count()).toBe(1)
+    expect((await db.exercises.get('v1-ex-1'))?.name).toBe('スクワット')
+  })
+})
