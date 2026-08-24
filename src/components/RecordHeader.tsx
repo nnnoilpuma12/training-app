@@ -34,7 +34,7 @@ export function RecordHeader({
       style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.lineSoft}` }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        {/* 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま） */}
+        {/* 44px ヒット領域（負マージン相殺でレイアウト上の位置・寸法は変わらない） */}
         <IconButton data-nodrag label="戻る" inset="-2px -2px -2px -10px" onClick={onBack}>
           {Ic.back(tk.ink)}
         </IconButton>

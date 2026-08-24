@@ -229,7 +229,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   return (
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px 4px' }}>
-        {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+        {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は見かけの 40px のまま） */}
         <IconButton label="戻る" inset={-2} onClick={onBack}>
           {Ic.back(tk.ink, 24)}
         </IconButton>

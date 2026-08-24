@@ -12,7 +12,7 @@ interface PBBadgeProps {
 
 /**
  * 自己ベスト達成を示すバッジ（BL-06 の判定結果を出す唯一の見た目）。
- * ホーム・カレンダー・種目詳細に散っていた同一の「spark + 文言」を集約する。
+ * ホーム・カレンダー・種目詳細はいずれもこれを使う（gold を使う数少ない場所）。
  * 判定そのものは domain（sessionSetPB 等）が持ち、ここは表示だけを担う。
  */
 export function PBBadge({ tk, label = '自己ベスト', dense = false }: PBBadgeProps) {

@@ -14,8 +14,8 @@ interface SessionChipsProps {
 }
 
 /**
- * セッションの内容チップ（FR-CARDIO-03 / FR-REPS-01）。TodayLog / Detail / Calendar で
- * 重複していた表示ロジックを集約。各画面の既存見た目を保つため size / dimUnit で差を吸収する。
+ * セッションの内容チップ（FR-CARDIO-03 / FR-REPS-01）。TodayLog / Detail / Calendar は
+ * いずれもこれを使い、一覧ごとの密度差は size / dimUnit で吸収する。
  */
 export function SessionChips({ type, sess, tk, size = 'md', dimUnit = true }: SessionChipsProps) {
   const chipStyle = {

@@ -25,8 +25,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * 全幅ピル型の共通ボタン（UIデザインレビュー Phase 2-2）。
- * 各画面にコピペされていたプライマリピル（width 100% / height 48 / pill）を集約する。
+ * 全幅ピル型の共通ボタン（DESIGN.md）。アプリのボタンはすべてこれを通す
+ * （width 100% / height 48 / pill / FS.ui）。
  * 押下中は scale(0.97)（opacity 0.6 の減光はグローバル :active 規則が担う）。
  * 高さ・余白などの局所差分は style で上書きする（見た目の基準はここが正）。
  */
