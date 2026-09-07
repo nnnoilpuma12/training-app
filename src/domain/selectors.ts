@@ -76,8 +76,21 @@ export function initialSetsForDate(
 export function sessionSetPB(ex: Exercise, sess: Session): boolean {
   const t = sessionMetric(ex.type, sess.sets)
   let prior = 0
-  for (const s of ex.history) {
-    if (s.date < sess.date) prior = Math.max(prior, sessionMetric(ex.type, s.sets))
+  const targetIndex = ex.history.findIndex((s) => s.id === sess.id)
+  for (const [index, s] of ex.history.entries()) {
+    if (s.id === sess.id) continue
+
+    // 1 日に複数セッションがあるレガシーデータも、記録時点の
+    // PB として判定する。createdAt が無い旧データは history の順序にフォールバックする。
+    const isPriorDate = s.date < sess.date
+    const isPriorOnSameDate =
+      s.date === sess.date &&
+      (s.createdAt && sess.createdAt
+        ? s.createdAt < sess.createdAt
+        : targetIndex >= 0 && index < targetIndex)
+    if (isPriorDate || isPriorOnSameDate) {
+      prior = Math.max(prior, sessionMetric(ex.type, s.sets))
+    }
   }
   return t > prior + 0.001
 }

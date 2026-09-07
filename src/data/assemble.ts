@@ -3,7 +3,7 @@ import type { ExerciseRow, SessionRow } from './types'
 
 /**
  * 正規化行 → ドメインのネスト構造（Exercise{history}）へ再構成（ARC-15）。
- * 論理削除済みを除外し、history を date 昇順（古い→新しい）に整える。
+ * 論理削除済みを除外し、history を date / createdAt 昇順（古い→新しい）に整える。
  * 純粋関数なので IndexedDB なしで単体テストできる。
  */
 export function assembleExercises(exRows: ExerciseRow[], sessRows: SessionRow[]): Exercise[] {
@@ -20,7 +20,10 @@ export function assembleExercises(exRows: ExerciseRow[], sessRows: SessionRow[])
     if (ex.deletedAt) continue
     const history = (byExercise.get(ex.id) ?? [])
       .slice()
-      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      .sort((a, b) => {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1
+        return a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0
+      })
       .map((s) => ({
         id: s.id,
         date: s.date,

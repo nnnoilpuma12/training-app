@@ -112,6 +112,27 @@ describe('sessionSetPB (BL-06: 記録時点PB)', () => {
     const s3 = e.history[2]! // 52.5×8 = 66.5、prior は s2 の 69.7
     expect(sessionSetPB(e, s3)).toBe(false)
   })
+  it('同日の先行セッションも過去最高に含める', () => {
+    const e: Exercise = {
+      ...emptyEx(2.5),
+      history: [
+        {
+          id: 'same-day-high',
+          date: '2026-06-10',
+          sets: [{ weight: 60, reps: 8 }],
+          createdAt: '2026-06-10T09:00:00Z',
+        },
+        {
+          id: 'same-day-low',
+          date: '2026-06-10',
+          sets: [{ weight: 50, reps: 8 }],
+          createdAt: '2026-06-10T10:00:00Z',
+        },
+      ],
+    }
+
+    expect(sessionSetPB(e, e.history[1]!)).toBe(false)
+  })
 })
 
 describe('logForDate / workoutDates', () => {
