@@ -17,6 +17,12 @@ interface TodayLogScreenProps {
   tk: Tokens
   onOpenPicker: (date: DateKey) => void
   onOpenSettings: () => void
+  /**
+   * ヘッダー右上に設定アイコンを出すか（既定 true）。
+   * ブラウザ表示ではナビがハンバーガーメニューになり、設定はそちらが持つので
+   * 同じ位置に 2 つ並ばないよう false にする（FR-NAV-03）。
+   */
+  showSettings?: boolean
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
   onReorder: (orderedIds: string[]) => void
@@ -29,6 +35,7 @@ export function TodayLogScreen({
   tk,
   onOpenPicker,
   onOpenSettings,
+  showSettings = true,
   onEditSession,
   onAskDelete,
   onReorder,
@@ -184,11 +191,21 @@ export function TodayLogScreen({
     >
       {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
       <div style={{ position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
+        {/* 設定を出さないときも高さは保つ（ナビの出し分けで日付ページャの位置が動かないように） */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            padding: '4px 10px 0',
+            minHeight: 44,
+          }}
+        >
           {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
-          <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
-            {Ic.gear(tk.inkSoft, 22)}
-          </IconButton>
+          {showSettings && (
+            <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
+              {Ic.gear(tk.inkSoft, 22)}
+            </IconButton>
+          )}
         </div>
         <div style={{ padding: '0 18px' }}>{pager}</div>
       </div>

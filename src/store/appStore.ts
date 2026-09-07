@@ -62,6 +62,12 @@ interface AppState {
   addOpen: boolean
   /** 種目追加シートの初期種目名。種目選択の検索語を引き継ぐ（再入力の手間を省く）。 */
   addDraftName: string
+  /**
+   * ナビメニュー（ハンバーガー）の開閉。ブラウザ表示のときだけ使う（FR-NAV-03）。
+   * 他のシートと同じくストアに置く。ローカル state にすると OS バックが
+   * 「戻り先なし」と判定して終了フローへ入ってしまう（hasBackTarget が見えない）。
+   */
+  menuOpen: boolean
   /** 日コピーのコピー元日付（null ならシート非表示。FUT 日コピー）。 */
   copyFrom: DateKey | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
@@ -91,6 +97,8 @@ interface AppState {
   setCalSel: (date: DateKey) => void
   openAdd: (name?: string) => void
   closeAdd: () => void
+  openMenu: () => void
+  closeMenu: () => void
   askDelete: (ex: Exercise, sess: Session) => void
   cancelDelete: () => void
   askCopyDay: (date: DateKey) => void
@@ -208,6 +216,7 @@ export const useAppStore = create<AppState>((set, get) => {
     confirmDel: null,
     addOpen: false,
     addDraftName: '',
+    menuOpen: false,
     copyFrom: null,
     error: null,
     notice: null,
@@ -256,10 +265,12 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     go: (view, dir = 'in') => set({ anim: dir, view }),
-    setTab: (tab) => set({ tab, view: null }),
+    setTab: (tab) => set({ tab, view: null, menuOpen: false }),
     setCalSel: (date) => set({ calSel: date }),
     openAdd: (name) => set({ addOpen: true, addDraftName: name ?? '' }),
     closeAdd: () => set({ addOpen: false }),
+    openMenu: () => set({ menuOpen: true }),
+    closeMenu: () => set({ menuOpen: false }),
     askDelete: (ex, sess) => set({ confirmDel: { ex, sess } }),
     cancelDelete: () => set({ confirmDel: null }),
     askCopyDay: (date) => set({ copyFrom: date }),
@@ -304,7 +315,7 @@ export const useAppStore = create<AppState>((set, get) => {
 
     hasBackTarget: () => {
       const s = get()
-      return s.addOpen || s.confirmDel != null || s.copyFrom != null || s.view != null
+      return s.menuOpen || s.addOpen || s.confirmDel != null || s.copyFrom != null || s.view != null
     },
 
     // 戻るの単一ソース（シェブロン・OS バック・端末バックボタンが共通で呼ぶ）。
@@ -312,6 +323,7 @@ export const useAppStore = create<AppState>((set, get) => {
     goBack: () => {
       const s = get()
       // 1. 開いているシートを閉じる（同時に複数は開かない前提で 1 つだけ）。
+      if (s.menuOpen) return get().closeMenu()
       if (s.copyFrom != null) return get().cancelCopyDay()
       if (s.confirmDel != null) return get().cancelDelete()
       if (s.addOpen) return get().closeAdd()

@@ -42,6 +42,12 @@ export const Ic = {
       <path d="M5 12h14" stroke={c} strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   ),
+  /** ハンバーガーメニュー（ブラウザ表示時のナビ起動。FR-NAV-03）。 */
+  menu: (c: string, s = 24) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke={c} strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  ),
   home: (c: string, s = 24) => (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none">
       <path

@@ -76,6 +76,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
   - 安全ネットの更新は全量シリアライズなので、書込ごとではなく `scheduleSafetyNet()` でまとめる（画面が隠れるときに flush）。
 - 手動エクスポート/インポートは `src/data/backup.ts`。書き出しは直前に `verifyRoundTrip` で自分のパーサへ通してから保存する（「取れているつもり」を防ぐ）。インポートは全置換なので直前の全データを `undo` ストア（IndexedDB）に控え、**画面遷移・再起動をまたいで**「元に戻す」ことができる（控えは 14 日で失効）。
 - 画面遷移は `view: View | null` のオーバーレイ方式。`View` は `{ screen: ScreenName, ... }` オブジェクト（`ScreenName = record|save|detail|picker|settings`、付随コンテキストとして `ex`/`editSession`/`date`/`from`/`origin`/`result` を持つ）。`view` が null のときはタブ画面（`Tab = home|progress|calendar`）。`App.tsx` はシェル（テーマ適用・初期ロード・共通シート・通知バナー）に専念し、画面の出し分けは `features/OverlayRoutes.tsx`（`view != null`）と `features/TabRoutes.tsx`（タブ画面 + FAB + 下部ナビ）が担う。
+- **ナビの出し分け（FR-NAV-03）**: インストール済み PWA（スタンドアロン起動）・ネイティブでは下部ナビ（`BottomNav`）、ブラウザのタブで開いているときは右上のハンバーガー（`NavMenu`。3タブ＋設定）に切り替える。ブラウザは画面下端に自前の UI を置くため、下部ナビを重ねると二段になって誤タップと縦の圧迫を招く。判定は `src/lib/displayMode.ts`、切替は `TabRoutes`。メニューの開閉は appStore の `menuOpen` に置く（ローカル state にすると `hasBackTarget()` から見えず、OS バックが終了フローに入ってしまう）。ブラウザ表示ではホームの歯車を隠す（`TodayLogScreen` の `showSettings`）。
 - 画面とコンポーネントの対応: タブは `home → TodayLogScreen`（その日の記録一覧・並べ替え。左右スワイプで前日/翌日へ送る。未来日へは進めない。FR-HOME-01 / FR-HOME-09）/ `progress → ProgressScreen` / `calendar → CalendarScreen`。オーバーレイは `record → RecordScreen`（筋トレ／`repsOnly` の回数）または `CardioRecordScreen`（`ex.type === '有酸素'` で分岐）/ `save → SaveScreen` / `detail → DetailScreen` / `picker → PickerScreen`（種目選択。編集モードで種目設定の編集・削除も可）/ `settings → SettingsScreen`。calendar タブのみ下部固定の `CalendarActionBar`（記録追加・日コピー）を重ねる。
 - 記録画面の内部（`src/features/record/`）: セット編集の状態（前回値プリセット・削除の楽観的更新・保存対象の決定）は `useRecordSets`、レイアウト設定（標準/カード/コンパクト）と回数のみ種目の描画は `SetList` が持つ。`RecordScreen` は画面の骨格と保存・シート制御だけを持つ。
 - **日コピー**（`copyFrom`/`askCopyDay`/`copyDay`）: ある日の全記録を別日へ丸ごと複製する。リポジトリ側は `copyDaySessions()`。UI は `DayCopySheet`、種目単位の履歴コピーは `HistoryCopySheet`。
@@ -92,6 +93,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 ### 横断ヘルパー（`src/lib/`・`src/data/` の下請け）
 
 - **`src/lib/time.ts`**: 現在日時プロバイダ（FUT-02 / ARC-25）。`now()` / `todayKey()` を経由し、`new Date()` を画面から直接呼ばない。テストは `setNowProvider` / `resetNowProvider` で時刻を注入する。
+- **`src/lib/displayMode.ts`**: 表示モード判定（FR-NAV-03）。`detectDisplayMode()` は純関数、`useDisplayMode()` は `useSyncExternalStore` でメディアクエリの変化に追従する（settings.ts と同じ様式）。`display-mode` の standalone/minimal-ui/fullscreen/window-controls-overlay と旧 iOS の `navigator.standalone`、Capacitor ネイティブを「アプリ」と見なす。**判定材料が無い環境（SSR・node テスト）では `'standalone'` に倒す**（分からないときに既存レイアウトを変えない）。
 - **`src/lib/datetime.ts`**: ISO 文字列の表示整形（バックアップ日時など「いつ実行したか」用）。保存データの日付は `DateKey` のままで、ここは通さない。
 - **`src/data/common.ts`**: 永続化行の共通ヘルパー（`uuid` / `nowISO` / `cleanSets` / `cleanCardio`）。repository の書込関数から重複を集約してあり、単体テスト可能。
 - **`src/data/persist.ts`**: `navigator.storage.persist()` の要求と状態取得（ARC-20）。起動時に要求してエビクション由来の消失リスクを下げる。
@@ -122,7 +124,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。生きたユーザーデータに対しては「変換」より「追加」に倒す（失敗したマイグレーションはその端末を起動不能にし得る）。
 - バックアップ**ファイル形式**の版は `BACKUP_FORMAT_VERSION`（`src/data/backup.ts`）で、DB の `SCHEMA_VERSION` とは**別に持つ**。同一視すると、ファイルの中身が変わらない DB 変更（ストア追加など）でも版が上がり、古いアプリが読めるはずのファイルを拒否してしまう。上げるのは `ExerciseRow` / `SessionRow` の形が変わったときだけ。
 - 「セット」型は JS 組込 `Set` との衝突回避のため `SetEntry` と命名。
-- 共通 UI 部品は `src/components/` の既存物を使う（インラインでコピペしない）: `Button`（`primary`/`secondary`/`danger`/`outline`）・`IconButton`（44px タップ領域のアイコンボタン）・`PBBadge`（自己ベスト表示）・`SessionRow`（日別の記録行）・`BottomSheet` と `ConfirmDialog`（取り消せない操作の確認）・`TopBanner`（画面上端の通知）・`RecordHeader`/`RecordFooter`。寸法・字送りは `src/theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）を参照する。
+- 共通 UI 部品は `src/components/` の既存物を使う（インラインでコピペしない）: `Button`（`primary`/`secondary`/`danger`/`outline`）・`IconButton`（44px タップ領域のアイコンボタン）・`PBBadge`（自己ベスト表示）・`SessionRow`（日別の記録行）・`BottomSheet` と `ConfirmDialog`（取り消せない操作の確認）・`TopBanner`（画面上端の通知）・`NavMenu`（ブラウザ表示時のナビ）・`RecordHeader`/`RecordFooter`。寸法・字送りは `src/theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）を参照する。
 
 ## 参照ドキュメント
 
