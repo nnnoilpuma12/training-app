@@ -32,7 +32,7 @@ afterEach(() => {
 })
 
 describe('useRecordSets', () => {
-  it('新規記録は前回値をプリセットし、未操作なら全行が保存対象になる（BL-07 / FR-REC-01）', () => {
+  it('新規記録は前回値をプリセットするが、完了するまで保存対象にしない', () => {
     const prev = session('s1', '2026-07-01', [
       { weight: 60, reps: 10 },
       { weight: 60, reps: 8 },
@@ -43,14 +43,10 @@ describe('useRecordSets', () => {
       { weight: 60, reps: 10 },
       { weight: 60, reps: 8 },
     ])
-    // 前回どおり実施した場合に取りこぼさないよう、未操作でも全行を保存する。
-    expect(plain(result.current.setsToSave())).toEqual([
-      { weight: 60, reps: 10 },
-      { weight: 60, reps: 8 },
-    ])
+    expect(result.current.setsToSave()).toHaveLength(0)
   })
 
-  it('操作した行までを保存対象にし、末尾の未操作プリセット行は落とす', () => {
+  it('明示的に完了したセットだけを保存対象にする', () => {
     const prev = session('s1', '2026-07-01', [
       { weight: 60, reps: 10 },
       { weight: 60, reps: 8 },
@@ -59,11 +55,9 @@ describe('useRecordSets', () => {
     const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
 
     act(() => result.current.update(result.current.sets[1]!._k, 'weight', 65))
+    act(() => result.current.toggleCompleted(result.current.sets[1]!._k))
 
-    expect(plain(result.current.setsToSave())).toEqual([
-      { weight: 60, reps: 10 },
-      { weight: 65, reps: 8 },
-    ])
+    expect(plain(result.current.setsToSave())).toEqual([{ weight: 65, reps: 8 }])
   })
 
   it('回数は1以上の整数、重さは0以上に正規化する（FR-REC-02）', () => {
@@ -78,7 +72,7 @@ describe('useRecordSets', () => {
     expect(result.current.sets[0]!.weight).toBe(0)
   })
 
-  it('セット追加は最後の生き行を複製し、追加行は保存対象に含まれる', () => {
+  it('セット追加は最後の生き行を複製し、完了するまで保存対象に含めない', () => {
     const prev = session('s1', '2026-07-01', [{ weight: 40, reps: 12 }])
     const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
 
@@ -88,7 +82,7 @@ describe('useRecordSets', () => {
       { weight: 40, reps: 12 },
       { weight: 40, reps: 12 },
     ])
-    expect(result.current.setsToSave()).toHaveLength(2)
+    expect(result.current.setsToSave()).toHaveLength(0)
   })
 
   it('削除は即時に保存対象から外れ、折りたたみ後に配列からも消える（FR-REC-07）', () => {
@@ -99,6 +93,11 @@ describe('useRecordSets', () => {
     ])
     const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
     const k = result.current.sets[1]!._k
+
+    act(() => {
+      result.current.toggleCompleted(result.current.sets[0]!._k)
+      result.current.toggleCompleted(k)
+    })
 
     act(() => result.current.removeSet(k))
     // マークは即時（保存に紛れ込ませない）。行はアニメーションのため残る。
@@ -119,7 +118,7 @@ describe('useRecordSets', () => {
     expect(result.current.alive).toHaveLength(1)
   })
 
-  it('過去の記録からのコピーは全行を差し替え、全行が保存対象になる', () => {
+  it('過去の記録からのコピーは全行を未完了で差し替える', () => {
     const prev = session('s1', '2026-07-01', [{ weight: 60, reps: 10 }])
     const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
 
@@ -130,10 +129,7 @@ describe('useRecordSets', () => {
       ]),
     )
 
-    expect(plain(result.current.setsToSave())).toEqual([
-      { weight: 80, reps: 5 },
-      { weight: 80, reps: 4 },
-    ])
+    expect(result.current.setsToSave()).toHaveLength(0)
   })
 
   it('編集時は既存セッションの値で始まり、未操作でも全行を保存対象にする（FR-REC-09）', () => {
