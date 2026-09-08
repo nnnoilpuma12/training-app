@@ -56,7 +56,7 @@ export function Stepper({
   const editable = !!onTapNumber
 
   // タップ領域は 44px を下限にする（A11Y）。sm(40px) は当たり判定だけ広げ、
-  // 見た目の円は従来どおり dims.btn で内側の span に描く（負マージン相殺で
+  // 見た目の円は dims.btn のまま内側の span に描く（負マージン相殺で
   // レイアウト寸法は不変。md/lg は元々 44px 以上なので差し引きゼロ）。
   const hit = Math.max(dims.btn, 44)
   const btnStyle = {

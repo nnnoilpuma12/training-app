@@ -95,7 +95,7 @@ export function TodayLogScreen({
         padding: '8px 0 6px',
       }}
     >
-      {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+      {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は見かけの 40px のまま） */}
       <IconButton
         label="前の日"
         inset={-2}
@@ -185,7 +185,7 @@ export function TodayLogScreen({
       {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
       <div style={{ position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
-          {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は従来の 40px のまま） */}
+          {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は見かけの 40px のまま） */}
           <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
             {Ic.gear(tk.inkSoft, 22)}
           </IconButton>

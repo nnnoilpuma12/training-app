@@ -16,7 +16,7 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * アイコン単体のボタン（戻る・設定・削除など）。
- * 各画面にコピペされていた「44px ヒット領域＋負マージン相殺＋中央寄せ」を集約する。
+ * 「44px ヒット領域（HIT）＋負マージン相殺＋中央寄せ」を一手に引き受ける。
  * 枠線・背景・padding の除去は index.css の button リセットが担うため、
  * ここでは寸法と中央寄せだけを持つ（局所差分は style で上書きする）。
  */

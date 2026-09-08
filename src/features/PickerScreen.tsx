@@ -112,7 +112,7 @@ export function PickerScreen({
         <span style={{ flex: 1, fontSize: 15, fontWeight: 400, color: tk.ink }}>{e.name}</span>
         {editing ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            {/* ヒット領域拡張（負マージン相殺でレイアウト上は従来の 36px のまま）。
+            {/* ヒット領域拡張（負マージン相殺でレイアウト上は見かけの 36px のまま）。
                 隣の削除ボタンとの gap 4px を食い潰さないよう横は 40px 止まり。 */}
             <IconButton
               type="button"
@@ -168,7 +168,7 @@ export function PickerScreen({
     <div style={{ background: tk.bg, minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '8px 18px 14px', borderBottom: `1px solid ${tk.line}` }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {/* 44px ヒット領域（負マージン相殺でレイアウト位置・寸法は従来のまま） */}
+          {/* 44px ヒット領域（負マージン相殺でレイアウト上の位置・寸法は変わらない） */}
           <IconButton label="戻る" inset="-2px -2px -2px -10px" onClick={onBack}>
             {Ic.back(tk.ink)}
           </IconButton>

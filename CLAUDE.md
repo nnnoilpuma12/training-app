@@ -83,7 +83,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 ### 設定とテーマ（appStore とは別系統）
 
 - **`src/store/settings.ts`**: 設定は IndexedDB ではなく **localStorage** に保存。`useSyncExternalStore` ベースの独自ストア（Zustand ではない）。`darkMode: 'system'` のとき端末のカラースキームに追従。
-- **`src/theme/tokens.ts`** `makeTokens({ dark })` が `Tokens`（色・フォント）を生成し、`tk` prop として全画面に渡される。**モノクロ設計**: `makeTokens` は light/dark の固定パレットを返すだけ。フォントは Noto 固定（書体切替は視認性の都合で廃止）、旧 `settings.accent` も持たない。
+- **`src/theme/tokens.ts`** `makeTokens({ dark })` が `Tokens`（色・フォント）を生成し、`tk` prop として全画面に渡される。**モノクロ設計**: `makeTokens` は light/dark の固定パレットを返すだけ。フォントは Inter + Noto Sans JP の1系統に固定で（書体切替は提供しない。NFR-04）、アクセント色の設定も持たない。寸法・字送りは `src/theme/metrics.ts`（`SP`/`FS`/`RADIUS`/`HIT`）。
 
 ### ドメイン計算
 
@@ -118,7 +118,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 ## Conventions
 
 - コメント内の `FR-*` / `DM-*` / `ARC-*` / `BL-*` / `NFR-*` / `FUT-*` は要件トレーサビリティ ID（`要件定義書.md` を参照）。コードを変更したらこの紐付けコメントを尊重・更新する。
-- `DESIGN.md` は Nike 風のデザインシステム定義（色・タイポ）。UI 変更時はこのトークンに従う。
+- `DESIGN.md` はデザインシステムの正典（色・タイポ・寸法・コンポーネント規約・モーション・アクセシビリティ）。UI を変更するときはこのトークンと規約に従い、トークンを増やしたら `DESIGN.md` も同じコミットで更新する。
 - スキーマ破壊的変更時は `src/data/db.ts` の `SCHEMA_VERSION` を上げ `version().upgrade()` を追加する。生きたユーザーデータに対しては「変換」より「追加」に倒す（失敗したマイグレーションはその端末を起動不能にし得る）。
 - バックアップ**ファイル形式**の版は `BACKUP_FORMAT_VERSION`（`src/data/backup.ts`）で、DB の `SCHEMA_VERSION` とは**別に持つ**。同一視すると、ファイルの中身が変わらない DB 変更（ストア追加など）でも版が上がり、古いアプリが読めるはずのファイルを拒否してしまう。上げるのは `ExerciseRow` / `SessionRow` の形が変わったときだけ。
 - 「セット」型は JS 組込 `Set` との衝突回避のため `SetEntry` と命名。
@@ -128,10 +128,9 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 
 - `要件定義書.md`: 要件トレーサビリティ ID の正本。
 - `ARCHITECTURE.md`: システムアーキテクチャ図（Mermaid）。
-- `DESIGN.md`: Nike 風デザインシステム（色・タイポ）。
+- `DESIGN.md`: デザインシステムの正典（色・タイポ・寸法・コンポーネント規約）。
 - `docs/NATIVE.md`: Capacitor ネイティブ配信の手順。
 - `docs/MONETIZATION.md`: 収益化戦略（買い切りアンロック）。
 - `docs/POSITIONING.md`: ポジショニング（誰に・どんな価値で売るか。ゼロ・オンボーディングの正本）。
 - `docs/RELEASE_VALIDATION.md`: リリース前検証の優先度順リスト（リリース判断を保留するブロッカーの正本）。
-- `docs/design-review.md`: UI デザインレビューと改善計画（フェーズ別。metrics 定数化などの背景）。
 - `CONTRIBUTING.md`: 開発フロー・ブランチ運用・PR の出し方（ブランチ命名・Conventional Commits 風の日本語コミット・Squash merge）。

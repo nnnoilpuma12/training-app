@@ -20,7 +20,7 @@ interface ConfirmDialogProps {
 
 /**
  * 取り消せない操作の確認ボトムシート（記録削除・種目削除・バックアップ読み込み）。
- * 各所にコピペされていた「見出し＋説明＋danger ボタン＋キャンセル」を集約する。
+ * 「見出し＋説明＋danger ボタン＋キャンセル」という確認の型はここに一本化する。
  * 最前面（zIndex 60）に出す前提で、閉じ操作・フォーカストラップは BottomSheet が担う。
  */
 export function ConfirmDialog({

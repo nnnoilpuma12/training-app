@@ -10,7 +10,7 @@
 - **筋トレ / 有酸素の 2 種目タイプ**: 筋トレは重さ × 回数をセット単位で、有酸素は時間 × 距離を 1 本で記録。
 - **伸びの可視化**: 推定 1RM（Epley 式）・自己ベスト（PB）・推移グラフ。
 - **PWA + ネイティブ**: 同一コードを Web/PWA とネイティブ（Capacitor / iOS・Android）の 2 系統で配信。
-- **モノクロな Nike 風デザイン**: ライト / ダーク対応（`darkMode: 'system'` で端末に追従）。
+- **モノクロのデザインシステム**: 色・タイポ・寸法をトークンに集約し、ライト / ダーク対応（`darkMode: 'system'` で端末に追従）。
 
 ## 技術スタック
 
@@ -69,7 +69,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - [`CLAUDE.md`](./CLAUDE.md): アーキテクチャ・設計判断の解説
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md): システム構成図（Mermaid）
 - [`要件定義書.md`](./要件定義書.md): 要件トレーサビリティ ID（`FR-*` / `DM-*` / `ARC-*` など）の正本
-- [`DESIGN.md`](./DESIGN.md): Nike 風デザインシステム（色・タイポ）
+- [`DESIGN.md`](./DESIGN.md): デザインシステム（色・タイポ・寸法・コンポーネント規約）
 - [`docs/NATIVE.md`](./docs/NATIVE.md): Capacitor ネイティブ配信の手順
 - [`docs/MONETIZATION.md`](./docs/MONETIZATION.md): 収益化戦略
 
