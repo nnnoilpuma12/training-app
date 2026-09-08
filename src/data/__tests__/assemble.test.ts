@@ -45,6 +45,18 @@ describe('assembleExercises (正規化 → ネスト再構成)', () => {
     expect(out[0]!.history.map((s) => s.id)).toEqual(['s1', 's2', 's3'])
   })
 
+  it('同日の history を createdAt 昇順に整える', () => {
+    const out = assembleExercises(
+      [exRow('a')],
+      [
+        sessRow('late', 'a', '2026-06-01', { createdAt: '2026-06-01T11:00:00Z' }),
+        sessRow('early', 'a', '2026-06-01', { createdAt: '2026-06-01T09:00:00Z' }),
+      ],
+    )
+
+    expect(out[0]!.history.map((s) => s.id)).toEqual(['early', 'late'])
+  })
+
   it('論理削除されたセッションを除外する', () => {
     const out = assembleExercises(
       [exRow('a')],
