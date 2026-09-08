@@ -52,6 +52,7 @@ export function RecordScreen({
   const [copyOpen, setCopyOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const copyable = ex.history.some((s) => s.id !== editSession?.id)
+  const completedCount = rec.alive.filter((s) => s._completed).length
 
   // 連打による同日重複登録を防ぐため、書込完了まで再実行をブロックする（FR-REC-09）。
   const handleSave = async () => {
@@ -133,6 +134,7 @@ export function RecordScreen({
             layout={settings.recordLayout}
             repsOnly={repsOnly}
             onChange={rec.update}
+            onToggleCompleted={rec.toggleCompleted}
             onDelete={rec.removeSet}
             onTapNumber={(k, field) => setPad({ k, field })}
           />
@@ -148,7 +150,14 @@ export function RecordScreen({
         </Button>
         <div style={{ height: 4 }} />
       </div>
-      <RecordFooter tk={tk} isEdit={isEdit} busy={saving} onSave={() => void handleSave()} />
+      <RecordFooter
+        tk={tk}
+        isEdit={isEdit}
+        busy={saving}
+        disabled={completedCount === 0}
+        completedCount={completedCount}
+        onSave={() => void handleSave()}
+      />
       <NumberPad
         open={!!pad && !!padRow}
         label={padField.label}

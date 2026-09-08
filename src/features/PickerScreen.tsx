@@ -7,6 +7,7 @@ import { IconButton } from '@/components/IconButton'
 import { ExerciseDeleteSheet } from '@/components/ExerciseDeleteSheet'
 import { SectionLabel } from '@/components/SectionLabel'
 import { AddSheet, type AddExerciseInput } from '@/components/AddSheet'
+import { cardioLabel, lastSession, mdLabel, sessionBest, sessionTotalReps } from '@/domain'
 
 interface PickerScreenProps {
   exercises: Exercise[]
@@ -66,6 +67,31 @@ export function PickerScreen({
   // 検索中はフラット表示用に絞り込む。ひらがな↔カタカナを正規化して、
   // 「べんち」のような入力途中のひらがなでもカタカナ種目（ベンチプレス）にヒットさせる。
   const filtered = useMemo(() => sorted.filter((e) => matchesQuery(e, q)), [sorted, q])
+
+  // ジムで繰り返し使う種目へ最短で入れるよう、最終実施日の新しい順に最大3件を出す。
+  const recent = useMemo(
+    () =>
+      exercises
+        .filter((e) => e.history.length > 0)
+        .sort((a, b) => {
+          const byDate = lastSession(b)!.date.localeCompare(lastSession(a)!.date)
+          return byDate || a.reading.localeCompare(b.reading, 'ja')
+        })
+        .slice(0, 3),
+    [exercises],
+  )
+
+  const recentSummary = (e: Exercise) => {
+    const latest = lastSession(e)!
+    if (e.type === '有酸素') {
+      return `前回 ${mdLabel(latest.date)}${latest.cardio ? ` · ${cardioLabel(latest.cardio)}` : ''}`
+    }
+    if (e.type === '回数') {
+      return `前回 ${mdLabel(latest.date)} · 合計${sessionTotalReps(latest.sets)}回`
+    }
+    const best = sessionBest(latest.sets)
+    return `前回 ${mdLabel(latest.date)}${best ? ` · ${best.weight}kg × ${best.reps}` : ''}`
+  }
 
   // 未検索時は部位ごとにグループ化（GROUP_ORDER 順、空グループは出さない）。
   const groups = useMemo(() => {
@@ -192,6 +218,44 @@ export function PickerScreen({
 
       {/* ヘッダー以外は overflowY: auto でスクロール（オーバーレイ画面は自前でスクロール領域を持つ） */}
       <div className="app-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        {!q && recent.length > 0 && (
+          <div style={{ padding: '16px 18px 8px' }}>
+            <SectionLabel tk={tk}>最近の種目</SectionLabel>
+            <div style={{ border: `1px solid ${tk.line}`, background: tk.card }}>
+              {recent.map((e, i) => (
+                <button
+                  key={e.id}
+                  type="button"
+                  onClick={() => onPick(e)}
+                  style={{
+                    width: '100%',
+                    minHeight: 62,
+                    padding: '11px 16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    textAlign: 'left',
+                    borderTop: i ? `1px solid ${tk.lineSoft}` : 'none',
+                  }}
+                >
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span
+                      style={{ display: 'block', fontSize: 15, fontWeight: 500, color: tk.ink }}
+                    >
+                      {e.name}
+                    </span>
+                    <span
+                      style={{ display: 'block', marginTop: 4, fontSize: 12, color: tk.inkSoft }}
+                    >
+                      {recentSummary(e)}
+                    </span>
+                  </span>
+                  {Ic.chevR(tk.ghost, 16)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div style={{ padding: '16px 18px 8px' }}>
           <SectionLabel
             tk={tk}
