@@ -8,7 +8,6 @@ interface RecordFooterProps {
   /** 書込中（連打による同日重複登録を防ぐ。FR-REC-09 / FR-CARDIO-02）。 */
   busy: boolean
   disabled?: boolean
-  completedCount?: number
   onSave: () => void
 }
 
@@ -17,14 +16,7 @@ interface RecordFooterProps {
  * busy 中は無効化 + ラベル差し替え + 3ドットパルス（Button が担う）。
  * 幅・高さは常時固定でレイアウトジャンプを起こさない。
  */
-export function RecordFooter({
-  tk,
-  isEdit,
-  busy,
-  disabled,
-  completedCount,
-  onSave,
-}: RecordFooterProps) {
+export function RecordFooter({ tk, isEdit, busy, disabled, onSave }: RecordFooterProps) {
   return (
     <div
       style={{
@@ -42,15 +34,7 @@ export function RecordFooter({
         disabled={disabled}
         style={{ letterSpacing: '0.01em' }}
       >
-        {completedCount == null
-          ? isEdit
-            ? '更新する'
-            : '保存する'
-          : disabled
-            ? '完了したセットを選択'
-            : isEdit
-              ? `完了 ${completedCount}セットを更新`
-              : `完了 ${completedCount}セットを保存`}
+        {isEdit ? '更新する' : '保存する'}
       </Button>
     </div>
   )

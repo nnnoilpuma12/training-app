@@ -50,7 +50,7 @@ describe('RecordScreen（repsOnly）', () => {
     expect(screen.getAllByLabelText('減らす')).toHaveLength(3)
   })
 
-  it('完了したセットだけを保存できる', async () => {
+  it('操作なしで保存すると、既定セット全件が onSave に渡る', async () => {
     setNowProvider(() => new Date(2026, 6, 2))
     const onSave = vi.fn().mockResolvedValue(undefined)
     render(
@@ -63,14 +63,15 @@ describe('RecordScreen（repsOnly）', () => {
         onSave={onSave}
       />,
     )
-    const save = screen.getByRole('button', { name: '完了したセットを選択' })
-    expect((save as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: '1セット目を完了にする' }))
-    fireEvent.click(screen.getByRole('button', { name: '完了 1セットを保存' }))
+    fireEvent.click(screen.getByText('保存する'))
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
     // 実装内部で _k/_dirty を付与した KeyedSet を渡すため、比較対象は weight/reps のみに絞る。
     const saved = onSave.mock.calls[0]![0] as { weight: number; reps: number }[]
-    expect(saved.map(({ weight, reps }) => ({ weight, reps }))).toEqual([{ weight: 0, reps: 10 }])
+    expect(saved.map(({ weight, reps }) => ({ weight, reps }))).toEqual([
+      { weight: 0, reps: 10 },
+      { weight: 0, reps: 10 },
+      { weight: 0, reps: 10 },
+    ])
   })
 
   it('通常（筋トレ）種目では kg のステッパーが表示される', () => {
