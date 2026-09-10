@@ -55,8 +55,10 @@ npm run build         # tsc --noEmit && vite build（ビルド成立まで確認
 2. PR を作成する。**小さく保つ**（長命ブランチ・巨大 PR を避ける）。
 3. CI（`build-and-test`）が **緑**になるのを待つ。
 4. 自分で差分を最終レビューする。
-5. **Squash and merge** でマージ（1 PR = 1 コミットで `main` を直線履歴に保つ）。
-6. マージ後、ヘッドブランチは**自動削除**される。
+5. UX に影響する変更は [`docs/UX_CHANGE_HARNESS.md`](docs/UX_CHANGE_HARNESS.md) に従い、
+   Preview をスマートフォンで確認して証跡と承認を PR に残す。未確認のままマージしない。
+6. **Squash and merge** でマージ（1 PR = 1 コミットで `main` を直線履歴に保つ）。
+7. マージ後、ヘッドブランチは**自動削除**される。
 
 ## リポジトリ設定（参考・既に有効）
 

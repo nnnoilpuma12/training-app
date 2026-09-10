@@ -7,7 +7,6 @@ import { CardioRecordScreen } from '@/features/CardioRecordScreen'
 import { SaveScreen } from '@/features/SaveScreen'
 import { DetailScreen } from '@/features/DetailScreen'
 import { SettingsScreen } from '@/features/SettingsScreen'
-import { todayKey } from '@/lib/time'
 
 interface OverlayRoutesProps {
   tk: Tokens
@@ -83,7 +82,6 @@ export function OverlayRoutes({ tk, settings }: OverlayRoutesProps) {
         result={{ ...view.result, ex: liveEx(view.result.ex) }}
         tk={tk}
         onHome={goBack}
-        onNext={() => go({ screen: 'picker', date: todayKey(), origin: 'home' })}
         onDetail={(ex) => go({ screen: 'detail', ex })}
       />
     )

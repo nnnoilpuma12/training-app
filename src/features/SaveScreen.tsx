@@ -12,11 +12,10 @@ interface SaveScreenProps {
   result: SaveResult
   tk: Tokens
   onHome: () => void
-  onNext: () => void
   onDetail: (ex: Exercise) => void
 }
 
-export function SaveScreen({ result, tk, onHome, onNext, onDetail }: SaveScreenProps) {
+export function SaveScreen({ result, tk, onHome, onDetail }: SaveScreenProps) {
   const isPB = !!result.pb
 
   return (
@@ -207,19 +206,12 @@ export function SaveScreen({ result, tk, onHome, onNext, onDetail }: SaveScreenP
           paddingTop: 14,
         }}
       >
-        <Button tk={tk} onClick={onNext}>
-          {Ic.plus(tk.onAccent, 18)} 次の種目を記録
+        <Button tk={tk} variant="secondary" onClick={() => onDetail(result.ex)}>
+          {Ic.chart(tk.ink, 18)} 推移を見る
         </Button>
-        <Button tk={tk} variant="secondary" onClick={onHome}>
-          今日の記録を見る
+        <Button tk={tk} onClick={onHome}>
+          ホームに戻る
         </Button>
-        <button
-          type="button"
-          onClick={() => onDetail(result.ex)}
-          style={{ minHeight: 44, color: tk.inkSoft, fontSize: 14, fontWeight: 500 }}
-        >
-          {result.ex.name}の推移を見る
-        </button>
       </div>
     </div>
   )

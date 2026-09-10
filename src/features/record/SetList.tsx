@@ -23,7 +23,6 @@ export interface SetListProps {
   /** 回数のみ種目（重さ欄を出さず回数だけ並べる。FR-REPS-01）。 */
   repsOnly?: boolean
   onChange: (k: number, field: SetField, value: number) => void
-  onToggleCompleted: (k: number) => void
   onDelete: (k: number) => void
   onTapNumber: (k: number, field: SetField) => void
 }
@@ -64,29 +63,6 @@ export function SetList(props: SetListProps) {
     props
   const prevW = (i: number) => (prevSets && prevSets[i] ? prevSets[i].weight : null)
   const prevR = (i: number) => (prevSets && prevSets[i] ? prevSets[i].reps : null)
-
-  const completeButton = (s: KeyedSet, n: number) => (
-    <button
-      type="button"
-      data-nodrag
-      aria-label={`${n + 1}セット目を${s._completed ? '未完了に戻す' : '完了にする'}`}
-      aria-pressed={s._completed}
-      onClick={() => props.onToggleCompleted(s._k)}
-      style={{
-        width: 44,
-        height: 44,
-        flexShrink: 0,
-        borderRadius: 9999,
-        border: `1px solid ${s._completed ? tk.accent : tk.line}`,
-        background: s._completed ? tk.accent : tk.cardSoft,
-        color: s._completed ? tk.onAccent : tk.inkSoft,
-        fontSize: 18,
-        fontWeight: 600,
-      }}
-    >
-      {s._completed ? '✓' : '○'}
-    </button>
-  )
 
   /** 全レイアウト共通の行の組み立て（外枠と行番号の面倒はここで見る）。 */
   const rows = (
@@ -169,7 +145,6 @@ export function SetList(props: SetListProps) {
               {n + 1}セット目
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>{repsStepper(s, n, 'md', '回')}</div>
-            {completeButton(s, n)}
           </div>
         ))}
       </>
@@ -208,9 +183,6 @@ export function SetList(props: SetListProps) {
               </span>
               <div style={{ flex: 1 }}>{repsStepper(s, n, 'md', '回')}</div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
-              {completeButton(s, n)}
-            </div>
           </div>
         ))}
       </>
@@ -230,7 +202,7 @@ export function SetList(props: SetListProps) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '38px 1fr 1fr 44px',
+            gridTemplateColumns: '38px 1fr 1fr',
             alignItems: 'center',
             padding: '10px 12px 8px',
             fontSize: 11,
@@ -242,14 +214,13 @@ export function SetList(props: SetListProps) {
           <span>SET</span>
           <span style={{ textAlign: 'center' }}>重さ (kg)</span>
           <span style={{ textAlign: 'center' }}>回数</span>
-          <span aria-hidden="true" />
         </div>
         {rows(
           (s, n) => (
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '38px 1fr 1fr 44px',
+                gridTemplateColumns: '38px 1fr 1fr',
                 alignItems: 'center',
                 gap: 4,
                 padding: '12px 10px',
@@ -261,7 +232,6 @@ export function SetList(props: SetListProps) {
               </span>
               {weightStepper(s, n, 'sm', '')}
               {repsStepper(s, n, 'sm', '')}
-              {completeButton(s, n)}
             </div>
           ),
           () => ({ borderTop: `1px solid ${tk.lineSoft}` }),
@@ -282,15 +252,12 @@ export function SetList(props: SetListProps) {
           }}
         >
           {setNo(n, { marginBottom: 10 })}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', gap: 10 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>{weightStepper(s, n, 'md', 'kg')}</div>
-              <div
-                style={{ width: 1, background: tk.lineSoft, alignSelf: 'stretch', margin: '4px 0' }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>{repsStepper(s, n, 'md', '回')}</div>
-            </div>
-            {completeButton(s, n)}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>{weightStepper(s, n, 'md', 'kg')}</div>
+            <div
+              style={{ width: 1, background: tk.lineSoft, alignSelf: 'stretch', margin: '4px 0' }}
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>{repsStepper(s, n, 'md', '回')}</div>
           </div>
         </div>
       ))}
