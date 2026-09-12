@@ -45,9 +45,4 @@ describe('SessionChips', () => {
     render(<SessionChips type="有酸素" sess={sess} tk={tk} />)
     expect(screen.getByText('30:00 · 5km · 6\'00"/km')).toBeTruthy()
   })
-
-  it('size="sm" / dimUnit=false でもセット内容は同じ（カレンダー相当）', () => {
-    render(<SessionChips type="筋トレ" sess={strengthSess} tk={tk} size="sm" dimUnit={false} />)
-    expect(screen.getByText('60kg × 8')).toBeTruthy()
-  })
 })

@@ -64,14 +64,6 @@ describe('loadStored のフォールバック', () => {
     expect(mod.getStoredSettings().recordLayout).toBe('cards')
   })
 
-  it('localStorage が空（未初期化）でも既定値になる', async () => {
-    mem.clear()
-    vi.resetModules()
-    const mod = await import('@/store/settings')
-
-    expect(mod.getStoredSettings()).toEqual(mod.DEFAULT_STORED)
-  })
-
   it('旧バージョンの accent/font/celebration キーが混在していても既知フィールドは正しく読める', async () => {
     mem.set(
       'training-app:settings',

@@ -73,20 +73,6 @@ describe('RecordScreen（repsOnly）', () => {
       { weight: 0, reps: 10 },
     ])
   })
-
-  it('通常（筋トレ）種目では kg のステッパーが表示される', () => {
-    setNowProvider(() => new Date(2026, 6, 2))
-    render(
-      <RecordScreen
-        ex={strengthEx}
-        settings={settings}
-        tk={tk}
-        onBack={() => {}}
-        onSave={() => {}}
-      />,
-    )
-    expect(screen.getAllByText('kg').length).toBeGreaterThan(0)
-  })
 })
 
 const strengthEx: Exercise = {

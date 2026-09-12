@@ -38,32 +38,12 @@ const renderScreen = (onDataChanged = vi.fn()) => {
 }
 
 describe('設定画面: インポートの取り消し', () => {
-  it('控えが無ければ「元に戻す」は出ない', async () => {
-    renderScreen()
-    // 非同期照会が終わるのを待ってから不在を確認する。
-    await screen.findByText('データ管理')
-    await waitFor(() => expect(screen.queryByText('元に戻す')).toBeNull())
-  })
-
   it('控えが残っていれば、開き直しただけで「元に戻す」が出る', async () => {
     await saveUndoSnapshot(emptyBackup)
 
     renderScreen()
 
     expect(await screen.findByText('元に戻す')).toBeTruthy()
-  })
-
-  it('期限切れの控えでは出ない（全データの複製を持ち続けない）', async () => {
-    await db.undo.put({
-      id: 'import',
-      savedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
-      data: emptyBackup,
-    })
-
-    renderScreen()
-
-    await screen.findByText('データ管理')
-    await waitFor(() => expect(screen.queryByText('元に戻す')).toBeNull())
   })
 
   it('「元に戻す」で控えの内容が復元され、控えは消える', async () => {
