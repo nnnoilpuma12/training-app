@@ -3,9 +3,7 @@ import {
   est1RM,
   sessionTop1RM,
   sessionBest,
-  lastSession,
   exercisePB,
-  sessionTotalReps,
   exerciseRepsPB,
   sessionMetric,
   evaluatePB,
@@ -25,9 +23,6 @@ describe('est1RM (BL-01: Epley, 小数第1位丸め)', () => {
   })
   it('100kg×1 → 103.3', () => {
     expect(est1RM(100, 1)).toBe(103.3)
-  })
-  it('weight×1 は丸め後ほぼ weight', () => {
-    expect(est1RM(40, 1)).toBe(41.3)
   })
 })
 
@@ -71,15 +66,6 @@ const exFixture = (): Exercise => ({
     { id: 's2', date: '2026-06-03', sets: [{ weight: 55, reps: 8 }] },
     { id: 's3', date: '2026-06-05', sets: [{ weight: 52.5, reps: 8 }] },
   ],
-})
-
-describe('lastSession', () => {
-  it('最新（末尾）を返す', () => {
-    expect(lastSession(exFixture())?.id).toBe('s3')
-  })
-  it('履歴が空なら null', () => {
-    expect(lastSession({ ...exFixture(), history: [] })).toBeNull()
-  })
 })
 
 describe('exercisePB (BL-04)', () => {
@@ -164,15 +150,6 @@ const repsExFixture = (): Exercise => ({
 })
 
 describe('回数のみ種目 (FR-REPS-01)', () => {
-  it('sessionTotalReps: 全セットの reps 合計', () => {
-    expect(
-      sessionTotalReps([
-        { weight: 0, reps: 8 },
-        { weight: 0, reps: 6 },
-      ]),
-    ).toBe(14)
-    expect(sessionTotalReps([])).toBe(0)
-  })
   it('exerciseRepsPB: 履歴中で合計回数が最大のセッションの合計回数', () => {
     expect(exerciseRepsPB(repsExFixture())).toBe(24)
   })

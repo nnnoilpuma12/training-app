@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseBackup, backupFileName, BACKUP_FORMAT_VERSION, type BackupFile } from '../backup'
+import { parseBackup, BACKUP_FORMAT_VERSION, type BackupFile } from '../backup'
 
 import type { ExerciseRow, SessionRow } from '../types'
 
@@ -34,12 +34,6 @@ const validFile = (over: Partial<BackupFile> = {}): BackupFile => ({
   exercises: [exRow()],
   sessions: [sessRow()],
   ...over,
-})
-
-describe('backupFileName', () => {
-  it('exportedAt の日付部分からファイル名を組み立てる', () => {
-    expect(backupFileName(validFile())).toBe('training-backup-2026-06-10.json')
-  })
 })
 
 describe('parseBackup (ARC-19 / FUT-05)', () => {

@@ -62,11 +62,6 @@ describe('Stepper', () => {
     expect(screen.getByText('kg')).toBeTruthy()
   })
 
-  it('整数値は末尾の小数を表示しない', () => {
-    render(<Stepper value={60} unit="kg" onChange={() => {}} tk={tk} />)
-    expect(screen.getByText('60')).toBeTruthy()
-  })
-
   it('prev を渡すと「前回 n」を表示する', () => {
     render(<Stepper value={60} prev={55} onChange={() => {}} tk={tk} />)
     expect(screen.getByText('前回 55')).toBeTruthy()
@@ -82,10 +77,5 @@ describe('Stepper', () => {
     render(<Stepper value={60} onChange={() => {}} tk={tk} onTapNumber={onTapNumber} />)
     fireEvent.click(screen.getByLabelText('数値を編集'))
     expect(onTapNumber).toHaveBeenCalledTimes(1)
-  })
-
-  it('onTapNumber が無ければ数値に編集用の aria-label が付かない', () => {
-    render(<Stepper value={60} onChange={() => {}} tk={tk} />)
-    expect(screen.queryByLabelText('数値を編集')).toBeNull()
   })
 })

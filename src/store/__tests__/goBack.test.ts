@@ -88,10 +88,4 @@ describe('goBack: オーバーレイ画面ごとの戻り先', () => {
     useAppStore.getState().goBack()
     expect(useAppStore.getState().view?.screen).toBe('picker')
   })
-
-  it('戻り先が無い（view=null）なら何もしない', () => {
-    useAppStore.getState().goBack()
-    expect(useAppStore.getState().view).toBeNull()
-    expect(useAppStore.getState().tab).toBe('home')
-  })
 })

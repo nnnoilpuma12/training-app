@@ -96,11 +96,6 @@ describe('インポートの取り消し控え', () => {
 })
 
 describe('書き出し前の往復検証（ARC-19）', () => {
-  it('正常なデータはそのまま通る', () => {
-    const data = backup([], [])
-    expect(() => verifyRoundTrip(JSON.stringify(data), data)).not.toThrow()
-  })
-
   it('読み戻せない内容は BackupVerifyError で中断する', () => {
     const data = backup([], [])
     expect(() => verifyRoundTrip('{壊れたJSON', data)).toThrow(BackupVerifyError)

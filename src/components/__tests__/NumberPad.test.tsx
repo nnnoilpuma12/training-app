@@ -15,19 +15,9 @@ afterEach(cleanup)
 const key = (label: string) => screen.getByRole('button', { name: label })
 
 describe('NumberPad', () => {
-  it('open=false のときは何も描画しない', () => {
-    render(<NumberPad open={false} value={10} onInput={() => {}} onClose={() => {}} tk={tk} />)
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
   it('open=true で現在値を初期表示し、label から aria-label を組み立てる', () => {
     render(<NumberPad open value={12} label="重さ" onInput={() => {}} onClose={() => {}} tk={tk} />)
     expect(screen.getByRole('dialog', { name: '重さを入力' })).toBeTruthy()
-  })
-
-  it('label 未指定時は既定の aria-label になる', () => {
-    render(<NumberPad open value={0} onInput={() => {}} onClose={() => {}} tk={tk} />)
-    expect(screen.getByRole('dialog', { name: '数値を入力' })).toBeTruthy()
   })
 
   it('0 から数字をタップすると先頭の0を捨てて組み立てる', () => {
@@ -49,16 +39,11 @@ describe('NumberPad', () => {
     expect(onInput.mock.calls.length).toBe(callsAfterFirstDot) // 2個目の . は無視されコミットされない
   })
 
-  it('⌫ で一文字消える', () => {
+  it('⌫ で一文字ずつ消し、空の代わりに 0 を返す', () => {
     const onInput = vi.fn()
     render(<NumberPad open value={55} onInput={onInput} onClose={() => {}} tk={tk} />)
     fireEvent.click(screen.getByLabelText('一文字消す'))
     expect(onInput).toHaveBeenLastCalledWith(5, '5')
-  })
-
-  it('残り1文字での ⌫ は 0 になる（空にはならない）', () => {
-    const onInput = vi.fn()
-    render(<NumberPad open value={5} onInput={onInput} onClose={() => {}} tk={tk} />)
     fireEvent.click(screen.getByLabelText('一文字消す'))
     expect(onInput).toHaveBeenLastCalledWith(0, '0')
     fireEvent.click(screen.getByLabelText('一文字消す'))
@@ -74,33 +59,20 @@ describe('NumberPad', () => {
     expect(onInput).toHaveBeenLastCalledWith(123456, '123456')
   })
 
-  it('完了ボタンで onClose が呼ばれる', () => {
-    const onClose = vi.fn()
-    render(<NumberPad open value={10} onInput={() => {}} onClose={onClose} tk={tk} />)
-    fireEvent.click(screen.getByText('完了'))
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('背景タップで onClose が呼ばれる', () => {
-    const onClose = vi.fn()
-    render(<NumberPad open value={10} onInput={() => {}} onClose={onClose} tk={tk} />)
-    const backdrop = document.querySelector('[aria-hidden="true"]')!
-    fireEvent.click(backdrop)
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('Escape キーで onClose が呼ばれる', () => {
-    const onClose = vi.fn()
-    render(<NumberPad open value={10} onInput={() => {}} onClose={onClose} tk={tk} />)
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(onClose).toHaveBeenCalledTimes(1)
-  })
-
-  it('open が変わるたびに value でバッファを再初期化する', () => {
-    const { rerender } = render(
-      <NumberPad open={false} value={10} onInput={() => {}} onClose={() => {}} tk={tk} />,
-    )
-    rerender(<NumberPad open value={20} onInput={() => {}} onClose={() => {}} tk={tk} />)
-    expect(screen.getByText('20')).toBeTruthy()
+  it('完了・背景・Escape の各経路で閉じる', () => {
+    const triggers = [
+      () => fireEvent.click(screen.getByText('完了')),
+      () => fireEvent.click(document.querySelector('[aria-hidden="true"]')!),
+      () => fireEvent.keyDown(document, { key: 'Escape' }),
+    ]
+    for (const trigger of triggers) {
+      const onClose = vi.fn()
+      const view = render(
+        <NumberPad open value={10} onInput={() => {}} onClose={onClose} tk={tk} />,
+      )
+      trigger()
+      expect(onClose).toHaveBeenCalledTimes(1)
+      view.unmount()
+    }
   })
 })

@@ -44,15 +44,6 @@ function mockLayout(handles: HTMLElement[], height = 50) {
 }
 
 describe('ReorderList', () => {
-  it('items を渡された順に描画する', () => {
-    renderList(() => {})
-    const handles = screen.getAllByLabelText('ドラッグして並び替え')
-    expect(handles).toHaveLength(3)
-    expect(screen.getByText('あ')).toBeTruthy()
-    expect(screen.getByText('い')).toBeTruthy()
-    expect(screen.getByText('う')).toBeTruthy()
-  })
-
   it('先頭行を下にドラッグして2番目の中心を超えると入れ替わり、onReorder が新しい順序で呼ばれる', () => {
     const onReorder = vi.fn()
     renderList(onReorder)

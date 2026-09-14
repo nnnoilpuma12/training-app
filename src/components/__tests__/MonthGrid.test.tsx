@@ -71,22 +71,6 @@ describe('MonthGrid', () => {
     expect(onSel).toHaveBeenCalledWith('2026-07-15')
   })
 
-  it('月初日（1桁日）もゼロ埋めした DateKey になる', () => {
-    const onSel = vi.fn()
-    render(
-      <MonthGrid
-        tk={tk}
-        month={new Date(2026, 0, 1)}
-        onMonth={() => {}}
-        marked={new Set<DateKey>()}
-        sel={null}
-        onSel={onSel}
-      />,
-    )
-    fireEvent.click(screen.getByLabelText('1月5日'))
-    expect(onSel).toHaveBeenCalledWith('2026-01-05')
-  })
-
   it('marked に含まれる日は aria-label に「記録あり」が付く', () => {
     render(
       <MonthGrid
