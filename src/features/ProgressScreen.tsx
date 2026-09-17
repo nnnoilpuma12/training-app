@@ -11,6 +11,7 @@ import {
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { MiniSpark } from '@/components/MiniSpark'
+import { Button } from '@/components/Button'
 
 // 回数のみ種目の MiniSpark 用の指標。インライン関数だと毎 render で参照が変わり
 // MiniSpark の memo が効かないため、安定参照としてモジュールスコープに置く。
@@ -20,9 +21,10 @@ interface ProgressScreenProps {
   exercises: Exercise[]
   tk: Tokens
   onDetail: (ex: Exercise) => void
+  onStartRecord: () => void
 }
 
-export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps) {
+export function ProgressScreen({ exercises, tk, onDetail, onStartRecord }: ProgressScreenProps) {
   const tracked = useMemo(
     () =>
       exercises
@@ -106,7 +108,15 @@ export function ProgressScreen({ exercises, tk, onDetail }: ProgressScreenProps)
       {tracked.length === 0 && (
         <div style={{ padding: '48px 24px', textAlign: 'center', color: tk.inkSoft }}>
           <div style={{ marginBottom: 10 }}>{Ic.chart(tk.ghost, 40)}</div>
-          <div style={{ fontSize: 14 }}>まだ記録がありません</div>
+          <div style={{ fontSize: 14, fontWeight: 500, color: tk.ink }}>まだ記録がありません</div>
+          <div style={{ fontSize: 13, lineHeight: 1.6, margin: '8px auto 20px', maxWidth: 280 }}>
+            記録すると、種目ごとの伸びをここで確認できます。
+          </div>
+          <div style={{ maxWidth: 280, margin: '0 auto' }}>
+            <Button tk={tk} onClick={onStartRecord}>
+              最初の記録をつける
+            </Button>
+          </div>
         </div>
       )}
       <div style={{ height: 12 }} />

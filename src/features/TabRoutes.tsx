@@ -46,6 +46,7 @@ export function TabRoutes({ tk }: TabRoutesProps) {
         exercises={exercises}
         tk={tk}
         onDetail={(ex) => go({ screen: 'detail', ex })}
+        onStartRecord={() => go({ screen: 'picker', date: todayKey(), origin: 'home' })}
       />
     )
   } else {
