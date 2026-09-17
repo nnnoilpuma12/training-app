@@ -57,14 +57,14 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
         style={{ padding: '8px 18px 14px', flexShrink: 0, borderBottom: `1px solid ${tk.line}` }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton label="戻る" size={40} onClick={onBack} style={{ marginLeft: -8 }}>
+          <IconButton label="戻る" onClick={onBack} style={{ marginLeft: -8 }}>
             {Ic.back(tk.ink)}
           </IconButton>
           <div style={{ display: 'flex', gap: 2, marginRight: -8 }}>
-            <IconButton label="種目を編集" size={40} onClick={() => setEditOpen(true)}>
+            <IconButton label="種目を編集" onClick={() => setEditOpen(true)}>
               {Ic.edit(tk.inkSoft)}
             </IconButton>
-            <IconButton label="種目を削除" size={40} onClick={() => setConfirmDel(true)}>
+            <IconButton label="種目を削除" onClick={() => setConfirmDel(true)}>
               {Ic.del(tk.inkSoft)}
             </IconButton>
           </div>

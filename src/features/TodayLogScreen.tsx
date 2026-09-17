@@ -244,16 +244,18 @@ export function TodayLogScreen({
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
                 <button
                   onClick={() => setReorder((v) => !v)}
+                  aria-pressed={reorder}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
+                    minHeight: 44,
                     background: 'transparent',
                     border: 'none',
                     fontSize: 13,
                     fontWeight: 500,
                     color: reorder ? tk.ink : tk.inkSoft,
-                    padding: '4px 2px',
+                    padding: '0 12px',
                   }}
                 >
                   {reorder ? Ic.check(tk.ink, 16) : Ic.grip(tk.inkSoft, 16)}
