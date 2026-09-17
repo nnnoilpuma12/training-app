@@ -16,7 +16,8 @@ const ITEMS: [Tab, string, Icon][] = [
 
 export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
   return (
-    <div
+    <nav
+      aria-label="メインナビゲーション"
       style={{
         flexShrink: 0,
         display: 'flex',
@@ -31,6 +32,7 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
           <button
             key={k}
             onClick={() => onTab(k)}
+            aria-current={on ? 'page' : undefined}
             style={{
               flex: 1,
               display: 'flex',
@@ -56,6 +58,6 @@ export function BottomNav({ tab, onTab, tk }: BottomNavProps) {
           </button>
         )
       })}
-    </div>
+    </nav>
   )
 }

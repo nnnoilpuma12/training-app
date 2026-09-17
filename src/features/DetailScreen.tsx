@@ -73,11 +73,16 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
           {ex.name}
         </h1>
         {!isCardio && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+          <div
+            role="group"
+            aria-label="表示内容"
+            style={{ display: 'flex', gap: 8, marginTop: 14 }}
+          >
             {(['graph', 'history'] as const).map((k) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
+                aria-pressed={tab === k}
                 style={{
                   flex: 1,
                   height: 40,
