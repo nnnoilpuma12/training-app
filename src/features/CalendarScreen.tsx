@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
 import { workoutDates, logForDate, sessionSetPB, WEEKDAYS_JA, fromDateKey } from '@/domain'
 import type { Tokens } from '@/theme/tokens'
 import { MonthGrid } from '@/components/MonthGrid'
 import { SessionRow } from '@/components/SessionRow'
+import { todayKey } from '@/lib/time'
 
 interface CalendarScreenProps {
   exercises: Exercise[]
@@ -24,8 +25,20 @@ export function CalendarScreen({
 }: CalendarScreenProps) {
   const [sy, smo] = sel.split('-').map(Number) as [number, number, number]
   const [month, setMonth] = useState(() => new Date(sy, smo - 1, 1))
+  const today = todayKey()
   const dates = useMemo(() => workoutDates(exercises), [exercises])
   const dayRecords = useMemo(() => logForDate(exercises, sel), [exercises, sel])
+
+  // ブラウザ履歴などから選択日が変わった場合も、その月を必ず表示する。
+  useEffect(() => {
+    setMonth(new Date(sy, smo - 1, 1))
+  }, [sel, sy, smo])
+
+  const returnToToday = () => {
+    const [year, monthNumber] = today.split('-').map(Number) as [number, number, number]
+    setMonth(new Date(year, monthNumber - 1, 1))
+    onSel(today)
+  }
 
   const y = month.getFullYear()
   const m = month.getMonth()
@@ -65,7 +78,30 @@ export function CalendarScreen({
           marked={dates}
           sel={sel}
           onSel={onSel}
+          maxDate={today}
         />
+        {(sel !== today ||
+          y !== Number(today.slice(0, 4)) ||
+          m + 1 !== Number(today.slice(5, 7))) && (
+          <button
+            type="button"
+            onClick={returnToToday}
+            style={{
+              minHeight: 44,
+              minWidth: 72,
+              margin: '12px auto 0',
+              padding: '0 16px',
+              display: 'block',
+              borderRadius: 9999,
+              color: tk.ink,
+              background: tk.cardSoft,
+              fontSize: 14,
+              fontWeight: 500,
+            }}
+          >
+            今日
+          </button>
+        )}
       </div>
 
       <div style={{ padding: '16px 18px 12px' }}>

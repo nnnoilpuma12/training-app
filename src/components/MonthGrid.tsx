@@ -34,6 +34,10 @@ export function MonthGrid({
   const m = month.getMonth()
   const first = new Date(y, m, 1).getDay()
   const days = new Date(y, m + 1, 0).getDate()
+  const nextMonthKey = `${new Date(y, m + 1, 1).getFullYear()}-${String(
+    new Date(y, m + 1, 1).getMonth() + 1,
+  ).padStart(2, '0')}-01`
+  const nextMonthDisabled = maxDate !== undefined && nextMonthKey > maxDate
   const cells: (number | null)[] = []
   for (let i = 0; i < first; i++) cells.push(null)
   for (let d = 1; d <= days; d++) cells.push(d)
@@ -70,6 +74,7 @@ export function MonthGrid({
         <button
           onClick={() => onMonth(new Date(y, m + 1, 1))}
           aria-label="次の月"
+          disabled={nextMonthDisabled}
           style={{
             width: 44,
             height: 44,
@@ -77,6 +82,7 @@ export function MonthGrid({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            opacity: nextMonthDisabled ? 0.35 : 1,
           }}
         >
           {Ic.chevR(tk.inkSoft, 20)}
