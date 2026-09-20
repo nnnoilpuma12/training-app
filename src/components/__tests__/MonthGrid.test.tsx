@@ -164,4 +164,40 @@ describe('MonthGrid', () => {
     expect(next.getFullYear()).toBe(2026)
     expect(next.getMonth()).toBe(1)
   })
+
+  it('maxDate を含む月では次の月へ進めない', () => {
+    const onMonth = vi.fn()
+    render(
+      <MonthGrid
+        tk={tk}
+        month={new Date(2026, 6, 1)}
+        onMonth={onMonth}
+        marked={new Set<DateKey>()}
+        sel={null}
+        onSel={() => {}}
+        maxDate={'2026-07-02' as DateKey}
+      />,
+    )
+
+    const next = screen.getByLabelText('次の月')
+    expect(next).toHaveProperty('disabled', true)
+    fireEvent.click(next)
+    expect(onMonth).not.toHaveBeenCalled()
+  })
+
+  it('maxDate より前の月では次の月へ進める', () => {
+    render(
+      <MonthGrid
+        tk={tk}
+        month={new Date(2026, 5, 1)}
+        onMonth={() => {}}
+        marked={new Set<DateKey>()}
+        sel={null}
+        onSel={() => {}}
+        maxDate={'2026-07-02' as DateKey}
+      />,
+    )
+
+    expect(screen.getByLabelText('次の月')).toHaveProperty('disabled', false)
+  })
 })
