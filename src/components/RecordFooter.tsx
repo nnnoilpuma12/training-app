@@ -7,6 +7,8 @@ interface RecordFooterProps {
   isEdit: boolean
   /** 書込中（連打による同日重複登録を防ぐ。FR-REC-09 / FR-CARDIO-02）。 */
   busy: boolean
+  /** 筋トレ・回数種目で保存対象のセット数を表示する。有酸素では未指定。 */
+  setCount?: number
   disabled?: boolean
   onSave: () => void
 }
@@ -16,7 +18,10 @@ interface RecordFooterProps {
  * busy 中は無効化 + ラベル差し替え + 3ドットパルス（Button が担う）。
  * 幅・高さは常時固定でレイアウトジャンプを起こさない。
  */
-export function RecordFooter({ tk, isEdit, busy, disabled, onSave }: RecordFooterProps) {
+export function RecordFooter({ tk, isEdit, busy, setCount, disabled, onSave }: RecordFooterProps) {
+  const action = isEdit ? '更新' : '保存'
+  const label = setCount === undefined ? `${action}する` : `${setCount}セットを${action}`
+
   return (
     <div
       style={{
@@ -31,10 +36,11 @@ export function RecordFooter({ tk, isEdit, busy, disabled, onSave }: RecordFoote
         data-nodrag
         onClick={onSave}
         busy={busy}
+        aria-busy={busy || undefined}
         disabled={disabled}
         style={{ letterSpacing: '0.01em' }}
       >
-        {isEdit ? '更新する' : '保存する'}
+        {label}
       </Button>
     </div>
   )

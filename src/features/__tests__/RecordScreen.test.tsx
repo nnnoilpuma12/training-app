@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest'
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { RecordScreen } from '../RecordScreen'
 import { makeTokens } from '@/theme/tokens'
 import { setNowProvider, resetNowProvider } from '@/lib/time'
-import type { Exercise } from '@/domain/types'
+import type { Exercise, Session } from '@/domain/types'
 import type { Settings } from '@/store/settings'
 
 // RecordScreen の repsOnly 分岐（回数のみ種目。FR-REPS-01）。
@@ -13,6 +13,12 @@ import type { Settings } from '@/store/settings'
 // 参照しない純粋な props コンポーネントなので useAppStore のセットアップは不要。
 const tk = makeTokens({ dark: false })
 const settings: Settings = { recordLayout: 'rows', dark: false }
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.setPointerCapture) {
+    HTMLElement.prototype.setPointerCapture = () => {}
+  }
+})
 
 const repsEx: Exercise = {
   id: 'ex1',
@@ -63,7 +69,7 @@ describe('RecordScreen（repsOnly）', () => {
         onSave={onSave}
       />,
     )
-    fireEvent.click(screen.getByText('保存する'))
+    fireEvent.click(screen.getByRole('button', { name: '3セットを保存' }))
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
     // 実装内部で _k/_dirty を付与した KeyedSet を渡すため、比較対象は weight/reps のみに絞る。
     const saved = onSave.mock.calls[0]![0] as { weight: number; reps: number }[]
@@ -72,6 +78,64 @@ describe('RecordScreen（repsOnly）', () => {
       { weight: 0, reps: 10 },
       { weight: 0, reps: 10 },
     ])
+  })
+
+  it('保存対象件数を表示し、保存中は二重実行を防いで状態を伝える', async () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    let finishSave: (() => void) | undefined
+    const onSave = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishSave = resolve
+        }),
+    )
+    render(
+      <RecordScreen
+        ex={repsEx}
+        settings={settings}
+        tk={tk}
+        repsOnly
+        onBack={() => {}}
+        onSave={onSave}
+      />,
+    )
+
+    const saveButton = screen.getByRole('button', { name: '3セットを保存' })
+    fireEvent.click(saveButton)
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(saveButton.getAttribute('aria-busy')).toBe('true')
+    expect(saveButton.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(saveButton)
+    expect(onSave).toHaveBeenCalledTimes(1)
+
+    finishSave?.()
+    await vi.waitFor(() => expect(saveButton.getAttribute('aria-busy')).toBeNull())
+  })
+
+  it('編集時は既存セット数と更新操作を表示する', () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    const editSession: Session = {
+      id: 'session-1',
+      date: '2026-07-02',
+      sets: [
+        { weight: 0, reps: 8 },
+        { weight: 0, reps: 6 },
+      ],
+    }
+    render(
+      <RecordScreen
+        ex={{ ...repsEx, history: [editSession] }}
+        settings={settings}
+        tk={tk}
+        repsOnly
+        editSession={editSession}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: '2セットを更新' })).toBeTruthy()
   })
 })
 
@@ -121,5 +185,29 @@ describe('RecordScreen（記録レイアウト）', () => {
     // 1行あたり 重さ・回数の2ステッパー × 3行。
     expect(screen.getAllByLabelText('増やす')).toHaveLength(6)
     expect(screen.getByLabelText('3セット目を削除')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '3セットを保存' })).toBeTruthy()
+  })
+
+  it('2セット目まで操作すると表示件数と実際の保存件数が一致する', async () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    const onSave = vi.fn()
+    render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={settings}
+        tk={tk}
+        onBack={() => {}}
+        onSave={onSave}
+      />,
+    )
+
+    const secondRowIncrease = screen.getAllByLabelText('増やす').at(2)
+    if (!secondRowIncrease) throw new Error('2セット目の増加ボタンがありません')
+    fireEvent.pointerDown(secondRowIncrease, { pointerId: 1 })
+    fireEvent.pointerUp(secondRowIncrease, { pointerId: 1 })
+    fireEvent.click(screen.getByRole('button', { name: '2セットを保存' }))
+
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(onSave.mock.calls[0]?.[0]).toHaveLength(2)
   })
 })

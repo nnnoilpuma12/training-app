@@ -34,8 +34,8 @@ export interface RecordSets {
   removeSet: (k: number) => void
   /** 過去の記録からのコピーで全行を差し替える（全行が操作済み扱い）。 */
   replaceAll: (sets: SetEntry[]) => void
-  /** 保存対象の行を返す。 */
-  setsToSave: () => KeyedSet[]
+  /** 実際に保存する行。保存ボタンの件数表示もこの配列を参照する。 */
+  saveableSets: KeyedSet[]
 }
 
 /**
@@ -99,10 +99,8 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
 
   // 保存対象：何も触っていなければ全行（前回どおり記録）、触ったら最後に触れた行まで。
   // 末尾の未操作プリセット行だけ落とし、前回値と同値のまま実施した中間行は残す。
-  const setsToSave = () => {
-    const lastDirty = alive.reduce((m, s, i) => (s._dirty ? i : m), -1)
-    return lastDirty < 0 ? alive : alive.slice(0, lastDirty + 1)
-  }
+  const lastDirty = alive.reduce((m, s, i) => (s._dirty ? i : m), -1)
+  const saveableSets = lastDirty < 0 ? alive : alive.slice(0, lastDirty + 1)
 
   return {
     sets,
@@ -112,6 +110,6 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
     addSet,
     removeSet,
     replaceAll,
-    setsToSave,
+    saveableSets,
   }
 }
