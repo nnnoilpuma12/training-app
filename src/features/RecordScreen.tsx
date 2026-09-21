@@ -58,7 +58,7 @@ export function RecordScreen({
     if (saving) return
     setSaving(true)
     try {
-      await onSave(rec.setsToSave())
+      await onSave(rec.saveableSets)
     } finally {
       setSaving(false)
     }
@@ -148,7 +148,13 @@ export function RecordScreen({
         </Button>
         <div style={{ height: 4 }} />
       </div>
-      <RecordFooter tk={tk} isEdit={isEdit} busy={saving} onSave={() => void handleSave()} />
+      <RecordFooter
+        tk={tk}
+        isEdit={isEdit}
+        busy={saving}
+        setCount={rec.saveableSets.length}
+        onSave={() => void handleSave()}
+      />
       <NumberPad
         open={!!pad && !!padRow}
         label={padField.label}

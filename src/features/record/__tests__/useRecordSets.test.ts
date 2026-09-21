@@ -44,10 +44,11 @@ describe('useRecordSets', () => {
       { weight: 60, reps: 8 },
     ])
     // 前回どおり実施した場合に取りこぼさないよう、未操作でも全行を保存する。
-    expect(plain(result.current.setsToSave())).toEqual([
+    expect(plain(result.current.saveableSets)).toEqual([
       { weight: 60, reps: 10 },
       { weight: 60, reps: 8 },
     ])
+    expect(result.current.saveableSets).toHaveLength(2)
   })
 
   it('操作した行までを保存対象にし、末尾の未操作プリセット行は落とす', () => {
@@ -60,10 +61,11 @@ describe('useRecordSets', () => {
 
     act(() => result.current.update(result.current.sets[1]!._k, 'weight', 65))
 
-    expect(plain(result.current.setsToSave())).toEqual([
+    expect(plain(result.current.saveableSets)).toEqual([
       { weight: 60, reps: 10 },
       { weight: 65, reps: 8 },
     ])
+    expect(result.current.saveableSets).toHaveLength(2)
   })
 
   it('回数は1以上の整数、重さは0以上に正規化する（FR-REC-02）', () => {
@@ -88,7 +90,7 @@ describe('useRecordSets', () => {
       { weight: 40, reps: 12 },
       { weight: 40, reps: 12 },
     ])
-    expect(result.current.setsToSave()).toHaveLength(2)
+    expect(result.current.saveableSets).toHaveLength(2)
   })
 
   it('削除は即時に保存対象から外れ、折りたたみ後に配列からも消える（FR-REC-07）', () => {
@@ -103,7 +105,7 @@ describe('useRecordSets', () => {
     act(() => result.current.removeSet(k))
     // マークは即時（保存に紛れ込ませない）。行はアニメーションのため残る。
     expect(result.current.alive).toHaveLength(1)
-    expect(result.current.setsToSave()).toHaveLength(1)
+    expect(result.current.saveableSets).toHaveLength(1)
     expect(result.current.sets).toHaveLength(2)
 
     act(() => vi.advanceTimersByTime(REMOVE_PURGE_MS))
@@ -130,7 +132,7 @@ describe('useRecordSets', () => {
       ]),
     )
 
-    expect(plain(result.current.setsToSave())).toEqual([
+    expect(plain(result.current.saveableSets)).toEqual([
       { weight: 80, reps: 5 },
       { weight: 80, reps: 4 },
     ])
@@ -143,8 +145,8 @@ describe('useRecordSets', () => {
     ])
     const { result } = renderHook(() => useRecordSets(ex([edit]), '2026-07-08', edit))
 
-    expect(result.current.setsToSave()).toHaveLength(2)
-    expect(plain(result.current.setsToSave())).toEqual([
+    expect(result.current.saveableSets).toHaveLength(2)
+    expect(plain(result.current.saveableSets)).toEqual([
       { weight: 70, reps: 6 },
       { weight: 70, reps: 5 },
     ])
