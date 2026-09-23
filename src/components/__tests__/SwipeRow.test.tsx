@@ -30,4 +30,35 @@ describe('SwipeRow', () => {
     const btn = screen.getByRole('button', { name: 'このセットを削除' })
     expect((btn as HTMLButtonElement).disabled).toBe(true)
   })
+
+  it('左スワイプで削除した場合だけスワイプ完了を通知する', () => {
+    const onDelete = vi.fn()
+    const onSwipeDelete = vi.fn()
+    const { container } = render(
+      <SwipeRow canDelete onDelete={onDelete} onSwipeDelete={onSwipeDelete}>
+        <div>行の中身</div>
+      </SwipeRow>,
+    )
+    const draggable = container.querySelector('[style*="touch-action"]') as HTMLElement
+
+    fireEvent.pointerDown(draggable, { pointerId: 1, clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
+    fireEvent.pointerUp(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
+
+    expect(onSwipeDelete).toHaveBeenCalledOnce()
+    expect(onDelete).toHaveBeenCalledOnce()
+  })
+
+  it('削除ボタン経由ではスワイプ完了を通知しない', () => {
+    const onSwipeDelete = vi.fn()
+    render(
+      <SwipeRow canDelete onDelete={() => {}} onSwipeDelete={onSwipeDelete}>
+        <div>行の中身</div>
+      </SwipeRow>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'このセットを削除' }))
+
+    expect(onSwipeDelete).not.toHaveBeenCalled()
+  })
 })

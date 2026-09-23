@@ -32,6 +32,10 @@ export interface RecordSets {
   addSet: () => void
   /** 削除（最低1行は残す）。マークは即時、行の除去は折りたたみ後。 */
   removeSet: (k: number) => void
+  /** 直前に削除したセット。別の編集操作を行うと破棄する。 */
+  removedSet: { set: KeyedSet; index: number } | null
+  /** 直前に削除したセットを、元の位置と値で復元する。 */
+  undoRemove: () => void
   /** 過去の記録からのコピーで全行を差し替える（全行が操作済み扱い）。 */
   replaceAll: (sets: SetEntry[]) => void
   /** 実際に保存する行。保存ボタンの件数表示もこの配列を参照する。 */
@@ -52,6 +56,7 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
       _dirty: isEdit,
     })),
   )
+  const [removedSet, setRemovedSet] = useState<{ set: KeyedSet; index: number } | null>(null)
 
   // 折りたたみ待ちの purge タイマー。アンマウント時に取り消す（画面を閉じた後の
   // state 更新を避ける）。
@@ -68,17 +73,20 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
 
   // 回数は1以上の整数、重さは0以上に正規化（NumberPad の自由入力対策。FR-REC-02）。
   const update = (k: number, field: SetField, value: number) => {
+    setRemovedSet(null)
     const v = field === 'reps' ? Math.max(1, Math.round(value)) : Math.max(0, value)
     setSets((s) => s.map((x) => (x._k === k ? { ...x, [field]: v, _dirty: true } : x)))
   }
 
-  const addSet = () =>
+  const addSet = () => {
+    setRemovedSet(null)
     setSets((s) => {
       const live = s.filter((x) => !x._removed)
       // 通常は最後の生き行を複製する。生き行ゼロ（実質起きない）は 0kg×1 で補う。
       const base = live[live.length - 1] ?? { weight: 0, reps: 1 }
       return [...s, { ...base, _k: newKey(), _dirty: true }]
     })
+  }
 
   // 楽観的更新: 削除マークは即時（state が常に正）、行は折りたたみ演出のため
   // 少し残して purge。マークが立った行だけを purge するので、最低1行ガードで
@@ -86,7 +94,9 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
   const removeSet = (k: number) => {
     setSets((s) => {
       const live = s.filter((x) => !x._removed)
-      if (live.length <= 1 || !live.some((x) => x._k === k)) return s
+      const index = live.findIndex((x) => x._k === k)
+      if (live.length <= 1 || index < 0) return s
+      setRemovedSet({ set: live[index]!, index })
       return s.map((x) => (x._k === k ? { ...x, _removed: true } : x))
     })
     purgeTimers.current.push(
@@ -94,8 +104,25 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
     )
   }
 
-  const replaceAll = (next: SetEntry[]) =>
+  const undoRemove = () => {
+    if (!removedSet) return
+    const { set: removed, index } = removedSet
+    setSets((current) => {
+      // purge 前なら同じ安定キーの行を再表示する。purge 後なら元の生き行位置へ挿入する。
+      if (current.some((s) => s._k === removed._k)) {
+        return current.map((s) => (s._k === removed._k ? { ...removed, _removed: false } : s))
+      }
+      const live = current.filter((s) => !s._removed)
+      live.splice(Math.min(index, live.length), 0, { ...removed, _removed: false })
+      return live
+    })
+    setRemovedSet(null)
+  }
+
+  const replaceAll = (next: SetEntry[]) => {
+    setRemovedSet(null)
     setSets(next.map((s) => ({ ...s, _k: newKey(), _dirty: true })))
+  }
 
   // 保存対象：何も触っていなければ全行（前回どおり記録）、触ったら最後に触れた行まで。
   // 末尾の未操作プリセット行だけ落とし、前回値と同値のまま実施した中間行は残す。
@@ -109,6 +136,8 @@ export function useRecordSets(ex: Exercise, recDate: DateKey, editSession?: Sess
     update,
     addSet,
     removeSet,
+    removedSet,
+    undoRemove,
     replaceAll,
     saveableSets,
   }

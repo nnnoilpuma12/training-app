@@ -24,6 +24,8 @@ export interface SetListProps {
   repsOnly?: boolean
   onChange: (k: number, field: SetField, value: number) => void
   onDelete: (k: number) => void
+  /** 実際にスワイプで削除したことを親へ伝える（初回ヒントの終了用）。 */
+  onSwipeDelete?: () => void
   onTapNumber: (k: number, field: SetField) => void
 }
 
@@ -33,18 +35,28 @@ interface SetSwipeRowProps {
   canDelete: boolean
   removing: boolean
   onDelete: () => void
+  onSwipeDelete?: () => void
   /** SwipeRow の外側に挟む要素のスタイル（コンパクトの区切り線用）。 */
   outerStyle?: CSSProperties
   children: ReactNode
 }
 
 /** 全レイアウト共通のセット行の外枠（左スワイプ削除）。 */
-function SetSwipeRow({ n, canDelete, removing, onDelete, outerStyle, children }: SetSwipeRowProps) {
+function SetSwipeRow({
+  n,
+  canDelete,
+  removing,
+  onDelete,
+  onSwipeDelete,
+  outerStyle,
+  children,
+}: SetSwipeRowProps) {
   const row = (
     <SwipeRow
       canDelete={canDelete}
       removing={removing}
       onDelete={onDelete}
+      onSwipeDelete={onSwipeDelete}
       deleteLabel={`${n + 1}セット目を削除`}
     >
       {children}
@@ -78,6 +90,7 @@ export function SetList(props: SetListProps) {
           canDelete={aliveCount > 1}
           removing={!!s._removed}
           onDelete={() => props.onDelete(s._k)}
+          onSwipeDelete={props.onSwipeDelete}
           outerStyle={outerStyle?.(s)}
         >
           {renderBody(s, n)}

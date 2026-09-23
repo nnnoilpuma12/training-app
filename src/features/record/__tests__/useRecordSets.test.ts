@@ -166,4 +166,44 @@ describe('useRecordSets', () => {
     expect(result.current.indexOf(k0!)).toBe(0)
     expect(result.current.indexOf(k2!)).toBe(1)
   })
+
+  it('削除アニメーション完了後でも、元の位置と値へ戻せる', () => {
+    vi.useFakeTimers()
+    const prev = session('s1', '2026-07-01', [
+      { weight: 50, reps: 10 },
+      { weight: 60, reps: 8 },
+      { weight: 70, reps: 6 },
+    ])
+    const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
+
+    act(() => result.current.removeSet(result.current.sets[1]!._k))
+    act(() => vi.advanceTimersByTime(REMOVE_PURGE_MS))
+    expect(plain(result.current.alive)).toEqual([
+      { weight: 50, reps: 10 },
+      { weight: 70, reps: 6 },
+    ])
+
+    act(() => result.current.undoRemove())
+    expect(plain(result.current.alive)).toEqual([
+      { weight: 50, reps: 10 },
+      { weight: 60, reps: 8 },
+      { weight: 70, reps: 6 },
+    ])
+    expect(result.current.removedSet).toBeNull()
+  })
+
+  it('削除後に別の編集操作をすると、古い削除は取り消せない', () => {
+    const prev = session('s1', '2026-07-01', [
+      { weight: 60, reps: 10 },
+      { weight: 60, reps: 8 },
+    ])
+    const { result } = renderHook(() => useRecordSets(ex([prev]), '2026-07-08'))
+
+    act(() => result.current.removeSet(result.current.sets[1]!._k))
+    act(() => result.current.update(result.current.alive[0]!._k, 'weight', 65))
+
+    expect(result.current.removedSet).toBeNull()
+    act(() => result.current.undoRemove())
+    expect(result.current.alive).toHaveLength(1)
+  })
 })

@@ -67,3 +67,21 @@ describe('設定画面: インポートの取り消し', () => {
     await waitFor(() => expect(screen.queryByText('元に戻す')).toBeNull())
   })
 })
+
+describe('設定画面: データ保護状態', () => {
+  it('要約を先に表示し、技術情報は aria-expanded と同期して開閉する', async () => {
+    renderScreen()
+
+    expect(await screen.findByLabelText(/データ保護状態: (正常|要対応)/)).toBeTruthy()
+    const toggle = screen.getByRole('button', { name: '保存の詳細を見る' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/保存使用量:/)).toBeNull()
+
+    fireEvent.click(toggle)
+    expect(
+      screen.getByRole('button', { name: '保存の詳細を閉じる' }).getAttribute('aria-expanded'),
+    ).toBe('true')
+    expect(screen.getByText(/保存使用量:/)).toBeTruthy()
+    expect(screen.getByText(/自動バックアップ容量:/)).toBeTruthy()
+  })
+})

@@ -129,6 +129,46 @@ export function autoBackupAt(): string | null {
 /** 自動バックアップの状態。'quota' は容量等で更新が止まっている状態。 */
 export type SafetyNetStatus = 'ok' | 'quota' | 'unavailable'
 
+export interface DataProtectionSummary {
+  kind: 'ok' | 'attention'
+  label: '正常' | '要対応'
+  issues: string[]
+}
+
+/**
+ * 設定画面に出すデータ保護の要約。技術情報の取得失敗を「正常」に倒さず、
+ * 詳細を閉じたままでも問題と推奨操作が分かる文言へまとめる。
+ */
+export function summarizeDataProtection(
+  status: SafetyNetStatus,
+  persisted: boolean | null,
+): DataProtectionSummary {
+  const issues: string[] = []
+  if (status === 'quota') {
+    issues.push(
+      '端末内の自動バックアップが容量不足で止まっています。バックアップを書き出してから、不要な種目を整理してください。',
+    )
+  } else if (status === 'unavailable') {
+    issues.push(
+      '端末内の自動バックアップを利用できません。端末外へバックアップを書き出してください。',
+    )
+  }
+
+  if (persisted === false) {
+    issues.push(
+      '保存領域が保護されていません。長期間使わないとOSがデータを削除する場合があるため、バックアップの書き出しをおすすめします。',
+    )
+  } else if (persisted === null) {
+    issues.push(
+      '保存領域の保護状態を確認できません。データ保護のため、バックアップの書き出しをおすすめします。',
+    )
+  }
+
+  return issues.length
+    ? { kind: 'attention', label: '要対応', issues }
+    : { kind: 'ok', label: '正常', issues: [] }
+}
+
 /** 自動バックアップが機能しているか（設定画面の警告表示・促し判定に使う）。 */
 export function safetyNetStatus(): SafetyNetStatus {
   const ls = storage()
