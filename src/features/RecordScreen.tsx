@@ -14,6 +14,24 @@ import { CopyFromHistoryButton } from '@/components/CopyFromHistoryButton'
 import { SetList } from './record/SetList'
 import { useRecordSets, type SetField } from './record/useRecordSets'
 
+const SWIPE_HINT_KEY = 'training-app:swipe-delete-hint-seen'
+
+function hasSeenSwipeHint(): boolean {
+  try {
+    return localStorage.getItem(SWIPE_HINT_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberSwipeHint(): void {
+  try {
+    localStorage.setItem(SWIPE_HINT_KEY, '1')
+  } catch {
+    // ヒントの保存失敗は記録操作を妨げない。次回も表示されるだけに留める。
+  }
+}
+
 interface RecordScreenProps {
   ex: Exercise
   settings: Settings
@@ -51,6 +69,7 @@ export function RecordScreen({
   const [pad, setPad] = useState<PadTarget>(null)
   const [copyOpen, setCopyOpen] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [swipeHintSeen, setSwipeHintSeen] = useState(hasSeenSwipeHint)
   const copyable = ex.history.some((s) => s.id !== editSession?.id)
 
   // 連打による同日重複登録を防ぐため、書込完了まで再実行をブロックする（FR-REC-09）。
@@ -122,6 +141,20 @@ export function RecordScreen({
             style={{ marginBottom: 10 }}
           />
         )}
+        {!swipeHintSeen && rec.alive.length > 1 && (
+          <div
+            role="note"
+            style={{
+              color: tk.inkSoft,
+              fontSize: 12,
+              lineHeight: '20px',
+              margin: '0 0 6px',
+              textAlign: 'right',
+            }}
+          >
+            ← 左へスワイプで削除
+          </div>
+        )}
         <div style={{ borderTop: `1px solid ${tk.line}` }}>
           <SetList
             sets={rec.sets}
@@ -134,9 +167,40 @@ export function RecordScreen({
             repsOnly={repsOnly}
             onChange={rec.update}
             onDelete={rec.removeSet}
+            onSwipeDelete={() => {
+              rememberSwipeHint()
+              setSwipeHintSeen(true)
+            }}
             onTapNumber={(k, field) => setPad({ k, field })}
           />
         </div>
+        {rec.removedSet && (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              minHeight: 44,
+              marginTop: 10,
+              padding: '0 12px',
+              background: tk.cardSoft,
+              color: tk.inkSoft,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              fontSize: 13,
+            }}
+          >
+            <span>{rec.removedSet.index + 1}セット目を削除しました</span>
+            <button
+              type="button"
+              onClick={rec.undoRemove}
+              style={{ minHeight: 44, padding: '0 4px', color: tk.ink, fontWeight: 600 }}
+            >
+              元に戻す
+            </button>
+          </div>
+        )}
         <Button
           tk={tk}
           variant="outline"

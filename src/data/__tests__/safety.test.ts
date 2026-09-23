@@ -10,6 +10,7 @@ import {
   snapshotBytes,
   shouldPromptExport,
   snoozeExportPrompt,
+  summarizeDataProtection,
 } from '@/data/safety'
 
 import { BACKUP_FORMAT_VERSION, type BackupFile } from '@/data/backup'
@@ -286,5 +287,27 @@ describe('safety: 書き出し促し（shouldPromptExport）', () => {
     updateSafetyNet(backup([exRow()], [sessRow()]))
 
     expect(shouldPromptExport(at('2026-10-20T00:00:00.000Z'))).toBe(true)
+  })
+})
+
+describe('safety: データ保護状態の要約', () => {
+  it('自動バックアップと保存領域保護が有効な場合だけ正常になる', () => {
+    expect(summarizeDataProtection('ok', true)).toEqual({
+      kind: 'ok',
+      label: '正常',
+      issues: [],
+    })
+  })
+
+  it.each([
+    ['quota', true, '容量不足'],
+    ['unavailable', true, '利用できません'],
+    ['ok', false, '保護されていません'],
+    ['ok', null, '確認できません'],
+  ] as const)('%s / persisted=%s は要対応として理由を返す', (status, persisted, reason) => {
+    const summary = summarizeDataProtection(status, persisted)
+    expect(summary.kind).toBe('attention')
+    expect(summary.label).toBe('要対応')
+    expect(summary.issues.join(' ')).toContain(reason)
   })
 })

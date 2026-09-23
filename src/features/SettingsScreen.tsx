@@ -22,6 +22,7 @@ import {
   noteExport,
   safetyNetStatus,
   snapshotBytes,
+  summarizeDataProtection,
 } from '@/data/safety'
 import { isStoragePersisted, storageUsage, type StorageUsage } from '@/data/persist'
 import { formatDateTime } from '@/lib/datetime'
@@ -64,8 +65,11 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
   // インポートで置き換える前のデータ（IndexedDB に控えるので画面遷移・再起動をまたいで戻せる）。
   const [undoAvailable, setUndoAvailable] = useState(false)
   const [usage, setUsage] = useState<StorageUsage | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const netStatus = safetyNetStatus()
   const snapBytes = snapshotBytes()
+  const protection = summarizeDataProtection(netStatus, persisted)
+  const automaticBackupAt = autoBackupAt()
 
   useEffect(() => {
     let alive = true
@@ -274,35 +278,60 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
         <div style={{ fontSize: 13, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 12 }}>
           記録はこの端末に保存されます。機種変更や万一に備え、ときどき書き出しておきましょう。
         </div>
-        {/* データ消失対策の状態（ARC-20 / ARC-27）。サポート時の切り分けにも使う。
-            ローカル保存の失敗は誰にも気づかれないので、状態を必ず見える所に出す。 */}
-        <div style={{ fontSize: 12, color: tk.inkSoft, lineHeight: 1.9, marginBottom: 16 }}>
-          <div style={{ color: netStatus === 'ok' ? tk.inkSoft : tk.danger }}>
-            端末内の自動バックアップ:{' '}
-            {netStatus === 'quota'
-              ? '容量が足りず更新が止まっています。書き出してから、不要な種目を整理してください'
-              : netStatus === 'unavailable'
-                ? 'この環境では利用できません（書き出しをおすすめします）'
-                : (formatDateTime(autoBackupAt(), { withYear: true }) ?? 'まだありません')}
-            {netStatus === 'ok' && snapBytes != null && `（${formatBytes(snapBytes)}）`}
+        {/* 問題は折りたたみの外に置き、詳細を開かなくても必要な操作が分かるようにする。 */}
+        <div
+          aria-label={`データ保護状態: ${protection.label}`}
+          style={{
+            border: `1px solid ${protection.kind === 'ok' ? tk.line : tk.danger}`,
+            background: tk.cardSoft,
+            padding: '14px 14px 12px',
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: tk.ink }}>データ保護</span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                color: protection.kind === 'ok' ? tk.ink : tk.onDanger,
+                background: protection.kind === 'ok' ? tk.lineSoft : tk.danger,
+                padding: '3px 8px',
+                borderRadius: 9999,
+              }}
+            >
+              {protection.label}
+            </span>
           </div>
-          <div>
-            最後の書き出し:{' '}
-            {formatDateTime(exportedAt, { withYear: true }) ?? 'まだ書き出していません'}
-          </div>
-          {usage && (
-            <div>
-              保存領域の使用量: {formatBytes(usage.usage)}
-              {usage.quota > 0 && ` / ${formatBytes(usage.quota)}`}
+          <dl
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'auto minmax(0, 1fr)',
+              gap: '6px 10px',
+              margin: 0,
+              fontSize: 12,
+              lineHeight: 1.55,
+              color: tk.inkSoft,
+            }}
+          >
+            <dt>自動バックアップ</dt>
+            <dd style={{ margin: 0, color: tk.ink, fontVariantNumeric: 'tabular-nums' }}>
+              {formatDateTime(automaticBackupAt, { withYear: true }) ?? 'まだありません'}
+            </dd>
+            <dt>最後の書き出し</dt>
+            <dd style={{ margin: 0, color: tk.ink, fontVariantNumeric: 'tabular-nums' }}>
+              {formatDateTime(exportedAt, { withYear: true }) ?? 'まだありません'}
+            </dd>
+          </dl>
+          {protection.issues.map((issue) => (
+            <div
+              key={issue}
+              role="alert"
+              style={{ marginTop: 10, color: tk.danger, fontSize: 12, lineHeight: 1.6 }}
+            >
+              {issue}
             </div>
-          )}
-          {persisted != null && (
-            <div style={{ color: persisted ? tk.inkSoft : tk.danger }}>
-              {persisted
-                ? '保存領域の保護: 有効'
-                : '保存領域の保護: 未確保（長く使わないとOSがデータを削除することがあります。バックアップの書き出しをおすすめします）'}
-            </div>
-          )}
+          ))}
         </div>
         {dataBtn(Ic.download(tk.ink, 20), 'バックアップを書き出す', handleExport)}
         {dataBtn(Ic.upload(tk.ink, 20), 'バックアップから読み込む', () => fileRef.current?.click())}
@@ -313,6 +342,49 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
           onChange={handleFile}
           style={{ display: 'none' }}
         />
+
+        <button
+          type="button"
+          aria-expanded={detailsOpen}
+          aria-controls="storage-details"
+          onClick={() => setDetailsOpen((open) => !open)}
+          style={{
+            width: '100%',
+            minHeight: 44,
+            marginTop: 2,
+            textAlign: 'left',
+            color: tk.inkSoft,
+            fontSize: 13,
+            fontWeight: 500,
+          }}
+        >
+          {detailsOpen ? '保存の詳細を閉じる' : '保存の詳細を見る'}
+        </button>
+        {detailsOpen && (
+          <div
+            id="storage-details"
+            style={{
+              padding: '10px 12px',
+              marginBottom: 8,
+              background: tk.cardSoft,
+              color: tk.inkSoft,
+              fontSize: 12,
+              lineHeight: 1.8,
+            }}
+          >
+            <div>保存使用量: {usage ? formatBytes(usage.usage) : '取得できません'}</div>
+            <div>
+              保存割当量: {usage && usage.quota > 0 ? formatBytes(usage.quota) : '取得できません'}
+            </div>
+            <div>
+              保存領域の保護:{' '}
+              {persisted === true ? '有効' : persisted === false ? '未確保' : '確認できません'}
+            </div>
+            <div>
+              自動バックアップ容量: {snapBytes == null ? 'まだありません' : formatBytes(snapBytes)}
+            </div>
+          </div>
+        )}
 
         {status && (
           <div

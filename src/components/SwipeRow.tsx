@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { DANGER } from '@/theme/tokens'
 import { Ic } from './icons'
@@ -11,6 +11,8 @@ interface SwipeRowProps {
   deleteLabel?: string
   /** 親が削除マーク済みの行（折りたたみアニメーション表示中）。 */
   removing?: boolean
+  /** スワイプ閾値を越えて削除したときだけ呼ぶ（操作ヒントの既読化用）。 */
+  onSwipeDelete?: () => void
 }
 
 /** 背面の削除ボタンの幅。スワイプ時の Ic.del 表示位置（右 26px + アイコン 22px）を
@@ -30,16 +32,26 @@ export function SwipeRow({
   onDelete,
   deleteLabel,
   removing = false,
+  onSwipeDelete,
 }: SwipeRowProps) {
   const [tx, setTx] = useState(0)
   // キーボードで背面の削除ボタンにフォーカスしている間、行をずらして露出させる。
   const [kbReveal, setKbReveal] = useState(false)
-  const st = useRef({ x: 0, y: 0, drag: false, decided: false })
+  const st = useRef({ x: 0, y: 0, tx: 0, drag: false, decided: false })
+
+  // 削除ボタンにフォーカスしたまま削除した場合も、取り消し後の行を露出位置に残さない。
+  useEffect(() => {
+    if (!removing) return
+    setTx(0)
+    setKbReveal(false)
+    st.current.tx = 0
+    st.current.drag = false
+  }, [removing])
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!canDelete || removing) return
     if ((e.target as HTMLElement).closest('[data-nodrag]')) return
-    st.current = { x: e.clientX, y: e.clientY, drag: false, decided: false }
+    st.current = { x: e.clientX, y: e.clientY, tx: 0, drag: false, decided: false }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -53,12 +65,21 @@ export function SwipeRow({
     }
     if (st.current.drag) {
       e.preventDefault()
-      setTx(Math.max(-104, Math.min(0, dx)))
+      const nextTx = Math.max(-104, Math.min(0, dx))
+      st.current.tx = nextTx
+      setTx(nextTx)
     }
   }
   const up = () => {
-    if (tx < -52) onDelete()
-    else setTx(0)
+    if (st.current.tx < -52) {
+      // 取り消しで同じ行が復帰しても削除位置に残らないよう、内部位置を先に戻す。
+      setTx(0)
+      onSwipeDelete?.()
+      onDelete()
+    } else {
+      setTx(0)
+    }
+    st.current.tx = 0
     st.current.drag = false
   }
 

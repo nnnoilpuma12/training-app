@@ -31,6 +31,7 @@ const repsEx: Exercise = {
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   resetNowProvider()
 })
 
@@ -209,5 +210,62 @@ describe('RecordScreen（記録レイアウト）', () => {
 
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
     expect(onSave.mock.calls[0]?.[0]).toHaveLength(2)
+  })
+
+  it('削除可能なときだけ初回ヒントを表示し、削除を1タップで元に戻せる', async () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={settings}
+        tk={tk}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+
+    expect(screen.getByText('← 左へスワイプで削除')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '2セット目を削除' }))
+    expect(screen.getByText('2セット目を削除しました')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '2セットを保存' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '元に戻す' }))
+    await vi.waitFor(() => {
+      expect(screen.queryByText('2セット目を削除しました')).toBeNull()
+      expect(screen.getByRole('button', { name: '3セットを保存' })).toBeTruthy()
+    })
+  })
+
+  it('実際に左スワイプで削除すると、初回ヒントを以後表示しない', () => {
+    setNowProvider(() => new Date(2026, 6, 2))
+    const { unmount } = render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={settings}
+        tk={tk}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+    const setLabel = screen.getByText('1セット目')
+    const draggable = setLabel.parentElement?.parentElement
+    if (!draggable) throw new Error('スワイプ対象がありません')
+
+    fireEvent.pointerDown(draggable, { pointerId: 1, clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
+    fireEvent.pointerUp(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
+
+    expect(screen.queryByText('← 左へスワイプで削除')).toBeNull()
+    unmount()
+    render(
+      <RecordScreen
+        ex={strengthEx}
+        settings={settings}
+        tk={tk}
+        onBack={() => {}}
+        onSave={() => {}}
+      />,
+    )
+    expect(screen.queryByText('← 左へスワイプで削除')).toBeNull()
   })
 })
