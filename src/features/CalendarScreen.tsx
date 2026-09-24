@@ -86,22 +86,9 @@ export function CalendarScreen({
   return (
     <div style={{ background: tk.bg, minHeight: '100%' }}>
       <header className="history-header" style={{ padding: '22px 18px 12px' }}>
+        <h1 style={{ margin: 0, fontSize: FS.screen, fontWeight: 600 }}>履歴</h1>
         <div
-          style={{
-            fontSize: FS.micro,
-            fontFamily: tk.mono,
-            color: tk.accent,
-            letterSpacing: '.1em',
-          }}
-        >
-          TRAINING COMMITS
-        </div>
-        <h1 style={{ margin: '4px 0', fontSize: FS.screen, fontWeight: 600 }}>履歴</h1>
-        <div className="history-subtitle" style={{ color: tk.inkSoft, fontSize: FS.body }}>
-          身体にも、コミットを。
-        </div>
-        <div
-          style={{ display: 'flex', gap: SP.section, margin: '20px 0 12px' }}
+          style={{ display: 'flex', gap: SP.section, margin: '16px 0 12px' }}
           className="history-stats"
           aria-label="表示期間の実績"
         >
@@ -115,7 +102,7 @@ export function CalendarScreen({
             <strong style={{ fontFamily: tk.mono, fontSize: FS.display, fontWeight: 500 }}>
               {summary.commits}
             </strong>
-            <div style={{ color: tk.inkSoft, fontSize: FS.caption }}>コミット</div>
+            <div style={{ color: tk.inkSoft, fontSize: FS.caption }}>種目数</div>
           </div>
         </div>
         <div role="group" aria-label="履歴の表示" style={{ display: 'flex', gap: SP.sm }}>
@@ -133,7 +120,7 @@ export function CalendarScreen({
                 border: `1px solid ${mode === value ? tk.accent : tk.lineSoft}`,
               }}
             >
-              {value === 'grass' ? '草' : '月'}
+              {value === 'grass' ? 'マップ' : '月'}
             </button>
           ))}
         </div>
@@ -210,11 +197,6 @@ export function CalendarScreen({
               onSelect={selectDay}
               tk={tk}
             />
-            {days.size === 0 && (
-              <p style={{ color: tk.inkSoft, fontSize: FS.body, lineHeight: 1.7, marginBottom: 0 }}>
-                最初の記録から、積み重ねが見えるようになります。
-              </p>
-            )}
           </>
         ) : (
           <>
@@ -228,7 +210,7 @@ export function CalendarScreen({
               maxDate={today}
             />
             <p style={{ fontSize: FS.caption, color: tk.inkSoft, marginBottom: 0 }}>
-              {month.getMonth() + 1}月は {summary.activeDays}日 トレーニングしました
+              {month.getMonth() + 1}月 · 実施{summary.activeDays}日
             </p>
           </>
         )}
@@ -277,7 +259,7 @@ export function CalendarScreen({
         >
           {sel.replaceAll('-', '/')}（{WEEKDAYS_JA[fromDateKey(sel).getDay()]}）の記録
           <div style={{ fontFamily: tk.mono, color: tk.accent, marginTop: 4 }}>
-            {days.get(sel) ?? 0} コミット
+            {days.get(sel) ?? 0}種目
           </div>
           {dayRecords.length > 0 && <span style={{ fontSize: FS.caption }}>タップで編集</span>}
         </div>

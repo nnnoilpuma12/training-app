@@ -114,7 +114,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
                         disabled={outside || future}
                         tabIndex={date === focusDate ? 0 : -1}
                         aria-hidden={outside || undefined}
-                        aria-label={`${date.replaceAll('-', '/')}、${future ? '未来日' : `${count}コミット`}${date === today ? '、今日' : ''}`}
+                        aria-label={`${date.replaceAll('-', '/')}、${future ? '未来日' : `${count}種目`}${date === today ? '、今日' : ''}`}
                         aria-pressed={date === selected}
                         onClick={() => onSelect(date)}
                         onKeyDown={(event) => navigate(event, date)}
@@ -191,7 +191,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
         ))}
       </div>
       <p style={{ fontSize: FS.caption, color: tk.inkSoft, margin: '10px 0 0' }}>
-        {mdLabel(start)}〜{mdLabel(last)} · 1日1種目で1コミット
+        {mdLabel(start)}〜{mdLabel(last)}
       </p>
     </section>
   )

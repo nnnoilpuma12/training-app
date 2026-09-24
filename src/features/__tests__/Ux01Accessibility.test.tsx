@@ -72,14 +72,14 @@ describe('UX-01 ナビゲーションのアクセシビリティ', () => {
 })
 
 describe('UX-01 推移の空状態', () => {
-  it('記録がない場合だけ説明と記録開始ボタンを表示する', () => {
+  it('記録がない場合だけ状態と記録開始ボタンを表示する', () => {
     const onStartRecord = vi.fn()
     const { rerender } = render(
       <ProgressScreen exercises={[]} tk={tk} onDetail={() => {}} onStartRecord={onStartRecord} />,
     )
 
-    expect(screen.getByText('記録すると、種目ごとの伸びをここで確認できます。')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: '最初の記録をつける' }))
+    expect(screen.getByText('記録はありません')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '記録を始める' }))
     expect(onStartRecord).toHaveBeenCalledOnce()
 
     rerender(
@@ -95,7 +95,7 @@ describe('UX-01 推移の空状態', () => {
         onStartRecord={onStartRecord}
       />,
     )
-    expect(screen.queryByRole('button', { name: '最初の記録をつける' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '記録を始める' })).toBeNull()
   })
 
   it('空状態のボタンから今日を対象に種目選択画面へ進む', () => {
@@ -103,7 +103,7 @@ describe('UX-01 推移の空状態', () => {
     useAppStore.setState({ exercises: [], tab: 'progress', view: null })
     render(<TabRoutes tk={tk} />)
 
-    fireEvent.click(screen.getByRole('button', { name: '最初の記録をつける' }))
+    fireEvent.click(screen.getByRole('button', { name: '記録を始める' }))
 
     expect(useAppStore.getState().view).toEqual({
       screen: 'picker',

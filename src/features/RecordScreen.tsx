@@ -102,38 +102,27 @@ export function RecordScreen({
         isEdit={isEdit}
         onBack={onBack}
         subtitle={
-          <div
-            style={{
-              marginTop: 6,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              fontSize: 13,
-              color: tk.inkSoft,
-              fontWeight: 400,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {prevSession ? (
-              <>
-                <span>前回 {mdLabel(prevSession.date)}</span>
-                <span style={{ width: 2, height: 2, borderRadius: 9999, background: tk.ghost }} />
-                <span>{prevSession.sets.length}セット</span>
-              </>
-            ) : (
-              <span>はじめての種目です</span>
-            )}
-          </div>
+          prevSession ? (
+            <div
+              style={{
+                marginTop: 6,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                fontSize: 13,
+                color: tk.inkSoft,
+                fontWeight: 400,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>前回 {mdLabel(prevSession.date)}</span>
+              <span style={{ width: 2, height: 2, borderRadius: 9999, background: tk.ghost }} />
+              <span>{prevSession.sets.length}セット</span>
+            </div>
+          ) : null
         }
       />
-      <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0 18px 8px' }}>
-        <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, margin: '12px 0 10px' }}>
-          {isEdit
-            ? 'この日に記録した数値を修正できます。'
-            : prevSession
-              ? '前回の数値が入っています。伸びたぶんだけ＋を押してください。'
-              : '数値を入力して保存しましょう。'}
-        </div>
+      <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 18px 8px' }}>
         {copyable && (
           <CopyFromHistoryButton
             tk={tk}

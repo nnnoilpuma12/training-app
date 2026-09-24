@@ -47,7 +47,7 @@ export function WeeklyActivity({
           {start === weekStart(today) ? '今週' : 'この週'}は{' '}
           <strong style={{ color: tk.ink, fontFamily: tk.mono }}>{summary.activeDays}日</strong>
           <div style={{ fontFamily: tk.mono, color: tk.accent, marginTop: 2 }}>
-            {summary.commits} commits
+            {summary.commits}種目
           </div>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -57,7 +57,7 @@ export function WeeklyActivity({
             return (
               <div
                 key={day}
-                aria-label={`${day} ${day > today ? '未来日' : `${count}コミット`}`}
+                aria-label={`${day} ${day > today ? '未来日' : `${count}種目`}`}
                 style={{ textAlign: 'center', fontSize: FS.micro, color: tk.inkSoft }}
               >
                 <div

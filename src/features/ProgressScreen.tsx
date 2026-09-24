@@ -98,11 +98,6 @@ export function ProgressScreen({ exercises, tk, onDetail, onStartRecord }: Progr
             </button>
           )}
         </div>
-        {!showSearch && (
-          <div style={{ fontSize: 14, color: tk.inkSoft, marginTop: 4, fontWeight: 400 }}>
-            記録した種目の伸びを確認できます
-          </div>
-        )}
         {showSearch && (
           <div
             style={{
@@ -268,13 +263,10 @@ export function ProgressScreen({ exercises, tk, onDetail, onStartRecord }: Progr
       {tracked.length === 0 && (
         <div style={{ padding: '48px 24px', textAlign: 'center', color: tk.inkSoft }}>
           <div style={{ marginBottom: 10 }}>{Ic.chart(tk.ghost, 40)}</div>
-          <div style={{ fontSize: 14, fontWeight: 500, color: tk.ink }}>まだ記録がありません</div>
-          <div style={{ fontSize: 13, lineHeight: 1.6, margin: '8px auto 20px', maxWidth: 280 }}>
-            記録すると、種目ごとの伸びをここで確認できます。
-          </div>
-          <div style={{ maxWidth: 280, margin: '0 auto' }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: tk.ink }}>記録はありません</div>
+          <div style={{ maxWidth: 280, margin: '20px auto 0' }}>
             <Button tk={tk} onClick={onStartRecord}>
-              最初の記録をつける
+              記録を始める
             </Button>
           </div>
         </div>
