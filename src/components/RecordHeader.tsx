@@ -49,7 +49,7 @@ export function RecordHeader({
               gap: 6,
               whiteSpace: 'nowrap',
               background: isEdit ? tk.editBg : tk.cardSoft,
-              color: isEdit ? tk.gold : tk.inkSoft,
+              color: isEdit ? tk.accent : tk.inkSoft,
               fontSize: 12,
               fontWeight: 500,
               padding: '5px 14px',
@@ -57,7 +57,7 @@ export function RecordHeader({
               marginBottom: 10,
             }}
           >
-            {Ic.cal(isEdit ? tk.gold : tk.inkSoft, 13)} {mdLabel(recDate)}（
+            {Ic.cal(isEdit ? tk.accent : tk.inkSoft, 13)} {mdLabel(recDate)}（
             {WEEKDAYS_JA[fromDateKey(recDate).getDay()]}）{isEdit ? ' を編集中' : ' に追加'}
           </div>
         )}

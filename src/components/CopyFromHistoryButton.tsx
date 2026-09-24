@@ -21,7 +21,7 @@ export function CopyFromHistoryButton({ tk, onClick, style }: CopyFromHistoryBut
         alignItems: 'center',
         gap: 6,
         padding: '7px 14px',
-        borderRadius: RADIUS.pill,
+        borderRadius: RADIUS.control,
         border: `1px solid ${tk.line}`,
         background: 'transparent',
         color: tk.inkSoft,

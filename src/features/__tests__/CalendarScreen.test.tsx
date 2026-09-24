@@ -25,6 +25,7 @@ function renderCalendar(sel: DateKey, onSel = vi.fn()) {
       onAskDelete={() => {}}
     />,
   )
+  fireEvent.click(screen.getByRole('button', { name: '月' }))
   return { ...view, onSel }
 }
 
@@ -56,6 +57,7 @@ describe('CalendarScreen', () => {
       onAskDelete: () => {},
     }
     const { rerender } = render(<CalendarScreen {...props} sel="2026-05-10" />)
+    fireEvent.click(screen.getByRole('button', { name: '月' }))
     expect(screen.getByText('2026年 5月')).toBeTruthy()
 
     rerender(<CalendarScreen {...props} sel="2026-06-10" />)

@@ -38,7 +38,7 @@ export function CalendarActionBar({
           style={{
             width: '100%',
             height: 48,
-            borderRadius: 9999,
+            borderRadius: 8,
             border: 'none',
             background: tk.accent,
             color: tk.onAccent,
@@ -60,7 +60,7 @@ export function CalendarActionBar({
             marginTop: showAdd ? 8 : 0,
             width: '100%',
             height: 44,
-            borderRadius: 9999,
+            borderRadius: 8,
             border: `1px solid ${tk.line}`,
             background: 'transparent',
             color: tk.ink,

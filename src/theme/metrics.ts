@@ -9,8 +9,8 @@
 /** スペーシング。lg=18 は事実上の水平ガター基準。 */
 export const SP = { xs: 4, sm: 8, md: 12, lg: 18, xl: 24, section: 48 } as const
 
-/** 角丸は二値語彙（DESIGN.md: squared or pill。第三のボタン形状を作らない）。 */
-export const RADIUS = { none: 0, pill: 9999 } as const
+/** 役割別の角丸。行は罫線、操作は矩形、パネルは小さな角丸。 */
+export const RADIUS = { none: 0, control: 8, panel: 12, cell: 3, pill: 9999 } as const
 
 /** フォントサイズ。用途名で選ぶ（micro=PB ラベル等の最小、ui=ボタン、screen=画面タイトル）。 */
 export const FS = {

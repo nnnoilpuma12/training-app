@@ -9,8 +9,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline'
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tk: Tokens
   /**
-   * primary: accent ピル（CTA）/ secondary: cardSoft 地 / danger: 破壊的操作 /
-   * outline: 地色なしの輪郭ピル（副次アクション）。
+   * primary: accent 矩形（CTA）/ secondary: cardSoft 地 / danger: 破壊的操作 /
+   * outline: 地色なしの輪郭矩形（副次アクション）。
    */
   variant?: ButtonVariant
   /**
@@ -25,8 +25,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * 全幅ピル型の共通ボタン（DESIGN.md）。アプリのボタンはすべてこれを通す
- * （width 100% / height 48 / pill / FS.ui）。
+ * 全幅矩形型の共通ボタン（DESIGN.md）。アプリのボタンはすべてこれを通す
+ * （width 100% / height 48 / control / FS.ui）。
  * 押下中は scale(0.97)（opacity 0.6 の減光はグローバル :active 規則が担う）。
  * 高さ・余白などの局所差分は style で上書きする（見た目の基準はここが正）。
  */
@@ -53,7 +53,7 @@ export function Button({
     danger: { background: tk.danger, color: tk.onDanger },
     outline: { background: 'transparent', color: tk.ink, border: `1px solid ${tk.line}` },
   }[variant]
-  // 非活性（busy 以外）は変種によらず「押せない」見た目に統一（既存の無効ピルと同値）。
+  // 非活性（busy 以外）は変種によらず「押せない」見た目に統一（既存の無効矩形と同値）。
   const shown = isDisabled && !busy ? { background: tk.cardSoft, color: tk.inkFaint } : colors
 
   return (
@@ -78,7 +78,7 @@ export function Button({
       style={{
         width: '100%',
         height: 48,
-        borderRadius: RADIUS.pill,
+        borderRadius: RADIUS.control,
         fontSize: FS.ui,
         fontWeight: 500,
         display: 'flex',

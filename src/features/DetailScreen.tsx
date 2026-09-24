@@ -86,7 +86,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                 style={{
                   flex: 1,
                   height: 40,
-                  borderRadius: 9999,
+                  borderRadius: 8,
                   fontSize: 14,
                   fontWeight: 500,
                   background: tab === k ? tk.accent : tk.cardSoft,

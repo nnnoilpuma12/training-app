@@ -123,7 +123,8 @@ export function MonthGrid({
               aria-label={`${m + 1}月${d}日${isToday ? '（今日）' : ''}${has ? ' 記録あり' : ''}`}
               style={{
                 aspectRatio: '1',
-                borderRadius: isSel ? 9999 : 0,
+                borderRadius: 8,
+                minHeight: 44,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -147,7 +148,7 @@ export function MonthGrid({
                   width: 4,
                   height: 4,
                   borderRadius: 9999,
-                  background: has ? (isSel ? tk.onAccent : tk.ink) : 'transparent',
+                  background: has ? (isSel ? tk.onAccent : tk.accent) : 'transparent',
                 }}
               />
             </button>

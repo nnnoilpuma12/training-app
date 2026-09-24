@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { TodayLogScreen } from '../TodayLogScreen'
 import { makeTokens } from '@/theme/tokens'
@@ -42,6 +42,15 @@ function swipe(root: HTMLElement, dx: number, dy: number) {
 }
 
 describe('TodayLogScreen の日付送り', () => {
+  it('ボタンのタップを親のポインタキャプチャで奪わない', () => {
+    const root = renderHome()
+    const capture = vi.fn()
+    root.setPointerCapture = capture
+    fireEvent.pointerDown(screen.getByRole('button', { name: '種目を追加' }), { pointerId: 1 })
+    expect(capture).not.toHaveBeenCalled()
+    fireEvent.pointerDown(root, { pointerId: 2 })
+    expect(capture).toHaveBeenCalledWith(2)
+  })
   it('右スワイプで前日へ移動する', () => {
     const root = renderHome()
     expect(screen.getByText('今日 7/29')).toBeTruthy()

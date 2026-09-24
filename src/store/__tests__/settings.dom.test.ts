@@ -135,7 +135,7 @@ describe('useSettings / useStoredSettings フック', () => {
     const { useSettings, setSettings } = await importSettings()
 
     const { result } = renderHook(() => useSettings())
-    expect(result.current).toEqual({ recordLayout: 'rows', dark: false })
+    expect(result.current).toEqual({ recordLayout: 'rows', dark: true })
 
     act(() => {
       setSettings({ recordLayout: 'cards' })

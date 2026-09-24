@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAppStore } from '@/store/appStore'
 import type { Tokens } from '@/theme/tokens'
 import { todayKey } from '@/lib/time'
+import { useToday } from '@/lib/useToday'
 import { logForDate } from '@/domain'
 import { BottomNav } from '@/components/BottomNav'
 import { CalendarActionBar } from '@/components/CalendarActionBar'
@@ -20,6 +21,7 @@ interface TabRoutesProps {
  */
 export function TabRoutes({ tk }: TabRoutesProps) {
   // ホーム画面が閲覧中の日付（ページャで過去日に移動可能）。FAB の追加先に使う。
+  const today = useToday()
   const [homeDate, setHomeDate] = useState(() => todayKey())
   const { exercises, tab, calSel, go, setTab, setCalSel, askDelete, askCopyDay, reorderDay } =
     useAppStore()
@@ -92,7 +94,7 @@ export function TabRoutes({ tk }: TabRoutesProps) {
       {tab === 'calendar' && (
         <CalendarActionBar
           tk={tk}
-          showAdd={calSel <= todayKey()}
+          showAdd={calSel <= today}
           showCopy={logForDate(exercises, calSel).length > 0}
           onAdd={() => go({ screen: 'picker', date: calSel, origin: 'calendar' })}
           onCopy={() => askCopyDay(calSel)}

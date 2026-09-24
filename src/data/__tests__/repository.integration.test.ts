@@ -28,6 +28,7 @@ describe('repository integration (fake-indexeddb)', () => {
     const first = await loadExercises()
     expect(first.length).toBeGreaterThan(0)
     expect(first.some((e) => e.name === 'ベンチプレス')).toBe(true)
+    expect(first.every((e) => e.history.length === 0)).toBe(true)
     // 履歴は昇順
     const bench = first.find((e) => e.name === 'ベンチプレス')!
     const dates = bench.history.map((s) => s.date)

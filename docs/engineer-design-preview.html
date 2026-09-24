@@ -1,0 +1,99 @@
+<div id="training-commits-preview" aria-label="履歴画面のデザイン案">
+  <style>
+    #training-commits-preview { --tc-bg:#0d1117; --tc-panel:#161b22; --tc-line:#30363d; --tc-text:#e6edf3; --tc-muted:#9da7b3; --tc-accent:#3fb950; --tc-radius:12px; color:var(--tc-text); font:14px/1.6 system-ui,sans-serif; max-width:440px; margin:0 auto; }
+    #training-commits-preview * { box-sizing:border-box; }
+    #training-commits-preview .tc-app { background:var(--tc-bg); border:1px solid var(--tc-line); border-radius:var(--tc-radius); overflow:hidden; }
+    #training-commits-preview .tc-content { padding:22px 18px; }
+    #training-commits-preview .tc-overline { font:12px/1.5 ui-monospace,monospace; color:var(--tc-accent); letter-spacing:.07em; }
+    #training-commits-preview h2 { margin:6px 0 2px; font-size:25px; font-weight:600; }
+    #training-commits-preview .tc-muted { color:var(--tc-muted); }
+    #training-commits-preview .tc-stats { display:flex; gap:28px; margin:24px 0; flex-wrap:wrap; }
+    #training-commits-preview .tc-number { font:30px/1.3 ui-monospace,monospace; display:block; }
+    #training-commits-preview .tc-panel { background:var(--tc-panel); border:1px solid var(--tc-line); border-radius:var(--tc-radius); padding:14px 12px; }
+    #training-commits-preview .tc-months { display:flex; justify-content:space-between; margin:12px 0 6px 22px; color:var(--tc-muted); font:12px/1.5 ui-monospace,monospace; }
+    #training-commits-preview .tc-chart { display:grid; grid-template-columns:16px 1fr; gap:6px; }
+    #training-commits-preview .tc-weekdays { display:grid; grid-template-rows:repeat(7,1fr); font-size:11px; color:var(--tc-muted); align-items:center; }
+    #training-commits-preview .tc-grid { display:grid; grid-template-rows:repeat(7,1fr); grid-template-columns:repeat(13,minmax(0,1fr)); grid-auto-flow:column; gap:4px; }
+    #training-commits-preview .tc-cell { aspect-ratio:1; border-radius:2px; min-width:0; }
+    #training-commits-preview .tc-legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; color:var(--tc-muted); font-size:11px; }
+    #training-commits-preview .tc-key { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+    #training-commits-preview .tc-day { margin-top:24px; }
+    #training-commits-preview label { display:block; margin-bottom:6px; color:var(--tc-muted); }
+    #training-commits-preview input { background:var(--tc-panel); color:var(--tc-text); border:1px solid var(--tc-line); border-radius:8px; min-height:44px; max-width:100%; padding:8px 12px; font:16px ui-monospace,monospace; color-scheme:dark; }
+    #training-commits-preview .tc-row { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; padding:14px 0; border-bottom:1px solid var(--tc-line); }
+    #training-commits-preview .tc-row small { display:block; color:var(--tc-muted); font-size:12px; }
+    #training-commits-preview .tc-value { font-family:ui-monospace,monospace; }
+    #training-commits-preview .tc-nav { display:flex; background:var(--tc-panel); border-top:1px solid var(--tc-line); }
+    #training-commits-preview .tc-nav span { flex:1; text-align:center; padding:14px 4px; color:var(--tc-muted); }
+    #training-commits-preview .tc-nav .tc-active { color:var(--tc-accent); border-top:2px solid var(--tc-accent); }
+    #training-commits-preview .tc-note { color:var(--tc-muted); margin:0; padding:12px 18px; background:var(--tc-bg); border-top:1px solid var(--tc-line); font-size:11px; }
+  </style>
+  <div class="tc-app">
+    <div class="tc-content">
+      <div class="tc-overline">TRAINING COMMITS</div>
+      <h2>履歴</h2>
+      <div class="tc-muted">身体にも、コミットを。</div>
+      <div class="tc-stats">
+        <div><span class="tc-number" id="tc-days"></span><span class="tc-muted">実施日数</span></div>
+        <div><span class="tc-number" id="tc-count"></span><span class="tc-muted">コミット</span></div>
+      </div>
+      <section class="tc-panel" aria-label="13週間の活動マップ">
+        <div>直近13週 <span class="tc-muted">/ 2026</span></div>
+        <div class="tc-months"><span>JUL</span><span>AUG</span><span>SEP</span></div>
+        <div class="tc-chart" role="img" id="tc-chart">
+          <div class="tc-weekdays" aria-hidden="true"><span>日</span><span></span><span>火</span><span></span><span>木</span><span></span><span>土</span></div>
+          <div class="tc-grid" id="tc-grid" aria-hidden="true"></div>
+        </div>
+        <div class="tc-legend" id="tc-legend" aria-label="色は1日に記録した種目数を表します"></div>
+      </section>
+      <section class="tc-day">
+        <label for="tc-date">日付を選んで記録を見る</label>
+        <input id="tc-date" type="date" min="2026-06-28" max="2026-09-24" value="2026-09-24">
+        <div id="tc-detail" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="tc-nav" aria-label="ナビゲーションの配置案"><span>今日</span><span>推移</span><span class="tc-active">履歴</span></div>
+    <p class="tc-note">デザイン案・サンプルデータ。日付を変更できます。</p>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('training-commits-preview');
+      const levels = ['#21262d','#0e4429','#006d32','#26a641','#39d353'];
+      const counts = new Map();
+      const today = '2026-09-24';
+      for (let i=0;i<91;i++) {
+        const date = new Date(Date.UTC(2026,5,28+i)).toISOString().slice(0,10);
+        const count = date>today ? 0 : (i%7===1 || i%7===4 || (i>30 && i%7===6)) ? 1+(Math.floor(i/7)%4) : 0;
+        counts.set(date,count);
+      }
+      counts.set(today,3);
+      const rows = [['ベンチプレス','60 kg × 8','3セット'],['スクワット','70 kg × 8','3セット'],['ランニング','20 min','3.0 km'],['懸垂','8 reps','3セット']];
+      const dateInput = root.querySelector('#tc-date');
+      const activeDays = [...counts.values()].filter(n=>n>0).length;
+      const total = [...counts.values()].reduce((a,b)=>a+b,0);
+      root.querySelector('#tc-days').textContent=String(activeDays);
+      root.querySelector('#tc-count').textContent=String(total);
+      root.querySelector('#tc-chart').setAttribute('aria-label',`2026年6月28日から9月24日までのサンプル。実施${activeDays}日、${total}コミット。日付入力で各日の件数を確認できます。`);
+      root.querySelector('#tc-legend').innerHTML=levels.map((c,i)=>`<span><i class="tc-key" style="background:${c}"></i>${i===4?'4+':i}種目</span>`).join('');
+      function renderDay() {
+        const selected=dateInput.value;
+        root.querySelector('#tc-grid').replaceChildren(...[...counts].map(([day,n])=>{
+          const cell=document.createElement('div');
+          cell.className='tc-cell';
+          cell.style.background=day>today?'transparent':levels[n];
+          if(day===selected) cell.style.boxShadow='0 0 0 2px #e6edf3';
+          return cell;
+        }));
+        const n=counts.get(selected);
+        const detail=root.querySelector('#tc-detail');
+        if(n===undefined) { detail.innerHTML='<p class="tc-muted">表示期間内の日付を選んでください。</p>'; return; }
+        detail.innerHTML=`<p class="tc-muted">${selected.replaceAll('-','/')} · ${n}コミット</p>`+(n ? rows.slice(0,n).map(([name,value,sub])=>`<div class="tc-row"><div>${name}<small>${sub}</small></div><span class="tc-value">${value}</span></div>`).join('') : '<p>この日は記録がありません。</p>');
+      }
+      dateInput.addEventListener('change',renderDay);
+      renderDay();
+      const design={accent:'#3fb950',radius:12};
+      function renderDesign(){ root.style.setProperty('--tc-accent',design.accent);root.style.setProperty('--tc-radius',design.radius+'px'); }
+      if(globalThis.Tweak){const tweak=new Tweak({container:root,onChange:renderDesign});tweak.addColorPicker(design,'accent',{label:'操作アクセント',reference:'--tc-accent'});tweak.addSlider(design,'radius',{label:'パネルの角丸',min:0,max:16,step:4,unit:'px'});}
+    })();
+  </script>
+</div>

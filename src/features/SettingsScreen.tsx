@@ -118,7 +118,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
               style={{
                 flex: 1,
                 height: 46,
-                borderRadius: 9999,
+                borderRadius: 8,
                 fontSize: 14,
                 fontWeight: 500,
                 background: on ? tk.accent : tk.cardSoft,
@@ -394,7 +394,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
               marginTop: 14,
               fontSize: 13,
               fontWeight: 500,
-              color: status.kind === 'ok' ? tk.gold : tk.danger,
+              color: status.kind === 'ok' ? tk.accent : tk.danger,
               lineHeight: 1.6,
             }}
           >
