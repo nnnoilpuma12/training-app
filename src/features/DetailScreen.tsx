@@ -105,11 +105,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
         {ex.history.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px 16px', color: tk.inkSoft }}>
             <div style={{ marginBottom: 10 }}>{Ic.chart(tk.ghost, 40)}</div>
-            <div style={{ fontSize: 14 }}>
-              まだ記録がありません。
-              <br />
-              最初の1回を記録しましょう。
-            </div>
+            <div style={{ fontSize: 14 }}>記録はありません</div>
           </div>
         ) : tab === 'graph' ? (
           <>

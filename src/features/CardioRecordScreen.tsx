@@ -111,19 +111,15 @@ export function CardioRecordScreen({
         isEdit={isEdit}
         onBack={onBack}
         subtitle={
-          <div style={{ marginTop: 6, fontSize: 13, color: tk.inkSoft, fontWeight: 400 }}>
-            {prevSession ? `前回 ${mdLabel(prevSession.date)}` : 'はじめての種目です'}
-          </div>
+          prevSession ? (
+            <div style={{ marginTop: 6, fontSize: 13, color: tk.inkSoft, fontWeight: 400 }}>
+              前回 {mdLabel(prevSession.date)}
+            </div>
+          ) : null
         }
       />
 
-      <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '0 18px 8px' }}>
-        <div style={{ fontSize: 13, color: tk.inkSoft, fontWeight: 400, margin: '12px 0 10px' }}>
-          {isEdit
-            ? 'この日に記録した時間・距離を修正できます。'
-            : '1本ぶんの時間と距離を入力して保存しましょう。'}
-        </div>
-
+      <div className="app-scroll" style={{ flex: 1, overflowY: 'auto', padding: '12px 18px 8px' }}>
         {copyable && (
           <CopyFromHistoryButton
             tk={tk}

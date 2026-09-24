@@ -54,9 +54,9 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
             }}
           />
           <div style={{ fontSize: 13, color: tk.inkSoft }}>
-            {result.date.replaceAll('-', '/')} の積み重ね
+            {result.date.replaceAll('-', '/')}
             <div style={{ fontFamily: tk.mono, fontSize: 18, color: tk.ink }}>
-              {result.commits} コミット
+              {result.commits}種目
             </div>
           </div>
         </div>
@@ -169,20 +169,6 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
                 </>
               )}
             </div>
-            <p
-              style={{
-                marginTop: 12,
-                fontSize: 14,
-                color: tk.inkSoft,
-                textAlign: 'center',
-                lineHeight: 1.6,
-                animation: 'fadeUp .5s .28s both',
-              }}
-            >
-              これまでで一番の記録です。
-              <br />
-              積み重ねが、ちゃんと伸びています。
-            </p>
           </>
         ) : (
           <>
@@ -208,7 +194,7 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
                 animation: 'fadeUp .5s .1s both',
               }}
             >
-              記録しました
+              保存しました
             </h1>
             <p
               style={{
@@ -220,9 +206,7 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
                 animation: 'fadeUp .5s .16s both',
               }}
             >
-              {result.ex.name} の記録を保存しました。
-              <br />
-              おつかれさまでした。
+              {result.ex.name}
             </p>
           </>
         )}
@@ -241,13 +225,13 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
         }}
       >
         <Button tk={tk} variant="secondary" onClick={onHistory}>
-          {Ic.cal(tk.ink, 18)} 草を見る
+          {Ic.cal(tk.ink, 18)} 履歴を見る
         </Button>
         <Button tk={tk} variant="outline" onClick={() => onDetail(result.ex)}>
           {Ic.chart(tk.ink, 18)} 推移を見る
         </Button>
         <Button tk={tk} onClick={onHome}>
-          ホームに戻る
+          今日に戻る
         </Button>
       </div>
     </div>

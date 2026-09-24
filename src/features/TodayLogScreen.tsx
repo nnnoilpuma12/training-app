@@ -178,16 +178,11 @@ export function TodayLogScreen({
         <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-end',
             alignItems: 'center',
             padding: '8px 18px 0',
           }}
         >
-          <span
-            style={{ fontFamily: tk.mono, color: tk.accent, fontSize: 11, letterSpacing: '.08em' }}
-          >
-            TRAINING COMMITS
-          </span>
           <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
             {Ic.gear(tk.inkSoft, 22)}
           </IconButton>
@@ -224,22 +219,9 @@ export function TodayLogScreen({
             }}
           >
             <div style={{ fontSize: 18, fontWeight: 500, color: tk.ink }}>
-              {isToday ? 'まだ記録がありません' : 'この日は記録がありません'}
+              {isToday ? '今日の記録はありません' : 'この日は記録がありません'}
             </div>
-            <div
-              style={{
-                fontSize: 14,
-                color: tk.inkSoft,
-                marginTop: 10,
-                lineHeight: 1.6,
-                whiteSpace: 'pre-line',
-              }}
-            >
-              {isToday
-                ? '今日の1種目めを記録しましょう。\nやった分だけここに積み上がります。'
-                : 'この日のトレーニングをあとから記録できます。'}
-            </div>
-            <div style={{ width: '100%', maxWidth: 300, marginTop: 28 }}>{addBtn(true)}</div>
+            <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>{addBtn(true)}</div>
           </div>
         ) : (
           <div style={{ padding: '12px 18px 8px' }}>

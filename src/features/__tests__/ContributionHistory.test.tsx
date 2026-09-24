@@ -40,13 +40,11 @@ afterEach(() => {
   resetNowProvider()
 })
 
-describe('草から日別履歴へ', () => {
-  it('既存履歴から草を表示し、重複する同種目を二重計上しない', () => {
+describe('活動マップから日別履歴へ', () => {
+  it('既存履歴から活動マップを表示し、重複する同種目を二重計上しない', () => {
     render(<History />)
     expect(
-      screen
-        .getByRole('button', { name: '2026/09/24、1コミット、今日' })
-        .getAttribute('aria-pressed'),
+      screen.getByRole('button', { name: '2026/09/24、1種目、今日' }).getAttribute('aria-pressed'),
     ).toBe('true')
     const summary = screen.getByLabelText('表示期間の実績')
     expect(within(summary).getAllByText('1')).toHaveLength(2)
@@ -57,16 +55,16 @@ describe('草から日別履歴へ', () => {
     )
   })
 
-  it('草の選択とキーボード移動で詳細日を更新し、未来日へ進まない', () => {
+  it('活動マップの選択とキーボード移動で詳細日を更新し、未来日へ進まない', () => {
     render(<History />)
-    fireEvent.click(screen.getByRole('button', { name: '2026/09/23、0コミット' }))
+    fireEvent.click(screen.getByRole('button', { name: '2026/09/23、0種目' }))
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-23')
     expect(screen.getByText('この日は記録がありません')).toBeTruthy()
-    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/23、0コミット' }), {
+    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/23、0種目' }), {
       key: 'ArrowDown',
     })
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-24')
-    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/24、1コミット、今日' }), {
+    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/24、1種目、今日' }), {
       key: 'ArrowDown',
     })
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-24')
@@ -82,7 +80,7 @@ describe('草から日別履歴へ', () => {
       expect(screen.getByLabelText('活動マップの期間')).toHaveProperty('value', 'year')
       expect(screen.getByText('2024年')).toBeTruthy()
       expect(
-        screen.getByRole('button', { name: '2024/02/29、1コミット' }).getAttribute('aria-pressed'),
+        screen.getByRole('button', { name: '2024/02/29、1種目' }).getAttribute('aria-pressed'),
       ).toBe('true')
       fireEvent.click(screen.getByRole('button', { name: '月' }))
       expect(screen.getByText('2024年 2月')).toBeTruthy()
@@ -92,12 +90,11 @@ describe('草から日別履歴へ', () => {
     },
   )
 
-  it('再読込による削除・復元を反映し、初回は空の草を表示する', () => {
+  it('再読込による削除・復元を活動マップへ反映する', () => {
     const { rerender } = render(<History />)
     rerender(<History data={[]} />)
-    expect(screen.getByRole('button', { name: '2026/09/24、0コミット、今日' })).toBeTruthy()
-    expect(screen.getByText('最初の記録から、積み重ねが見えるようになります。')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '2026/09/24、0種目、今日' })).toBeTruthy()
     rerender(<History />)
-    expect(screen.getByRole('button', { name: '2026/09/24、1コミット、今日' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '2026/09/24、1種目、今日' })).toBeTruthy()
   })
 })

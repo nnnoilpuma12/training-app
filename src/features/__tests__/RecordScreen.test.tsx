@@ -55,6 +55,7 @@ describe('RecordScreen（repsOnly）', () => {
     // 各行は回数ステッパー1つぶんの増減ボタンのみ（重さステッパーが無いこと）。
     expect(screen.getAllByLabelText('増やす')).toHaveLength(3)
     expect(screen.getAllByLabelText('減らす')).toHaveLength(3)
+    expect(screen.queryByText(/しましょう|伸びたぶん|できます/)).toBeNull()
   })
 
   it('操作なしで保存すると、既定セット全件が onSave に渡る', async () => {

@@ -42,6 +42,15 @@ function swipe(root: HTMLElement, dx: number, dy: number) {
 }
 
 describe('TodayLogScreen の日付送り', () => {
+  it('空状態は状態と主操作だけを表示する', () => {
+    renderHome()
+
+    expect(screen.getByText('今日の記録はありません')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '種目を追加' })).toBeTruthy()
+    expect(screen.queryByText('TRAINING COMMITS')).toBeNull()
+    expect(screen.queryByText(/しましょう|積み上がります/)).toBeNull()
+  })
+
   it('ボタンのタップを親のポインタキャプチャで奪わない', () => {
     const root = renderHome()
     const capture = vi.fn()

@@ -276,7 +276,7 @@ export function SettingsScreen({ tk, onBack, onDataChanged }: SettingsScreenProp
           データ管理
         </div>
         <div style={{ fontSize: 13, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 12 }}>
-          記録はこの端末に保存されます。機種変更や万一に備え、ときどき書き出しておきましょう。
+          記録はこの端末に保存されます。定期的にバックアップを書き出してください。
         </div>
         {/* 問題は折りたたみの外に置き、詳細を開かなくても必要な操作が分かるようにする。 */}
         <div
