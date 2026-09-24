@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import type { DateKey, Exercise, Session } from '@/domain/types'
 import { logForDate, sessionSetPB, mdLabel, shiftDateKey, fromDateKey, WEEKDAYS_JA } from '@/domain'
 import { todayKey } from '@/lib/time'
+import { useToday } from '@/lib/useToday'
+import { WeeklyActivity } from '@/components/WeeklyActivity'
 import type { Tokens } from '@/theme/tokens'
 import { Ic } from '@/components/icons'
 import { Button } from '@/components/Button'
@@ -38,18 +40,7 @@ export function TodayLogScreen({
   const [reorder, setReorder] = useState(false)
   // 日移動の向き（本文の入場アニメの向き。初回マウントでは流さないので null 始まり）。
   const [enter, setEnter] = useState<'next' | 'prev' | null>(null)
-  // 「今日」が日付を跨いで陳腐化しないよう、復帰時（PWA がフォアグラウンドに
-  // 戻ったとき）に再評価する。
-  const [today, setToday] = useState(() => todayKey())
-  useEffect(() => {
-    const refresh = () => setToday(todayKey())
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('focus', refresh)
-    return () => {
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('focus', refresh)
-    }
-  }, [])
+  const today = useToday()
   // 閲覧日が変わるたび親へ通知（FAB の追加先を閲覧中の日に合わせる）。
   useEffect(() => {
     onViewDate?.(viewDate)
@@ -144,7 +135,7 @@ export function TodayLogScreen({
         style={{
           width: '100%',
           height: 48,
-          borderRadius: 9999,
+          borderRadius: 8,
           background: 'transparent',
           color: tk.ink,
           border: `1px solid ${tk.line}`,
@@ -184,8 +175,19 @@ export function TodayLogScreen({
     >
       {/* ヘッダー（設定アイコン＋日付ナビ）をスクロール領域上端に固定 */}
       <div style={{ position: 'sticky', top: 0, zIndex: 1, background: tk.bg }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 10px 0' }}>
-          {/* 44px ヒット領域（負マージンで相殺し、レイアウト上は見かけの 40px のまま） */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '8px 18px 0',
+          }}
+        >
+          <span
+            style={{ fontFamily: tk.mono, color: tk.accent, fontSize: 11, letterSpacing: '.08em' }}
+          >
+            TRAINING COMMITS
+          </span>
           <IconButton label="設定" inset={-2} onClick={onOpenSettings}>
             {Ic.gear(tk.inkSoft, 22)}
           </IconButton>
@@ -208,6 +210,7 @@ export function TodayLogScreen({
             : undefined,
         }}
       >
+        <WeeklyActivity exercises={exercises} today={today} date={viewDate} tk={tk} />
         {log.length === 0 ? (
           <div
             style={{

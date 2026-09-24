@@ -1,50 +1,51 @@
 ---
-version: 1
+version: 2
 name: training-app-design-system
 description: |
-  筋トレ記録アプリ（ローカルファースト PWA）のデザインシステム。
-  スマホ縦持ち・片手・ジムでの短時間操作を前提に、モノクロ（黒・白・グレー）のみで階層をつくり、
-  彩度は「自己ベスト（gold）」と「破壊的操作（danger）」の2つの意味にだけ与える。
-  面は影を持たず 1px ヘアラインと面色だけで前後を分け、ボタンの形は全幅ピルと円の2種類に限る。
-  ライト/ダークは同じ役割名の2パレットで、makeTokens({dark}) 一箇所から供給される。
-
-# 色は役割名（role）で持つ。light/dark は同じキーを持ち、UI 側はテーマを意識せず tk.<role> を使う。
-# 実装の正は src/theme/tokens.ts。ここはその写像。
+  身体にも、コミットを。エンジニア向けローカルファースト記録アプリ。
+  黒に近い面、緑の活動量と操作、アンバーの自己ベスト。
+  色の正は src/theme/tokens.ts。日々の履歴から草を派生表示する。
 colors:
   light:
-    accent: '#111111'
-    onAccent: '#ffffff'
-    gold: '#8a6223'
-    bg: '#ffffff'
-    card: '#ffffff'
-    cardSoft: '#f5f5f5'
-    ink: '#111111'
-    inkSoft: '#6a6a6c'
-    inkFaint: '#707072'
-    line: '#cacacb'
-    lineSoft: '#e5e5e5'
-    ghost: '#9e9ea0'
-    danger: '#d30005'
-    onDanger: '#ffffff'
-    editBg: '#fbf6ec'
+    accent: "#1f6f3d"
+    onAccent: "#ffffff"
+    accentSoft: "#e3f1e7"
+    focusRing: "#1f6f3d"
+    gold: "#805b1d"
+    pbBg: "#fbf1df"
+    bg: "#f6f8fa"
+    card: "#ffffff"
+    cardSoft: "#eef2f0"
+    ink: "#17211b"
+    inkSoft: "#526159"
+    inkFaint: "#5c6860"
+    line: "#7a887e"
+    lineSoft: "#d8e0db"
+    ghost: "#89968e"
+    danger: "#d30005"
+    onDanger: "#ffffff"
+    editBg: "#e3f1e7"
+    contributionLevels: ["#e3e9e5","#b8e5bf","#70c883","#33964d","#216e39"]
   dark:
-    accent: '#ffffff'
-    onAccent: '#111111'
-    gold: '#c08a3a'
-    bg: '#111111'
-    card: '#1a1a1a'
-    cardSoft: '#222222'
-    ink: '#ffffff'
-    inkSoft: '#9e9ea0'
-    inkFaint: '#828285'
-    line: '#333333'
-    lineSoft: '#2a2a2a'
-    ghost: '#4b4b4d'
-    danger: '#d30005'
-    onDanger: '#ffffff'
-    editBg: 'rgba(176,125,46,0.15)'
-  # テーマ非依存。キーボード操作時のフォーカスリング専用（src/index.css）。
-  focusRing: '#1151ff'
+    accent: "#3fb950"
+    onAccent: "#07120a"
+    accentSoft: "#142b20"
+    focusRing: "#63dc7a"
+    gold: "#d9a650"
+    pbBg: "#302619"
+    bg: "#0d1117"
+    card: "#161b22"
+    cardSoft: "#21262d"
+    ink: "#e6edf3"
+    inkSoft: "#a6b1bd"
+    inkFaint: "#9da7b3"
+    line: "#6b7885"
+    lineSoft: "#30363d"
+    ghost: "#667380"
+    danger: "#ff8585"
+    onDanger: "#300609"
+    editBg: "#142b20"
+    contributionLevels: ["#21262d","#0e4429","#006d32","#26a641","#39d353"]
 
 typography:
   fontFamily: "'Inter', 'Noto Sans JP', system-ui, sans-serif"
@@ -75,7 +76,10 @@ spacing:
 
 rounded:
   none: 0 # 行・カード・キー・バナー
-  pill: 9999 # ボタン・チップ・円形アイコン
+  control: 8 # 主要ボタン・表示切替
+  panel: 12 # 活動パネル
+  cell: 3 # 草
+  pill: 9999 # チップ・円形アイコン
 
 metrics:
   hit: 44 # タップ領域の最小値
@@ -95,24 +99,24 @@ components:
     background: '{color.accent}'
     text: '{color.onAccent}'
     typography: '{typography.scale.ui}/{typography.weights.medium}'
-    rounded: '{rounded.pill}'
+    rounded: '{rounded.control}'
     width: 100%
     height: 48
   button-secondary:
     background: '{color.cardSoft}'
     text: '{color.ink}'
-    rounded: '{rounded.pill}'
+    rounded: '{rounded.control}'
     height: 48
   button-danger:
     background: '{color.danger}'
     text: '{color.onDanger}'
-    rounded: '{rounded.pill}'
+    rounded: '{rounded.control}'
     height: 48
   button-outline:
     background: transparent
     text: '{color.ink}'
     border: '1px solid {color.line}'
-    rounded: '{rounded.pill}'
+    rounded: '{rounded.control}'
     height: 48
   button-disabled:
     background: '{color.cardSoft}'
@@ -129,7 +133,7 @@ components:
   bottom-nav:
     background: '{color.card}'
     borderTop: '1px solid {color.line}'
-    itemActive: '2px solid {color.ink}'
+    itemActive: '2px solid {color.accent}'
     label: '{typography.scale.micro}'
   bottom-sheet:
     scrim: '{metrics.scrim}'
@@ -171,15 +175,12 @@ components:
 
 ## 1. このデザインが目指すもの
 
-このアプリは「開いて即記録」を差別化の核に置く（`docs/POSITIONING.md`）。質問もチュートリアルも広告も出さず、
-ジムでセットの合間に片手で数字を入れて閉じる、という使い方に最短で応える。デザインの役割は**装飾ではなく、
-その一往復を速くすること**にある。したがって全体は次の3原則で成り立つ。
+このアプリは「身体にも、コミットを。」をコンセプトに、システムエンジニアが運動の積み重ねを振り返れる体験をつくる。
+登録不要・前回値の再利用・片手入力を土台として維持する。
 
-1. **モノクロで階層をつくる**（スポーツブランドのコマース系デザインに範をとった規律）。
-   黒・白・グレーだけで主従を表し、色相は情報の意味づけに使わない。
-2. **彩度は2つの意味にだけ与える**。`gold` は自己ベスト（BL-06 の判定結果）、`danger` は取り消せない破壊的操作。
-   これ以外の彩度は UI に存在しない（唯一の例外は §2 のフォーカスリング）。
-3. **面は浮かない**。ドロップシャドウを使わず、1px ヘアラインと面色（`card` / `cardSoft`）だけで前後を分ける。
+1. 黒に近い面とニュートラルな文字で情報を整理する。
+2. 緑は主要操作・選択・活動マップ、goldは自己ベスト、dangerは削除とエラーに使う。編集状態はaccentSoft/editBgに分離する。
+3. 面は罫線と背景で分け、装飾的な影や発光を増やさない。
 
 スタイリングの実装様式は、インライン `style` オブジェクト + トークン（`tk`）の prop drilling +
 グローバル CSS 1枚（`src/index.css`）。CSS フレームワークも CSS-in-JS も使わない。新しい画面・部品もこの様式に合わせる。
@@ -195,36 +196,39 @@ light/dark は同じ役割名の2パレットなので、画面側にテーマ�
 
 | 役割 | light | dark | 使いどころ |
 |---|---|---|---|
-| `accent` | `#111111` | `#ffffff` | 主要ボタンの地、FAB、グラフの線 |
-| `onAccent` | `#ffffff` | `#111111` | `accent` 上の文字・アイコン |
-| `bg` | `#ffffff` | `#111111` | アプリの地。ステータスバー色もこれに追従する |
-| `card` | `#ffffff` | `#1a1a1a` | 行・シートパネル・下部ナビの面 |
-| `cardSoft` | `#f5f5f5` | `#222222` | 一段沈めた面（副次ボタン、チップ、無効状態） |
-| `ink` | `#111111` | `#ffffff` | 主テキスト、見出し、選択中のタブ |
-| `inkSoft` | `#6a6a6c` | `#9e9ea0` | 従テキスト（説明文、単位、補足） |
-| `inkFaint` | `#707072` | `#828285` | 最も弱いテキスト（軸ラベル、非選択タブ） |
-| `line` | `#cacacb` | `#333333` | 行やパネルを分ける 1px 罫 |
-| `lineSoft` | `#e5e5e5` | `#2a2a2a` | より弱い区切り、グラフのグリッド |
-| `ghost` | `#9e9ea0` | `#4b4b4d` | 装飾専用（シェブロン、区切り記号、空状態アイコン） |
-| `gold` | `#8a6223` | `#c08a3a` | 自己ベスト（バッジ、編集中ピル、保存直後の演出） |
-| `danger` | `#d30005` | `#d30005` | 削除などの破壊的操作、日曜の曜日ヘッダ |
-| `onDanger` | `#ffffff` | `#ffffff` | `danger` 上の文字 |
-| `editBg` | `#fbf6ec` | `rgba(176,125,46,0.15)` | 編集中であることを示す淡い地 |
+| `accent` | `#1f6f3d` | `#3fb950` | 主要操作・グラフ・選択 |
+| `onAccent` | `#ffffff` | `#07120a` | 主要操作上の文字 |
+| `accentSoft` | `#e3f1e7` | `#142b20` | 選択や増減操作の淡い面 |
+| `focusRing` | `#1f6f3d` | `#63dc7a` | キーボードフォーカス |
+| `gold` | `#805b1d` | `#d9a650` | 自己ベスト専用 |
+| `pbBg` | `#fbf1df` | `#302619` | 自己ベスト演出の背景 |
+| `bg` | `#f6f8fa` | `#0d1117` | アプリの背景 |
+| `card` | `#ffffff` | `#161b22` | パネル・行・シート |
+| `cardSoft` | `#eef2f0` | `#21262d` | 補助面・無効状態 |
+| `ink` | `#17211b` | `#e6edf3` | 本文 |
+| `inkSoft` | `#526159` | `#a6b1bd` | 補助文字 |
+| `inkFaint` | `#5c6860` | `#9da7b3` | 軸・補足 |
+| `line` | `#7a887e` | `#6b7885` | 操作境界 |
+| `lineSoft` | `#d8e0db` | `#30363d` | 装飾的な区切り |
+| `ghost` | `#89968e` | `#667380` | 装飾専用 |
+| `danger` | `#d30005` | `#ff8585` | 削除・エラー |
+| `onDanger` | `#ffffff` | `#300609` | 削除ボタン上の文字 |
+| `editBg` | `#e3f1e7` | `#142b20` | 編集中の面 |
+
+草の0〜4段階は `contributionLevels` を使用。色に加えて件数・凡例・選択枠を表示する。
 
 ### コントラストの規約
 
 テキストに使う色は、**その色が乗りうるすべての面**（`bg` / `card` / `cardSoft`）で WCAG AA の 4.5:1 を満たす。
 `gold` を light/dark で別の明度にしているのはこのため（`gold` は 11px のバッジに使うので、
-small text として 4.5:1 が要る）。実測値は `tokens.ts` のコメントに残してあり、色を触るときはそこも更新する。
+small text として 4.5:1 が要る）。検証は `src/theme/__tests__/tokens.test.ts` で行う。色を触るときはそこも確認する。
 
 `ghost` は 4.5:1 を満たさない。**装飾専用で、単独でテキスト情報を運ばない**という条件でのみ使ってよい
 （シェブロン、区切りの「×」、空状態のアイコン）。
 
-### モノクロ規律の唯一の例外
+### フォーカス
 
-`focusRing`（`#1151ff`）だけがモノクロの外にある。キーボード/スイッチ操作時の `:focus-visible` リングは
-機能的アフォーダンスであり、周囲の階調に埋もれてはならないため、彩度を持つ色を意図的に割り当てている。
-マウス・タップのクリックでは出ない（`src/index.css`）。
+テーマ別の `focusRing` をAppからCSS変数へ渡す。色だけで選択を伝えず、枠・ラベル・aria属性を併用する。
 
 ## 3. タイポグラフィ
 
@@ -266,9 +270,9 @@ Noto Sans JP が受け持つ。**書体の切り替え設定は提供しない**
   下部ナビ・シート・保存バーは必ず `--safe-bottom` を内側に足す。
 - アプリの外枠の高さは `100svh`（最小ビューポート）で固定する。`dvh` はツールバー非表示時に伸び、
   最下段が見切れる事故につながるため使わない（理由は `src/index.css` のコメントにも残してある）。
-- **角丸は二値**: `RADIUS.none`（0）と `RADIUS.pill`（9999）だけ。行・カード・キー・バナーは 0、
-  ボタン・チップ・円形は pill。**第三の角丸を作らない**——中間の丸みが要る、と感じたときは
-  たいてい形ではなく面色か余白の問題である。
+- **角丸は役割別**: 行は0、操作は8px、活動パネルは12px、草は3px、円形やチップはpill。
+- 180px以下の入力列では数値を上、増減操作を下へ配置する。小さい画面でも44pxの操作領域を守る。
+- 高さ640px以下では履歴の集計を見出し横にまとめ、草の見える領域を確保する。
 
 ## 5. 深度（elevation）
 
@@ -289,10 +293,10 @@ Noto Sans JP が受け持つ。**書体の切り替え設定は提供しない**
 
 | 部品 | 役割と仕様 |
 |---|---|
-| `Button` | 全幅ピル（`width:100%` / `height:48` / `RADIUS.pill` / `FS.ui` / weight 500）。variant は `primary`（accent 地）・`secondary`（cardSoft 地）・`danger`・`outline`（地なし＋1px `line`）。`busy` を渡すと無効化＋ラベル差し替え＋`BusyDots`。幅・高さは常に固定なのでレイアウトジャンプが起きない。無効時は variant によらず `cardSoft` 地＋`inkFaint` |
+| `Button` | 全幅矩形（`width:100%` / `height:48` / `RADIUS.control` / `FS.ui` / weight 500）。variant は `primary`（accent 地）・`secondary`（cardSoft 地）・`danger`・`outline`（地なし＋1px `line`）。`busy` を渡すと無効化＋ラベル差し替え＋`BusyDots`。幅・高さは常に固定なのでレイアウトジャンプが起きない。無効時は variant によらず `cardSoft` 地＋`inkFaint` |
 | `IconButton` | アイコン単体のボタン。既定サイズは `HIT`（44）で、`aria-label` が必須。見かけを小さく保ちたいときは `inset` に負マージンを渡し、**描画寸法を変えずにタップ領域だけ広げる** |
 | `Fab` | 右下に固定する 56px の円。ホームの「種目を追加」専用。影なし、`accent` 塗り |
-| `BottomNav` | 下端の3タブ（ホーム／推移／カレンダー）。選択は上辺 2px の `ink` 線＋ラベルの weight 600 で示し、地色は変えない |
+| `BottomNav` | 下端の3タブ（今日／推移／履歴）。選択は上辺 2px の `accent` 線＋ラベルの weight 600 で示し、地色は変えない |
 | `BottomSheet` | 暗転＋下からせり上がるパネルという、このアプリの唯一のモーダル様式。背景タップと Escape で閉じ、フォーカストラップを内包する。中身は children |
 | `ConfirmDialog` | 取り消せない操作の確認（`BottomSheet` の上に構築）。見出し＋説明＋`danger` ボタン＋`secondary` のキャンセル |
 | `NumberPad` | 数値の直接入力（最大6文字・小数点・バックスペース）。入力値は 30px / weight 700 / tabular-nums |
@@ -354,6 +358,7 @@ Noto Sans JP が受け持つ。**書体の切り替え設定は提供しない**
 
 ## 10. テーマの追従
 
+新規・設定未保存時の既定はダーク。既存の保存済み設定を上書きしない。
 テーマは設定の `darkMode`（`system` / `light` / `dark`）で決まり、`system` は端末のカラースキームに追従する
 （`src/store/settings.ts`）。アプリ枠の外側まで含めて一体に見せるため、`App.tsx` は現在のトークンに合わせて
 次の3つを更新する。
@@ -371,10 +376,9 @@ Noto Sans JP が受け持つ。**書体の切り替え設定は提供しない**
 
 - **hover 状態** — タッチ主体。ポインタ環境はフォーカスリングと押下で足りる。
 - **ドロップシャドウ / 影による段差** — 深度はヘアラインと面色で表す（§5）。
-- **第三のボタン形状・第三の角丸** — 語彙は「全幅ピル」と「円」、角丸は 0 と pill だけ。
-- **アクセントカラーの選択、書体の選択** — 見た目の設定項目を持たない。モノクロ規律と視認性を全端末で一定に保つ（NFR-04）。
-- **オンボーディング / チュートリアル / 空状態での使い方説明** — 「開いて即記録」を侵す（`docs/POSITIONING.md`）。
-  空状態は次の一手（記録を足すボタン）だけを出し、説明文で埋めない。
+- **アクセントカラーの選択、書体の選択** — 見た目の設定項目を持たない。緑の役割と視認性を全端末で一定に保つ（NFR-04）。
+- **オンボーディング / チュートリアル** — 「開いて即記録」を侵す（`docs/POSITIONING.md`）。
+  空状態には次の操作と短い説明を添える。
 - **デスクトップ / ランドスケープ専用レイアウト** — 480px 中央寄せのままで成立させる。幅方向のメディアクエリを持たない。
 - **系列色を増やすグラフ表現** — 推移は単系列で、線と面の濃淡だけで読ませる。
 
@@ -391,3 +395,7 @@ Noto Sans JP が受け持つ。**書体の切り替え設定は提供しない**
    値だけ増やして用途を書かないと、次の人が同じ迷いを繰り返す。
 5. 追加した UI は、ライト/ダーク両方、`prefers-reduced-motion` 有効時、キーボードのみの操作、
    480px 超の幅の4つで確認する。
+
+## 13. 活動マップ
+
+1日×1種目を1コミットとする。13週／年間／月の表示と日付選択を備え、編集・再保存では増えない。密なセルの代替として44pxの日付入力と月カレンダーを併設。キーボードは矢印キーで日／週を移動できる。未来日は選択不可。初期履歴は空。詳細は `docs/ENGINEER_DESIGN_RENEWAL_PLAN.md` を参照。

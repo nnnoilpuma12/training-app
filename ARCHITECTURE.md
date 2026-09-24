@@ -31,7 +31,7 @@ graph TD
     end
 
     subgraph テーマ層
-        Tokens["theme/tokens.ts<br>makeTokens()（モノクロ設計）"]
+        Tokens["theme/tokens.ts<br>makeTokens()（黒と緑のテーマ）"]
     end
 
     subgraph PWA層
@@ -178,3 +178,7 @@ stateDiagram-v2
     タブ画面（view_null） --> settings : 設定
     オーバーレイ画面 --> タブ画面（view_null） : 閉じる / 保存完了
 ```
+
+## 活動マップ（2026-09）
+
+`domain/contributions.ts` が有効履歴を日付×種目IDで重複排除し、コミット数を派生計算する。DBの変更・追加テーブルはない。`ContributionHeatmap` と `WeeklyActivity` が表示を担当し、`useToday` が日跨ぎ・復帰に追従する。初回シードは種目だけを作成する。

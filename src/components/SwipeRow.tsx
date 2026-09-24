@@ -37,7 +37,7 @@ export function SwipeRow({
   const [tx, setTx] = useState(0)
   // キーボードで背面の削除ボタンにフォーカスしている間、行をずらして露出させる。
   const [kbReveal, setKbReveal] = useState(false)
-  const st = useRef({ x: 0, y: 0, tx: 0, drag: false, decided: false })
+  const st = useRef({ x: 0, y: 0, tx: 0, drag: false, decided: false, active: false })
 
   // 削除ボタンにフォーカスしたまま削除した場合も、取り消し後の行を露出位置に残さない。
   useEffect(() => {
@@ -46,16 +46,22 @@ export function SwipeRow({
     setKbReveal(false)
     st.current.tx = 0
     st.current.drag = false
+    st.current.active = false
   }, [removing])
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!canDelete || removing) return
-    if ((e.target as HTMLElement).closest('[data-nodrag]')) return
-    st.current = { x: e.clientX, y: e.clientY, tx: 0, drag: false, decided: false }
+    if (
+      (e.target as Element).closest(
+        'button, a, input, select, textarea, [role="button"], [data-nodrag]',
+      )
+    )
+      return
+    st.current = { x: e.clientX, y: e.clientY, tx: 0, drag: false, decided: false, active: true }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!canDelete) return
+    if (!canDelete || !st.current.active) return
     const dx = e.clientX - st.current.x
     const dy = e.clientY - st.current.y
     if (!st.current.decided) {
@@ -71,6 +77,8 @@ export function SwipeRow({
     }
   }
   const up = () => {
+    if (!st.current.active) return
+    st.current.active = false
     if (st.current.tx < -52) {
       // 取り消しで同じ行が復帰しても削除位置に残らないよう、内部位置を先に戻す。
       setTx(0)

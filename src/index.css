@@ -20,7 +20,12 @@ body,
 }
 
 body {
-  font-family: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Inter',
+    'Noto Sans JP',
+    system-ui,
+    -apple-system,
+    sans-serif;
   overscroll-behavior: none;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -57,15 +62,64 @@ button:not(:disabled):active {
 }
 
 /* キーボード／スイッチ操作時のフォーカス表示（a11y）。
-   モノクロ設計を崩さないよう、機能的アフォーダンスとして info 系の青リングのみ使う。
+   テーマ別のフォーカス色で操作位置を示す。
    :focus-visible なのでマウス/タップのクリック時には出ない。 */
 :focus-visible {
-  outline: 2px solid #1151ff;
+  outline: 2px solid var(--focus-ring, #3fb950);
   outline-offset: 2px;
 }
 
 input {
   font-family: inherit;
+}
+
+/* 狭い記録列では数値を上、増減操作を下に配置して押下領域の重なりを避ける。 */
+@container (max-width: 180px) {
+  .stepper-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(44px, 1fr));
+    gap: 4px !important;
+    justify-items: center;
+  }
+  .stepper-number {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+}
+
+/* 低い画面でも活動マップの7曜日を最初の画面内に収める。 */
+@media (max-height: 640px) {
+  .history-header {
+    padding-top: 12px !important;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+  }
+  .history-header > :first-child,
+  .history-header > [role='group'] {
+    grid-column: 1 / -1;
+  }
+  .history-header > [role='group'] {
+    margin-top: 8px;
+  }
+  .history-subtitle {
+    display: none;
+  }
+  .history-stats {
+    margin: 0 !important;
+    gap: 12px !important;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .history-stats > div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .history-stats strong {
+    font-size: 20px !important;
+  }
 }
 
 /* スクロール領域（モバイル慣性スクロール・スクロールバー非表示） */

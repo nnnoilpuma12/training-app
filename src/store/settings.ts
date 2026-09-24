@@ -18,11 +18,11 @@ export interface Settings {
 
 /**
  * 既定値（壁打ち決定: レイアウト=標準(rows)）。
- * darkMode は既定で端末のカラースキームに追従する。
+ * 新規・設定未保存の既定はダーク。保存済みのテーマ選択は尊重する。
  */
 export const DEFAULT_STORED: StoredSettings = {
   recordLayout: 'rows',
-  darkMode: 'system',
+  darkMode: 'dark',
 }
 
 const STORAGE_KEY = 'training-app:settings'

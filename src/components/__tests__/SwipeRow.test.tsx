@@ -7,6 +7,23 @@ import { SwipeRow } from '../SwipeRow'
 afterEach(cleanup)
 
 describe('SwipeRow', () => {
+  it('数値入力ボタンのタップをキャプチャせず、ボタン上の移動で削除しない', () => {
+    const onDelete = vi.fn()
+    const { container } = render(
+      <SwipeRow canDelete onDelete={onDelete}>
+        <button>数値を編集</button>
+      </SwipeRow>,
+    )
+    const draggable = container.querySelector('[style*="touch-action"]') as HTMLElement
+    const capture = vi.fn()
+    draggable.setPointerCapture = capture
+    const button = screen.getByRole('button', { name: '数値を編集' })
+    fireEvent.pointerDown(button, { pointerId: 1, clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(button, { pointerId: 1, clientX: 20, clientY: 10 })
+    fireEvent.pointerUp(button)
+    expect(capture).not.toHaveBeenCalled()
+    expect(onDelete).not.toHaveBeenCalled()
+  })
   it('削除ボタンがフォーカス可能で、クリック（Enter 相当）で onDelete を呼ぶ', () => {
     const onDelete = vi.fn()
     render(

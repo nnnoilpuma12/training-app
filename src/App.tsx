@@ -53,12 +53,13 @@ export default function App() {
 
   // テーマ追従: ステータスバー色（theme-color）・ワイド画面のガター背景（app-root の
   // maxWidth 外側）・フォーム部品等の UA 配色を tk に合わせる。index.html の初期値
-  // #111111 は起動前デフォルトとして残し、以降はここが正。
+  // #0d1117 は起動前デフォルトとして残し、以降はここが正。
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tk.bg)
     document.body.style.background = tk.bg
+    document.documentElement.style.setProperty('--focus-ring', tk.focusRing)
     document.documentElement.style.colorScheme = tk.dark ? 'dark' : 'light'
-  }, [tk.bg, tk.dark])
+  }, [tk.bg, tk.dark, tk.focusRing])
 
   const animName = anim === 'back' ? 'screenBack' : 'screenIn'
   // 画面が切り替わるたびに再マウントさせて入場アニメを流すためのキー。

@@ -48,11 +48,11 @@ export default defineConfig({
         name: '筋トレ記録',
         short_name: '筋トレ記録',
         description:
-          '重さ×回数をセット単位で記録し、伸びを可視化するローカルファースト筋トレ記録アプリ',
+          '身体にも、コミットを。トレーニングの積み重ねを緑の草で振り返る、登録不要の記録アプリ',
         lang: 'ja',
-        // モノクロ設計（DESIGN.md）に合わせる。index.html の theme-color とも一致させる。
-        theme_color: '#111111',
-        background_color: '#ffffff',
+        // 黒と緑のデザイン（DESIGN.md）に合わせる。index.html の theme-color とも一致させる。
+        theme_color: '#0d1117',
+        background_color: '#0d1117',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

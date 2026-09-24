@@ -35,12 +35,12 @@ describe('UX-01 ナビゲーションのアクセシビリティ', () => {
     expect(within(nav).getByRole('button', { name: '推移' }).getAttribute('aria-current')).toBe(
       'page',
     )
-    expect(within(nav).getByRole('button', { name: 'ホーム' }).hasAttribute('aria-current')).toBe(
+    expect(within(nav).getByRole('button', { name: '今日' }).hasAttribute('aria-current')).toBe(
       false,
     )
-    expect(
-      within(nav).getByRole('button', { name: 'カレンダー' }).hasAttribute('aria-current'),
-    ).toBe(false)
+    expect(within(nav).getByRole('button', { name: '履歴' }).hasAttribute('aria-current')).toBe(
+      false,
+    )
   })
 
   it('種目詳細の表示切り替えに応じて選択状態を伝える', () => {

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
 import { evaluatePB, logForDate, sessionOnDate } from '@/domain'
+import { contributionsByDate } from '@/domain/contributions'
 import { todayKey } from '@/lib/time'
 import { formatDateTime } from '@/lib/datetime'
 import {
@@ -33,6 +34,8 @@ export type NavFrom = 'log' | 'picker' | 'detail' | 'calendar'
 export interface SaveResult {
   ex: Exercise
   pb: { weight: number; reps: number } | null
+  date?: DateKey
+  commits?: number
 }
 
 /** オーバーレイ画面の遷移状態（プロトタイプ App の `view` 相当）。 */
@@ -192,7 +195,8 @@ export const useAppStore = create<AppState>((set, get) => {
     // 当日かつ通常追加（カレンダー経由でない）のみ保存完了演出へ（FR-REC-10）。
     const celebrate = v?.from !== 'calendar' && v?.origin !== 'calendar' && date === todayKey()
     if (celebrate) {
-      get().go({ screen: 'save', result: { ex: get().liveEx(ex), pb: opts.pb } })
+      const commits = contributionsByDate(get().exercises, todayKey()).get(date) ?? 0
+      get().go({ screen: 'save', result: { ex: get().liveEx(ex), pb: opts.pb, date, commits } })
     } else {
       returnAfter()
     }

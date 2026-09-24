@@ -78,104 +78,113 @@ export function Stepper({
     height: dims.btn,
     flexShrink: 0,
     borderRadius: 9999,
-    background: tk.accent,
+    background: tk.accentSoft,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
   }
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: dims.gap }}>
-      <button
-        {...decH}
-        style={btnStyle}
-        onContextMenu={(e) => e.preventDefault()}
-        aria-label="減らす"
-        onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
-        onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
-        onPointerLeave={(e) => {
-          decStop()
-          e.currentTarget.style.opacity = ''
-        }}
+    <div className="stepper" style={{ containerType: 'inline-size', minWidth: 0 }}>
+      <div
+        className="stepper-controls"
+        style={{ display: 'flex', alignItems: 'center', gap: dims.gap }}
       >
-        <span style={circleStyle}>{Ic.minus(tk.onAccent, dims.glyph)}</span>
-      </button>
-      <button
-        onClick={onTapNumber}
-        aria-label={editable ? '数値を編集' : undefined}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0,
-          padding: 0,
-          cursor: editable ? 'pointer' : 'default',
-          WebkitTapHighlightColor: 'transparent',
-          transition: 'opacity .06s',
-        }}
-        onPointerDownCapture={editable ? (e) => (e.currentTarget.style.opacity = '0.6') : undefined}
-        onPointerUpCapture={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
-        onPointerLeave={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: 3,
-            whiteSpace: 'nowrap',
-            // 編集可能な数値であることを示す控えめな破線下線（モノクロ階層を維持）。
-            borderBottom: editable ? `1.5px dashed ${tk.inkFaint}` : undefined,
-            paddingBottom: editable ? 2 : 0,
+        <button
+          {...decH}
+          style={btnStyle}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-label="減らす"
+          onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
+          onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
+          onPointerLeave={(e) => {
+            decStop()
+            e.currentTarget.style.opacity = ''
           }}
         >
-          <span
+          <span style={circleStyle}>{Ic.minus(tk.accent, dims.glyph)}</span>
+        </button>
+        <button
+          className="stepper-number"
+          onClick={onTapNumber}
+          aria-label={editable ? '数値を編集' : undefined}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 44,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 0,
+            padding: 0,
+            cursor: editable ? 'pointer' : 'default',
+            WebkitTapHighlightColor: 'transparent',
+            transition: 'opacity .06s',
+          }}
+          onPointerDownCapture={
+            editable ? (e) => (e.currentTarget.style.opacity = '0.6') : undefined
+          }
+          onPointerUpCapture={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
+          onPointerLeave={editable ? (e) => (e.currentTarget.style.opacity = '') : undefined}
+        >
+          <div
             style={{
-              fontSize: numFs,
-              fontWeight: 700,
-              color: tk.ink,
-              lineHeight: 1.05,
-              fontVariantNumeric: 'tabular-nums',
-              letterSpacing: '-0.02em',
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: 3,
+              whiteSpace: 'nowrap',
+              // 編集可能な数値であることを示す控えめな破線下線（モノクロ階層を維持）。
+              borderBottom: editable ? `1.5px dashed ${tk.inkFaint}` : undefined,
+              paddingBottom: editable ? 2 : 0,
             }}
           >
-            {numStr}
-          </span>
-          {unit && (
-            <span style={{ fontSize: dims.num * 0.4, fontWeight: 500, color: tk.inkSoft }}>
-              {unit}
+            <span
+              style={{
+                fontSize: numFs,
+                fontWeight: 700,
+                color: tk.ink,
+                lineHeight: 1.05,
+                fontVariantNumeric: 'tabular-nums',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {numStr}
+            </span>
+            {unit && (
+              <span style={{ fontSize: dims.num * 0.4, fontWeight: 500, color: tk.inkSoft }}>
+                {unit}
+              </span>
+            )}
+          </div>
+          {prev !== undefined && prev !== null && (
+            <span
+              style={{
+                fontSize: 11,
+                color: tk.inkSoft,
+                marginTop: editable ? 4 : 2,
+                fontWeight: 500,
+              }}
+            >
+              前回 {prev}
             </span>
           )}
-        </div>
-        {prev !== undefined && prev !== null && (
-          <span
-            style={{
-              fontSize: 11,
-              color: tk.inkSoft,
-              marginTop: editable ? 4 : 2,
-              fontWeight: 500,
-            }}
-          >
-            前回 {prev}
-          </span>
-        )}
-      </button>
-      <button
-        {...incH}
-        style={btnStyle}
-        onContextMenu={(e) => e.preventDefault()}
-        aria-label="増やす"
-        onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
-        onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
-        onPointerLeave={(e) => {
-          incStop()
-          e.currentTarget.style.opacity = ''
-        }}
-      >
-        <span style={circleStyle}>{Ic.plus(tk.onAccent, dims.glyph)}</span>
-      </button>
+        </button>
+        <button
+          {...incH}
+          style={btnStyle}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-label="増やす"
+          onPointerDownCapture={(e) => (e.currentTarget.style.opacity = '0.6')}
+          onPointerUpCapture={(e) => (e.currentTarget.style.opacity = '')}
+          onPointerLeave={(e) => {
+            incStop()
+            e.currentTarget.style.opacity = ''
+          }}
+        >
+          <span style={circleStyle}>{Ic.plus(tk.accent, dims.glyph)}</span>
+        </button>
+      </div>
     </div>
   )
 }

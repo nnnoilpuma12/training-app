@@ -50,8 +50,13 @@ export function useSwipePager({ onCommit, limits, enabled = true }: SwipePagerOp
 
   const down = useCallback((e: ReactPointerEvent<Element>) => {
     if (!enabledRef.current) return
-    // 内部の独自ドラッグ／押下操作を持つ部品は除外する（既存の逃がし口）。
-    if ((e.target as HTMLElement).closest('[data-nodrag]')) return
+    // ボタン上で親がcaptureするとclickの宛先が親へ変わり、通常のタップを奪う。
+    if (
+      (e.target as Element).closest(
+        'button, a, input, select, textarea, [role="button"], [data-nodrag]',
+      )
+    )
+      return
     st.current = {
       x: e.clientX,
       y: e.clientY,

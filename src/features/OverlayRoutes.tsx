@@ -82,6 +82,10 @@ export function OverlayRoutes({ tk, settings }: OverlayRoutesProps) {
         result={{ ...view.result, ex: liveEx(view.result.ex) }}
         tk={tk}
         onHome={goBack}
+        onHistory={() => {
+          if (view.result?.date) useAppStore.getState().setCalSel(view.result.date)
+          useAppStore.getState().setTab('calendar')
+        }}
         onDetail={(ex) => go({ screen: 'detail', ex })}
       />
     )
