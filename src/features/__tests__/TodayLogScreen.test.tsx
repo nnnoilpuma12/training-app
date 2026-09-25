@@ -4,6 +4,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { TodayLogScreen } from '../TodayLogScreen'
 import { makeTokens } from '@/theme/tokens'
 import { setNowProvider, resetNowProvider } from '@/lib/time'
+import type { Exercise } from '@/domain/types'
 
 // ホームの日付送り（FR-HOME-01 / FR-HOME-09）。
 // 左右スワイプで前日/翌日へ移り、未来日へは進めないこと、縦方向の指の動きは
@@ -42,11 +43,46 @@ function swipe(root: HTMLElement, dx: number, dy: number) {
 }
 
 describe('TodayLogScreen の日付送り', () => {
-  it('空状態は状態と主操作だけを表示する', () => {
+  it('いつもの種目から1タップで当日の入力を開始でき、過去日では入口を隠す', () => {
+    setNowProvider(() => new Date(2026, 6, 29))
+    const onQuickRecord = vi.fn()
+    const bench: Exercise = {
+      id: 'bench',
+      name: 'ベンチプレス',
+      reading: 'ベンチプレス',
+      type: '筋トレ',
+      muscle: '胸',
+      weightStep: 2.5,
+      history: [],
+    }
+    render(
+      <TodayLogScreen
+        exercises={[bench]}
+        homeShortcuts={[bench]}
+        tk={tk}
+        onOpenPicker={() => {}}
+        onOpenSettings={() => {}}
+        onEditSession={() => {}}
+        onAskDelete={() => {}}
+        onReorder={() => {}}
+        onQuickRecord={onQuickRecord}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'ベンチプレス' }))
+    expect(onQuickRecord).toHaveBeenCalledWith(bench, '2026-07-29')
+
+    fireEvent.click(screen.getByLabelText('前の日'))
+    expect(screen.queryByText('いつもの種目')).toBeNull()
+    expect(screen.getByRole('button', { name: '種目を追加' })).toBeTruthy()
+  })
+
+  it('今日の空状態はいつもの種目と全種目への入口を表示する', () => {
     renderHome()
 
-    expect(screen.getByText('今日の記録はありません')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '種目を追加' })).toBeTruthy()
+    expect(screen.getByText('いつもの種目')).toBeTruthy()
+    expect(screen.getByText('まだ記録はありません')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /ほかの種目を選ぶ/ })).toBeTruthy()
     expect(screen.queryByText('TRAINING COMMITS')).toBeNull()
     expect(screen.queryByText(/しましょう|積み上がります/)).toBeNull()
   })
@@ -55,7 +91,9 @@ describe('TodayLogScreen の日付送り', () => {
     const root = renderHome()
     const capture = vi.fn()
     root.setPointerCapture = capture
-    fireEvent.pointerDown(screen.getByRole('button', { name: '種目を追加' }), { pointerId: 1 })
+    fireEvent.pointerDown(screen.getByRole('button', { name: /ほかの種目を選ぶ/ }), {
+      pointerId: 1,
+    })
     expect(capture).not.toHaveBeenCalled()
     fireEvent.pointerDown(root, { pointerId: 2 })
     expect(capture).toHaveBeenCalledWith(2)

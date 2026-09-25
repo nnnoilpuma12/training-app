@@ -76,6 +76,20 @@ describe('parseBackup (ARC-19 / FUT-05)', () => {
     expect(parsed.schemaVersion).toBe(1)
   })
 
+  it('v1/v2のホーム設定欠落はautoへ移行し、v3の手動設定を復元する', () => {
+    const old = parseBackup(
+      JSON.stringify({ ...validFile({ schemaVersion: 2 }), homeShortcuts: undefined }),
+    )
+    expect(old.homeShortcuts).toEqual({ mode: 'auto' })
+
+    const current = parseBackup(
+      JSON.stringify(
+        validFile({ homeShortcuts: { mode: 'manual', exerciseIds: ['e1', 'e1', 'e2'] } }),
+      ),
+    )
+    expect(current.homeShortcuts).toEqual({ mode: 'manual', exerciseIds: ['e1', 'e2'] })
+  })
+
   it('必須フィールドが欠けた行は拒否する（全置換から現データを守る）', () => {
     expect(() =>
       parseBackup(JSON.stringify(validFile({ exercises: [{ id: 'e1' } as ExerciseRow] }))),

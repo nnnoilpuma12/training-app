@@ -26,7 +26,7 @@ graph TD
     subgraph 永続化層
         Repo["data/repository.ts<br>（IndexedDB アクセスの唯一の窓口）"]
         Assemble["data/assemble.ts<br>assembleExercises()（純粋関数）"]
-        DB["data/db.ts<br>Dexie 2ストア（exercises / sessions）"]
+        DB["data/db.ts<br>Dexie（exercises / sessions / preferences）"]
         Backup["data/backup.ts<br>export / import"]
     end
 
@@ -137,7 +137,7 @@ classDiagram
     SessionRow ..> Session : assembleExercises()
 ```
 
-- **永続化層**（`src/data/types.ts`）: Dexie の 2 ストアに保存。削除は常に `deletedAt` を打つ論理削除（可逆性のため物理削除しない）。
+- **永続化層**（`src/data/types.ts`）: 記録は `exercises` / `sessions`、ホームの手動配置は `preferences` に保存。記録の削除は常に `deletedAt` を打つ論理削除（可逆性のため物理削除しない）。
 - **ドメイン層**（`src/domain/types.ts`）: 計算・表示が扱うネスト構造。推定1RM / PB / グラフは筋トレ専用で、有酸素では `est1RM` 系を呼ばない（呼び出し側で `type` ガード）。
 
 ## 画面遷移
@@ -173,6 +173,7 @@ stateDiagram-v2
     }
 
     タブ画面（view_null） --> picker : 記録を追加
+    タブ画面（view_null） --> record_branch : いつもの種目を選択
     picker --> record_branch : 種目を選択
     タブ画面（view_null） --> detail : 種目をタップ
     タブ画面（view_null） --> settings : 設定

@@ -23,8 +23,24 @@ export function TabRoutes({ tk }: TabRoutesProps) {
   // ホーム画面が閲覧中の日付（ページャで過去日に移動可能）。FAB の追加先に使う。
   const today = useToday()
   const [homeDate, setHomeDate] = useState(() => todayKey())
-  const { exercises, tab, calSel, go, setTab, setCalSel, askDelete, askCopyDay, reorderDay } =
-    useAppStore()
+  const {
+    exercises,
+    homeShortcutIds,
+    homeFocusExerciseId,
+    tab,
+    calSel,
+    go,
+    openRecord,
+    openHomeShortcuts,
+    clearHomeShortcutFocus,
+    setTab,
+    setCalSel,
+    askDelete,
+    askCopyDay,
+    reorderDay,
+  } = useAppStore()
+  const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]))
+  const homeShortcuts = homeShortcutIds.flatMap((id) => (byId.get(id) ? [byId.get(id)!] : []))
 
   let screen
   if (tab === 'home') {
@@ -39,6 +55,11 @@ export function TabRoutes({ tk }: TabRoutesProps) {
         }
         onAskDelete={askDelete}
         onReorder={(orderedIds) => void reorderDay(orderedIds)}
+        homeShortcuts={homeShortcuts}
+        onQuickRecord={(ex, date) => openRecord(ex, date, 'log', 'home')}
+        onEditHomeShortcuts={openHomeShortcuts}
+        focusShortcutId={homeFocusExerciseId}
+        onShortcutFocusRestored={clearHomeShortcutFocus}
         onViewDate={setHomeDate}
       />
     )
@@ -87,7 +108,7 @@ export function TabRoutes({ tk }: TabRoutesProps) {
           {screen}
         </div>
         {/* ホームの最重要アクション。記録がある日だけ常時固定で出す（空状態は中央 CTA に任せる） */}
-        {tab === 'home' && logForDate(exercises, homeDate).length > 0 && (
+        {tab === 'home' && homeDate !== today && logForDate(exercises, homeDate).length > 0 && (
           <Fab tk={tk} onClick={() => go({ screen: 'picker', date: homeDate, origin: 'home' })} />
         )}
       </div>

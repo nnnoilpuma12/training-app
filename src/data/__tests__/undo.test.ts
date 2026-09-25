@@ -32,6 +32,7 @@ beforeEach(async () => {
   await db.exercises.clear()
   await db.sessions.clear()
   await db.undo.clear()
+  await db.preferences.clear()
 })
 
 describe('インポートの取り消し控え', () => {

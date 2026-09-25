@@ -11,6 +11,7 @@ import { IconButton } from '@/components/IconButton'
 import { ReorderList } from '@/components/ReorderList'
 import { SessionChips } from '@/components/SessionChips'
 import { SessionRow } from '@/components/SessionRow'
+import { HomeShortcuts } from '@/components/HomeShortcuts'
 import { useSwipePager } from '@/components/useSwipePager'
 import type { DayLogEntry } from '@/domain'
 
@@ -22,6 +23,11 @@ interface TodayLogScreenProps {
   onEditSession: (ex: Exercise, sess: Session) => void
   onAskDelete: (ex: Exercise, sess: Session) => void
   onReorder: (orderedIds: string[]) => void
+  homeShortcuts?: Exercise[]
+  onQuickRecord?: (ex: Exercise, date: DateKey) => void
+  onEditHomeShortcuts?: () => void
+  focusShortcutId?: string | null
+  onShortcutFocusRestored?: () => void
   /** 閲覧中の日付を親へ通知する（App 側の FAB が追加先として使う）。 */
   onViewDate?: (date: DateKey) => void
 }
@@ -34,6 +40,11 @@ export function TodayLogScreen({
   onEditSession,
   onAskDelete,
   onReorder,
+  homeShortcuts = [],
+  onQuickRecord,
+  onEditHomeShortcuts,
+  focusShortcutId,
+  onShortcutFocusRestored,
   onViewDate,
 }: TodayLogScreenProps) {
   const [viewDate, setViewDate] = useState(() => todayKey())
@@ -206,25 +217,56 @@ export function TodayLogScreen({
         }}
       >
         <WeeklyActivity exercises={exercises} today={today} date={viewDate} tk={tk} />
+        {isToday && (
+          <HomeShortcuts
+            exercises={homeShortcuts}
+            recordedIds={new Set(log.map(({ ex }) => ex.id))}
+            tk={tk}
+            onOpen={(ex) => onQuickRecord?.(ex, viewDate)}
+            onEdit={() => onEditHomeShortcuts?.()}
+            onOpenPicker={() => onOpenPicker(viewDate)}
+            focusExerciseId={focusShortcutId}
+            onFocusRestored={onShortcutFocusRestored}
+          />
+        )}
         {log.length === 0 ? (
           <div
             style={{
-              flex: 1,
+              flex: isToday ? undefined : 1,
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '30px 26px 40px',
-              textAlign: 'center',
+              alignItems: isToday ? 'stretch' : 'center',
+              justifyContent: isToday ? undefined : 'center',
+              padding: isToday ? '14px 18px 20px' : '30px 26px 40px',
+              textAlign: isToday ? 'left' : 'center',
             }}
           >
-            <div style={{ fontSize: 18, fontWeight: 500, color: tk.ink }}>
-              {isToday ? '今日の記録はありません' : 'この日は記録がありません'}
+            {isToday && (
+              <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+                今日の記録
+              </div>
+            )}
+            <div
+              style={{
+                fontSize: isToday ? 14 : 18,
+                fontWeight: isToday ? 400 : 500,
+                color: isToday ? tk.inkSoft : tk.ink,
+                padding: isToday ? '10px 0' : 0,
+              }}
+            >
+              {isToday ? 'まだ記録はありません' : 'この日は記録がありません'}
             </div>
-            <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>{addBtn(true)}</div>
+            {!isToday && (
+              <div style={{ width: '100%', maxWidth: 300, marginTop: 24 }}>{addBtn(true)}</div>
+            )}
           </div>
         ) : (
           <div style={{ padding: '12px 18px 8px' }}>
+            {isToday && (
+              <div style={{ fontSize: 16, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
+                今日の記録
+              </div>
+            )}
             {log.length >= 2 && (
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
                 <button

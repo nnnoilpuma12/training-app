@@ -6,6 +6,7 @@ import { AddSheet } from '@/components/AddSheet'
 import { ConfirmSheet } from '@/components/ConfirmSheet'
 import { DayCopySheet } from '@/components/DayCopySheet'
 import { TopBanner } from '@/components/TopBanner'
+import { HomeShortcutsSheet } from '@/components/HomeShortcutsSheet'
 import { OverlayRoutes } from '@/features/OverlayRoutes'
 import { TabRoutes } from '@/features/TabRoutes'
 
@@ -42,6 +43,11 @@ export default function App() {
     copyFrom,
     cancelCopyDay,
     copyDay,
+    homeShortcutsOpen,
+    homeShortcutIds,
+    homeShortcutsPreference,
+    closeHomeShortcuts,
+    saveHomeShortcuts,
     exitHint,
     confirmRemove,
     createExercise,
@@ -145,6 +151,15 @@ export default function App() {
             tk={tk}
             onClose={cancelCopyDay}
             onCopy={(to) => void copyDay(to)}
+          />
+          <HomeShortcutsSheet
+            open={homeShortcutsOpen}
+            exercises={exercises}
+            shortcutIds={homeShortcutIds}
+            preference={homeShortcutsPreference}
+            tk={tk}
+            onClose={closeHomeShortcuts}
+            onSave={saveHomeShortcuts}
           />
           {/* バナーは同時に1つだけ出す（エラー > 復元通知 > 更新通知 > 書き出し促しの優先順位）。 */}
           {error && (

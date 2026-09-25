@@ -20,6 +20,7 @@ beforeEach(() => {
     addOpen: false,
     confirmDel: null,
     copyFrom: null,
+    homeShortcutsOpen: false,
     exitHint: false,
   })
 })
@@ -59,6 +60,13 @@ describe('goBack: シート優先で 1 段だけ畳む', () => {
     useAppStore.setState({ copyFrom: '2026-06-18' })
     useAppStore.getState().goBack()
     expect(useAppStore.getState().copyFrom).toBeNull()
+  })
+
+  it('いつもの種目編集シートを閉じる', () => {
+    useAppStore.setState({ homeShortcutsOpen: true })
+    expect(useAppStore.getState().hasBackTarget()).toBe(true)
+    useAppStore.getState().goBack()
+    expect(useAppStore.getState().homeShortcutsOpen).toBe(false)
   })
 })
 

@@ -14,6 +14,7 @@ import type { Exercise } from '@/domain/types'
 async function resetDb() {
   await db.sessions.clear()
   await db.exercises.clear()
+  await db.preferences.clear()
 }
 
 function live(id: string): Exercise {
@@ -34,9 +35,36 @@ beforeEach(async () => {
     tab: 'home',
     confirmDel: null,
     copyFrom: null,
+    homeShortcutsOpen: false,
+    homeShortcutsPreference: { mode: 'auto' },
+    homeShortcutIds: [],
     addOpen: false,
     error: null,
     calSel: todayKey(),
+  })
+})
+
+describe('saveHomeShortcuts', () => {
+  it('手動の並び順を保存し、0件も明示設定として維持する', async () => {
+    const first = await seedStrength('ベンチ')
+    const second = await seedStrength('スクワット')
+
+    await useAppStore
+      .getState()
+      .saveHomeShortcuts({ mode: 'manual', exerciseIds: [second.id, first.id] })
+
+    expect(useAppStore.getState().homeShortcutIds).toEqual([second.id, first.id])
+    expect((await db.preferences.get('home-shortcuts'))?.value).toEqual({
+      mode: 'manual',
+      exerciseIds: [second.id, first.id],
+    })
+
+    await useAppStore.getState().saveHomeShortcuts({ mode: 'manual', exerciseIds: [] })
+    expect(useAppStore.getState().homeShortcutIds).toEqual([])
+    expect(useAppStore.getState().homeShortcutsPreference).toEqual({
+      mode: 'manual',
+      exerciseIds: [],
+    })
   })
 })
 
