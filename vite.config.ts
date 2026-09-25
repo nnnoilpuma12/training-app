@@ -45,10 +45,10 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       manifest: {
-        name: '筋トレ記録',
-        short_name: '筋トレ記録',
+        name: 'TSUMU — トレーニング記録',
+        short_name: 'TSUMU',
         description:
-          '身体にも、コミットを。トレーニングの積み重ねを緑の草で振り返る、登録不要の記録アプリ',
+          '今日のひとつを、積み重ねる。筋トレも有酸素もすぐ記録でき、日々の積み重ねを振り返れるトレーニング記録アプリ。',
         lang: 'ja',
         // 黒と緑のデザイン（DESIGN.md）に合わせる。index.html の theme-color とも一致させる。
         theme_color: '#0d1117',
@@ -56,11 +56,14 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        icons: [
+          { src: 'tsumu-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'tsumu-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
       },
       workbox: {
         // アプリシェルを precache（完全オフライン起動。NFR-07 / ARC-05）
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
