@@ -3,6 +3,7 @@ import { assembleExercises } from './assemble'
 import { seedExercises } from './seed'
 import { exportData } from './backup'
 import { hasDataMarker, readAutoBackup, updateSafetyNet } from './safety'
+import { normalizeHomeShortcutsPreference } from '@/domain/homeShortcuts'
 import type {
   CardioEntry,
   DateKey,
@@ -12,7 +13,7 @@ import type {
   SetEntry,
   WeightStep,
 } from '@/domain/types'
-import type { SessionRow } from './types'
+import type { HomeShortcutsPreference, SessionRow } from './types'
 import {
   buildSessionRow,
   cleanCardio,
@@ -61,9 +62,14 @@ export async function initializeData(): Promise<StartupStatus> {
   const backup = readAutoBackup()
   if (backup && (backup.exercises.length > 0 || backup.sessions.length > 0)) {
     // bulkPut（追記・上書き型）で復元する。部分的に残ったデータがあっても消さない。
-    await db.transaction('rw', db.exercises, db.sessions, async () => {
+    await db.transaction('rw', db.exercises, db.sessions, db.preferences, async () => {
       await db.exercises.bulkPut(backup.exercises)
       await db.sessions.bulkPut(backup.sessions)
+      await db.preferences.put({
+        id: 'home-shortcuts',
+        value: normalizeHomeShortcutsPreference(backup.homeShortcuts),
+        updatedAt: nowISO(),
+      })
     })
     return { kind: 'restored', backupAt: backup.exportedAt }
   }
@@ -71,6 +77,23 @@ export async function initializeData(): Promise<StartupStatus> {
 
   await seedIfEmpty()
   return { kind: 'seeded' }
+}
+
+export async function loadHomeShortcutsPreference(): Promise<HomeShortcutsPreference> {
+  const row = await db.preferences.get('home-shortcuts')
+  return normalizeHomeShortcutsPreference(row?.value)
+}
+
+export async function saveHomeShortcutsPreference(
+  value: HomeShortcutsPreference,
+): Promise<HomeShortcutsPreference> {
+  const normalized = normalizeHomeShortcutsPreference(value)
+  await db.preferences.put({
+    id: 'home-shortcuts',
+    value: normalized,
+    updatedAt: nowISO(),
+  })
+  return normalized
 }
 
 /**

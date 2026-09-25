@@ -57,6 +57,7 @@ function backup(exercises: ExerciseRow[], sessions: SessionRow[]): BackupFile {
 beforeEach(async () => {
   await db.sessions.clear()
   await db.exercises.clear()
+  await db.preferences.clear()
   mem.clear()
   vi.stubGlobal('localStorage', lsStub)
 })
@@ -80,7 +81,10 @@ describe('initializeData', () => {
   })
 
   it('空 DB＋自動バックアップあり → 復元する（シードしない）', async () => {
-    updateSafetyNet(backup([exRow()], [sessRow()]))
+    updateSafetyNet({
+      ...backup([exRow()], [sessRow()]),
+      homeShortcuts: { mode: 'manual', exerciseIds: ['ex1'] },
+    })
 
     const res = await initializeData()
 
@@ -88,6 +92,10 @@ describe('initializeData', () => {
     expect(await db.exercises.count()).toBe(1)
     expect(await db.sessions.count()).toBe(1)
     expect((await db.exercises.get('ex1'))?.name).toBe('ベンチプレス')
+    expect((await db.preferences.get('home-shortcuts'))?.value).toEqual({
+      mode: 'manual',
+      exerciseIds: ['ex1'],
+    })
     // デモデータ（シード）は混ざらない。
     expect(await db.exercises.count()).toBe(1)
   })

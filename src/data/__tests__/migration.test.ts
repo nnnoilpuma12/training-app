@@ -117,3 +117,20 @@ describe('スキーマ移行 v2→v3: undo ストア追加（DM-07）', () => {
     expect((await db.exercises.get('v1-ex-1'))?.name).toBe('スクワット')
   })
 })
+
+describe('スキーマ移行 v3→v4: preferences ストア追加', () => {
+  it('ホーム設定を保存でき、既存の記録データを失わない', async () => {
+    expect(db.tables.map((t) => t.name)).toContain('preferences')
+    await db.preferences.put({
+      id: 'home-shortcuts',
+      value: { mode: 'manual', exerciseIds: ['v1-ex-1'] },
+      updatedAt: '2026-09-25T00:00:00.000Z',
+    })
+    expect((await db.preferences.get('home-shortcuts'))?.value).toEqual({
+      mode: 'manual',
+      exerciseIds: ['v1-ex-1'],
+    })
+    expect(await db.exercises.count()).toBe(2)
+    expect(await db.sessions.count()).toBe(1)
+  })
+})

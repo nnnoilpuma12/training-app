@@ -1,5 +1,6 @@
 export * from './types'
 export * from './calculations'
 export * from './selectors'
+export * from './homeShortcuts'
 export * from './dateKey'
 export * from './search'

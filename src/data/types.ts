@@ -40,3 +40,12 @@ export interface SessionRow {
   updatedAt: string
   deletedAt: string | null
 }
+
+/** ホームの「いつもの種目」。manual の空配列も利用者の明示選択として保持する。 */
+export type HomeShortcutsPreference = { mode: 'auto' } | { mode: 'manual'; exerciseIds: string[] }
+
+export interface PreferenceRow {
+  id: 'home-shortcuts'
+  value: HomeShortcutsPreference
+  updatedAt: string
+}

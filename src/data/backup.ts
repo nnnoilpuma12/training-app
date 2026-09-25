@@ -1,5 +1,6 @@
 import { db } from './db'
-import type { ExerciseRow, SessionRow } from './types'
+import { normalizeHomeShortcutsPreference } from '@/domain/homeShortcuts'
+import type { ExerciseRow, HomeShortcutsPreference, SessionRow } from './types'
 
 /**
  * バックアップ**ファイル形式**の版。DB の SCHEMA_VERSION とは別に持つ。
@@ -7,9 +8,10 @@ import type { ExerciseRow, SessionRow } from './types'
  * 両者を同一視すると、ファイルの中身が変わっていない DB 変更（ストア追加など）
  * でも版が上がり、古いアプリが読めるはずのファイルを拒否してしまう。上げるのは
  * exercises / sessions 行の形が変わったときだけ。
- * （v2 = 種目に type を持つ形。SCHEMA_VERSION 3 の undo ストアはファイルに含めない）
+ * v2 = 種目に type、v3 = ホームのいつもの種目設定。
+ * DBのundoストア自体はファイルに含めない。
  */
-export const BACKUP_FORMAT_VERSION = 2
+export const BACKUP_FORMAT_VERSION = 3
 
 /** エクスポート/インポートのファイル形式（データ所有の中核機能。ARC-19 / FUT-05）。 */
 export interface BackupFile {
@@ -18,17 +20,24 @@ export interface BackupFile {
   exportedAt: string
   exercises: ExerciseRow[]
   sessions: SessionRow[]
+  /** v3で追加。v1/v2を型上でも組み立てられるよう optional とし、読込時にautoへ正規化する。 */
+  homeShortcuts?: HomeShortcutsPreference
 }
 
 /** 全データ（論理削除分も含む＝可逆）をエクスポート用オブジェクトにする。 */
 export async function exportData(): Promise<BackupFile> {
-  const [exercises, sessions] = await Promise.all([db.exercises.toArray(), db.sessions.toArray()])
+  const [exercises, sessions, preference] = await Promise.all([
+    db.exercises.toArray(),
+    db.sessions.toArray(),
+    db.preferences.get('home-shortcuts'),
+  ])
   return {
     app: 'training-app',
     schemaVersion: BACKUP_FORMAT_VERSION,
     exportedAt: new Date().toISOString(),
     exercises,
     sessions,
+    homeShortcuts: normalizeHomeShortcutsPreference(preference?.value),
   }
 }
 
@@ -85,7 +94,9 @@ export function verifyRoundTrip(json: string, data: BackupFile): void {
   }
   if (
     parsed.exercises.length !== data.exercises.length ||
-    parsed.sessions.length !== data.sessions.length
+    parsed.sessions.length !== data.sessions.length ||
+    JSON.stringify(parsed.homeShortcuts) !==
+      JSON.stringify(normalizeHomeShortcutsPreference(data.homeShortcuts))
   ) {
     throw new BackupVerifyError()
   }
@@ -185,16 +196,23 @@ export function parseBackup(text: string): BackupFile {
     ...b,
     schemaVersion: version,
     exercises: b.exercises.map((e) => ({ ...e, type: e.type ?? '筋トレ' })),
+    homeShortcuts: normalizeHomeShortcutsPreference(b.homeShortcuts),
   }
 }
 
 /** 全データを置換（インポート）。 */
 export async function importData(data: BackupFile): Promise<void> {
-  await db.transaction('rw', db.exercises, db.sessions, async () => {
+  await db.transaction('rw', db.exercises, db.sessions, db.preferences, async () => {
     await db.exercises.clear()
     await db.sessions.clear()
+    await db.preferences.clear()
     await db.exercises.bulkAdd(data.exercises)
     await db.sessions.bulkAdd(data.sessions)
+    await db.preferences.put({
+      id: 'home-shortcuts',
+      value: normalizeHomeShortcutsPreference(data.homeShortcuts),
+      updatedAt: new Date().toISOString(),
+    })
   })
 }
 

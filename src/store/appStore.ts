@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { CardioEntry, DateKey, Exercise, Session, SetEntry } from '@/domain/types'
-import { evaluatePB, logForDate, sessionOnDate } from '@/domain'
+import { evaluatePB, logForDate, resolveHomeShortcutIds, sessionOnDate } from '@/domain'
+import type { HomeShortcutsPreference } from '@/data/types'
 import { contributionsByDate } from '@/domain/contributions'
 import { todayKey } from '@/lib/time'
 import { formatDateTime } from '@/lib/datetime'
@@ -19,6 +20,8 @@ import {
   deleteSession,
   reorderSessions,
   copyDaySessions,
+  loadHomeShortcutsPreference,
+  saveHomeShortcutsPreference,
   type NewExerciseInput,
   type ExercisePatch,
   type StartupStatus,
@@ -67,6 +70,11 @@ interface AppState {
   addDraftName: string
   /** 日コピーのコピー元日付（null ならシート非表示。FUT 日コピー）。 */
   copyFrom: DateKey | null
+  homeShortcutsPreference: HomeShortcutsPreference
+  /** 起動中は配置を安定させるため、autoも解決済みIDを保持する。 */
+  homeShortcutIds: string[]
+  homeShortcutsOpen: boolean
+  homeFocusExerciseId: string | null
   /** 書込失敗などユーザーに知らせるエラー（null なら非表示）。 */
   error: string | null
   /** 起動時のデータ復元・消失などの情報通知（null なら非表示。ARC-27）。 */
@@ -98,6 +106,10 @@ interface AppState {
   cancelDelete: () => void
   askCopyDay: (date: DateKey) => void
   cancelCopyDay: () => void
+  openHomeShortcuts: () => void
+  closeHomeShortcuts: () => void
+  saveHomeShortcuts: (preference: HomeShortcutsPreference) => Promise<void>
+  clearHomeShortcutFocus: () => void
   /** copyFrom の日の全記録を toDate へ丸ごと追加コピーする（FUT 日コピー）。 */
   copyDay: (toDate: DateKey) => Promise<void>
   clearError: () => void
@@ -213,6 +225,10 @@ export const useAppStore = create<AppState>((set, get) => {
     addOpen: false,
     addDraftName: '',
     copyFrom: null,
+    homeShortcutsPreference: { mode: 'auto' },
+    homeShortcutIds: [],
+    homeShortcutsOpen: false,
+    homeFocusExerciseId: null,
     error: null,
     notice: null,
     exportPrompt: false,
@@ -227,9 +243,14 @@ export const useAppStore = create<AppState>((set, get) => {
         await requestPersistentStorage().catch(() => false)
         try {
           const status = await initializeData()
-          const exercises = await loadExercises()
+          const [exercises, homeShortcutsPreference] = await Promise.all([
+            loadExercises(),
+            loadHomeShortcutsPreference(),
+          ])
           set({
             exercises,
+            homeShortcutsPreference,
+            homeShortcutIds: resolveHomeShortcutIds(exercises, homeShortcutsPreference, todayKey()),
             ready: true,
             calSel: todayKey(),
             notice: startupNotice(status),
@@ -253,7 +274,29 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     reload: async () => {
-      set({ exercises: await loadExercises() })
+      const [exercises, homeShortcutsPreference] = await Promise.all([
+        loadExercises(),
+        loadHomeShortcutsPreference(),
+      ])
+      const state = get()
+      const liveIds = new Set(exercises.map((ex) => ex.id))
+      const sameManualPreference =
+        homeShortcutsPreference.mode === 'manual' &&
+        state.homeShortcutsPreference.mode === 'manual' &&
+        homeShortcutsPreference.exerciseIds.join('\0') ===
+          state.homeShortcutsPreference.exerciseIds.join('\0')
+      const homeShortcutIds =
+        homeShortcutsPreference.mode === 'manual' && !sameManualPreference
+          ? resolveHomeShortcutIds(exercises, homeShortcutsPreference, todayKey())
+          : state.homeShortcutIds.filter((id) => liveIds.has(id))
+      set({
+        exercises,
+        homeShortcutsPreference,
+        homeShortcutIds:
+          homeShortcutIds.length > 0 || homeShortcutsPreference.mode === 'manual'
+            ? homeShortcutIds
+            : resolveHomeShortcutIds(exercises, homeShortcutsPreference, todayKey()),
+      })
       // localStorage 側の自動バックアップを追従させる（ARC-27）。全量シリアライズ
       // なので保存操作ごとには走らせず、少し待ってまとめて 1 回にする。
       scheduleSafetyNet()
@@ -268,6 +311,20 @@ export const useAppStore = create<AppState>((set, get) => {
     cancelDelete: () => set({ confirmDel: null }),
     askCopyDay: (date) => set({ copyFrom: date }),
     cancelCopyDay: () => set({ copyFrom: null }),
+    openHomeShortcuts: () => set({ homeShortcutsOpen: true }),
+    closeHomeShortcuts: () => set({ homeShortcutsOpen: false }),
+    clearHomeShortcutFocus: () => set({ homeFocusExerciseId: null }),
+    saveHomeShortcuts: (preference) =>
+      guard('いつもの種目を保存できませんでした。', async () => {
+        const saved = await saveHomeShortcutsPreference(preference)
+        const exercises = get().exercises
+        set({
+          homeShortcutsPreference: saved,
+          homeShortcutIds: resolveHomeShortcutIds(exercises, saved, todayKey()),
+          homeShortcutsOpen: false,
+        })
+        scheduleSafetyNet()
+      }),
     clearError: () => set({ error: null }),
     clearNotice: () => set({ notice: null }),
     dismissExportPrompt: () => {
@@ -282,6 +339,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const d = date ?? todayKey()
       const live = get().liveEx(ex)
       const existing = sessionOnDate(live, d)
+      if (from === 'log') set({ homeFocusExerciseId: live.id })
       get().go({
         screen: 'record',
         ex: live,
@@ -308,7 +366,13 @@ export const useAppStore = create<AppState>((set, get) => {
 
     hasBackTarget: () => {
       const s = get()
-      return s.addOpen || s.confirmDel != null || s.copyFrom != null || s.view != null
+      return (
+        s.addOpen ||
+        s.confirmDel != null ||
+        s.copyFrom != null ||
+        s.homeShortcutsOpen ||
+        s.view != null
+      )
     },
 
     // 戻るの単一ソース（シェブロン・OS バック・端末バックボタンが共通で呼ぶ）。
@@ -319,6 +383,7 @@ export const useAppStore = create<AppState>((set, get) => {
       if (s.copyFrom != null) return get().cancelCopyDay()
       if (s.confirmDel != null) return get().cancelDelete()
       if (s.addOpen) return get().closeAdd()
+      if (s.homeShortcutsOpen) return get().closeHomeShortcuts()
       // 2. オーバーレイ画面を screen ごとに戻す（App.tsx の onBack と同一ロジック）。
       const v = s.view
       if (!v) return
