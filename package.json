@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "筋トレ記録アプリ — ローカルファースト PWA",
+  "description": "TSUMU — トレーニング記録。今日のひとつを、積み重ねる。",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

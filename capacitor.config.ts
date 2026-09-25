@@ -8,7 +8,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 // appId はストア登録後は変更困難。公開前に確定すること（要確認）。
 const config: CapacitorConfig = {
   appId: 'com.nnnoilpuma12.trainingapp',
-  appName: '筋トレ記録',
+  appName: 'TSUMU',
   webDir: 'dist',
   // ローカルファースト（ARC-01）: 端末内アセットのみで起動し、ネットワークを待たない。
   server: {
