@@ -44,6 +44,11 @@ export default defineConfig({
       // 登録は src/pwa.ts（virtual:pwa-register）で行うため自動注入はしない。
       registerType: 'prompt',
       injectRegister: false,
+      // <link rel="manifest"> に crossorigin="use-credentials" を付ける。manifest は仕様上
+      // Cookie なしで取得されるため、Vercel Authentication で保護された URL（プレビュー等）では
+      // manifest がログイン応答に化けて「このアプリはインストールできません」になる。
+      // 公開 URL では同一オリジンなので付けても挙動は変わらない。
+      useCredentials: true,
       manifest: {
         name: 'TSUMU — トレーニング記録',
         short_name: 'TSUMU',
