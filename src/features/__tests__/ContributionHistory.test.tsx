@@ -46,6 +46,10 @@ describe('活動マップから日別履歴へ', () => {
     expect(
       screen.getByRole('button', { name: '2026/09/24、1種目、今日' }).getAttribute('aria-pressed'),
     ).toBe('true')
+    const disclosure = screen.getByText('この期間は1日実施 · 集計を見る').closest('details')!
+    expect(disclosure.open).toBe(false)
+    fireEvent.click(within(disclosure).getByText('この期間は1日実施 · 集計を見る'))
+    expect(disclosure.open).toBe(true)
     const summary = screen.getByLabelText('表示期間の実績')
     expect(within(summary).getAllByText('1')).toHaveLength(2)
     expect(screen.getAllByText('ベンチプレス')).toHaveLength(2)

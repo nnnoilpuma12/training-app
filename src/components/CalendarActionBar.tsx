@@ -1,4 +1,5 @@
 import type { Tokens } from '@/theme/tokens'
+import { FS, HIT, RADIUS, SP } from '@/theme/metrics'
 import { Ic } from './icons'
 
 interface CalendarActionBarProps {
@@ -27,52 +28,57 @@ export function CalendarActionBar({
     <div
       style={{
         flexShrink: 0,
-        borderTop: `1px solid ${tk.line}`,
+        borderTop: `1px solid ${tk.lineSoft}`,
         background: tk.bg,
-        padding: '10px 18px 12px',
+        padding: `${SP.sm}px ${SP.lg}px ${SP.md}px`,
+        display: 'flex',
+        gap: SP.sm,
       }}
     >
       {showAdd && (
         <button
+          type="button"
+          aria-label="この日に種目を追加"
           onClick={onAdd}
           style={{
-            width: '100%',
-            height: 48,
-            borderRadius: 8,
+            flex: 1,
+            minHeight: HIT,
+            borderRadius: RADIUS.control,
             border: 'none',
             background: tk.accent,
             color: tk.onAccent,
-            fontSize: 15,
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
-        >
-          {Ic.plus(tk.onAccent, 16)} この日に種目を追加
-        </button>
-      )}
-      {showCopy && (
-        <button
-          onClick={onCopy}
-          style={{
-            marginTop: showAdd ? 8 : 0,
-            width: '100%',
-            height: 44,
-            borderRadius: 8,
-            border: `1px solid ${tk.line}`,
-            background: 'transparent',
-            color: tk.ink,
-            fontSize: 15,
+            fontSize: FS.body,
             fontWeight: 500,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 6,
+            gap: SP.sm,
           }}
         >
-          {Ic.copy(tk.ink, 16)} この日の記録を別の日へコピー
+          {Ic.plus(tk.onAccent, 16)} 種目を追加
+        </button>
+      )}
+      {showCopy && (
+        <button
+          type="button"
+          aria-label="この日の記録を別の日へコピー"
+          onClick={onCopy}
+          style={{
+            minHeight: HIT,
+            padding: `0 ${SP.md}px`,
+            borderRadius: RADIUS.control,
+            border: `1px solid ${tk.lineSoft}`,
+            background: 'transparent',
+            color: tk.inkSoft,
+            fontSize: FS.body,
+            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: SP.sm,
+          }}
+        >
+          {Ic.copy(tk.inkSoft, 16)} コピー
         </button>
       )}
     </div>

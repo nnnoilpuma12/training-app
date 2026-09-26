@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { DateKey } from '@/domain/types'
 import { contributionLevel, contributionWeeks, type Contributions } from '@/domain/contributions'
-import { mdLabel, shiftDateKey, WEEKDAYS_JA } from '@/domain/dateKey'
+import { shiftDateKey, WEEKDAYS_JA } from '@/domain/dateKey'
 import type { Tokens } from '@/theme/tokens'
 import { FS, HIT, RADIUS, SP } from '@/theme/metrics'
 
@@ -86,7 +86,13 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
               return (
                 <div
                   key={week[0]}
-                  style={{ display: 'grid', gridTemplateRows: '16px repeat(7, 1fr)', gap: 4 }}
+                  style={{
+                    display: 'grid',
+                    minWidth: 0,
+                    gridTemplateColumns: 'minmax(0, 1fr)',
+                    gridTemplateRows: '16px repeat(7, 1fr)',
+                    gap: 4,
+                  }}
                 >
                   <span
                     aria-hidden="true"
@@ -120,6 +126,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
                         onKeyDown={(event) => navigate(event, date)}
                         style={{
                           aspectRatio: '1',
+                          width: '100%',
                           minWidth: 0,
                           borderRadius: RADIUS.cell,
                           background:
@@ -170,29 +177,33 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
           </button>
         </div>
       )}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: SP.sm,
-          marginTop: SP.md,
-          fontSize: FS.micro,
-          color: tk.inkSoft,
-        }}
-      >
-        {tk.contributionLevels.map((color, i) => (
-          <span key={color} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-            <span
-              aria-hidden="true"
-              style={{ width: 10, height: 10, borderRadius: 2, background: color }}
-            />
-            {i === 4 ? '4+' : i}種目
-          </span>
-        ))}
-      </div>
-      <p style={{ fontSize: FS.caption, color: tk.inkSoft, margin: '10px 0 0' }}>
-        {mdLabel(start)}〜{mdLabel(last)}
-      </p>
     </section>
+  )
+}
+
+/** 詳細を開いたときだけ表示する、活動マップの色と種目数の対応。 */
+export function ContributionLegend({ tk }: { tk: Tokens }) {
+  return (
+    <div
+      aria-label="活動マップの凡例"
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: SP.sm,
+        marginTop: SP.md,
+        fontSize: FS.micro,
+        color: tk.inkSoft,
+      }}
+    >
+      {tk.contributionLevels.map((color, i) => (
+        <span key={color} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+          <span
+            aria-hidden="true"
+            style={{ width: 10, height: 10, borderRadius: 2, background: color }}
+          />
+          {i === 4 ? '4+' : i}種目
+        </span>
+      ))}
+    </div>
   )
 }
