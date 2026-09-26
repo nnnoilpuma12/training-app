@@ -88,40 +88,6 @@ input {
   }
 }
 
-/* 低い画面でも活動マップの7曜日を最初の画面内に収める。 */
-@media (max-height: 640px) {
-  .history-header {
-    padding-top: 12px !important;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 12px;
-  }
-  .history-header > :first-child,
-  .history-header > [role='group'] {
-    grid-column: 1 / -1;
-  }
-  .history-header > [role='group'] {
-    margin-top: 8px;
-  }
-  .history-subtitle {
-    display: none;
-  }
-  .history-stats {
-    margin: 0 !important;
-    gap: 12px !important;
-    justify-content: flex-end;
-    align-items: center;
-  }
-  .history-stats > div {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .history-stats strong {
-    font-size: 20px !important;
-  }
-}
-
 /* スクロール領域（モバイル慣性スクロール・スクロールバー非表示） */
 .app-scroll {
   -webkit-overflow-scrolling: touch;

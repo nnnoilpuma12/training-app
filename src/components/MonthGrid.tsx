@@ -89,7 +89,12 @@ export function MonthGrid({
         </button>
       </div>
       <div
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2, marginBottom: 4 }}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+          gap: 2,
+          marginBottom: 4,
+        }}
       >
         {WEEKDAYS_JA.map((d, i) => (
           <div
@@ -106,7 +111,7 @@ export function MonthGrid({
           </div>
         ))}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: 2 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 2 }}>
         {cells.map((d, i) => {
           if (!d) return <div key={i} />
           const di = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
@@ -123,6 +128,8 @@ export function MonthGrid({
               aria-label={`${m + 1}月${d}日${isToday ? '（今日）' : ''}${has ? ' 記録あり' : ''}`}
               style={{
                 aspectRatio: '1',
+                width: '100%',
+                minWidth: 0,
                 borderRadius: 8,
                 minHeight: 44,
                 display: 'flex',
