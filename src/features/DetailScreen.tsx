@@ -85,7 +85,7 @@ export function DetailScreen({ ex, tk, onBack, onRecord, onUpdate, onDelete }: D
                 aria-pressed={tab === k}
                 style={{
                   flex: 1,
-                  height: 40,
+                  height: 44,
                   borderRadius: 8,
                   fontSize: 14,
                   fontWeight: 500,

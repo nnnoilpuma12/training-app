@@ -63,6 +63,8 @@ describe('UX-01 ナビゲーションのアクセシビリティ', () => {
     const history = within(switcher).getByRole('button', { name: '履歴' })
     expect(graph.getAttribute('aria-pressed')).toBe('true')
     expect(history.getAttribute('aria-pressed')).toBe('false')
+    expect(graph.style.height).toBe('44px')
+    expect(history.style.height).toBe('44px')
 
     fireEvent.click(history)
 
