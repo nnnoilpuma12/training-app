@@ -251,12 +251,14 @@ describe('RecordScreen（記録レイアウト）', () => {
     const setLabel = screen.getByText('1セット目')
     const draggable = setLabel.parentElement?.parentElement
     if (!draggable) throw new Error('スワイプ対象がありません')
+    const stepperButton = screen.getAllByRole('button', { name: '増やす' })[0]!
 
-    fireEvent.pointerDown(draggable, { pointerId: 1, clientX: 100, clientY: 10 })
-    fireEvent.pointerMove(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
+    fireEvent.pointerDown(stepperButton, { pointerId: 1, clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(stepperButton, { pointerId: 1, clientX: 30, clientY: 12 })
     fireEvent.pointerUp(draggable, { pointerId: 1, clientX: 30, clientY: 12 })
 
     expect(screen.queryByText('← 左へスワイプで削除')).toBeNull()
+    expect(screen.getByText('1セット目を削除しました')).toBeTruthy()
     unmount()
     render(
       <RecordScreen

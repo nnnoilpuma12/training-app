@@ -19,5 +19,12 @@ export function useHoldRepeat(action: () => void) {
 
   const stop = useCallback(() => ctrl.current.stop(), [])
 
-  return { onPointerDown: start, onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop }
+  // 親の SwipeRow が横スワイプを確定して capture を引き継いだ場合も連続入力を止める。
+  return {
+    onPointerDown: start,
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onLostPointerCapture: stop,
+  }
 }
