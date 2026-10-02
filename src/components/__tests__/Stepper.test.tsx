@@ -72,6 +72,21 @@ describe('Stepper', () => {
     expect(screen.queryByText(/前回/)).toBeNull()
   })
 
+  it('スワイプにポインタを譲ったら長押し連続入力を止める', () => {
+    vi.useFakeTimers()
+    try {
+      const onChange = vi.fn()
+      render(<Stepper value={60} onChange={onChange} tk={tk} />)
+      const increase = screen.getByLabelText('増やす')
+      fireEvent.pointerDown(increase, { pointerId: 1 })
+      fireEvent.lostPointerCapture(increase, { pointerId: 1 })
+      vi.advanceTimersByTime(1000)
+      expect(onChange).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('onTapNumber を渡すと数値部分がタップ可能になり呼び出される', () => {
     const onTapNumber = vi.fn()
     render(<Stepper value={60} onChange={() => {}} tk={tk} onTapNumber={onTapNumber} />)

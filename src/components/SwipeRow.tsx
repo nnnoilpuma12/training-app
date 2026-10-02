@@ -37,7 +37,15 @@ export function SwipeRow({
   const [tx, setTx] = useState(0)
   // キーボードで背面の削除ボタンにフォーカスしている間、行をずらして露出させる。
   const [kbReveal, setKbReveal] = useState(false)
-  const st = useRef({ x: 0, y: 0, tx: 0, drag: false, decided: false, active: false })
+  const st = useRef({
+    x: 0,
+    y: 0,
+    tx: 0,
+    drag: false,
+    decided: false,
+    active: false,
+    suppressClick: false,
+  })
 
   // 削除ボタンにフォーカスしたまま削除した場合も、取り消し後の行を露出位置に残さない。
   useEffect(() => {
@@ -51,14 +59,23 @@ export function SwipeRow({
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!canDelete || removing) return
-    if (
-      (e.target as Element).closest(
-        'button, a, input, select, textarea, [role="button"], [data-nodrag]',
-      )
+    const control = (e.target as Element).closest(
+      'button, a, input, select, textarea, [role="button"], [data-nodrag]',
     )
-      return
-    st.current = { x: e.clientX, y: e.clientY, tx: 0, drag: false, decided: false, active: true }
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    // ステッパーのボタンは行の大部分を占める。タップ・長押しはそのまま
+    // 受け取り、横移動が確定したときだけ行へポインタを移す。
+    const stepperButton = control?.matches('.stepper button')
+    if (control && !stepperButton) return
+    st.current = {
+      x: e.clientX,
+      y: e.clientY,
+      tx: 0,
+      drag: false,
+      decided: false,
+      active: true,
+      suppressClick: false,
+    }
+    if (!stepperButton) e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!canDelete || !st.current.active) return
@@ -68,6 +85,10 @@ export function SwipeRow({
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
       st.current.decided = true
       st.current.drag = Math.abs(dx) > Math.abs(dy)
+      if (st.current.drag) {
+        st.current.suppressClick = true
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+      }
     }
     if (st.current.drag) {
       e.preventDefault()
@@ -76,10 +97,10 @@ export function SwipeRow({
       setTx(nextTx)
     }
   }
-  const up = () => {
+  const up = (cancelled = false) => {
     if (!st.current.active) return
     st.current.active = false
-    if (st.current.tx < -52) {
+    if (!cancelled && st.current.tx < -52) {
       // 取り消しで同じ行が復帰しても削除位置に残らないよう、内部位置を先に戻す。
       setTx(0)
       onSwipeDelete?.()
@@ -134,8 +155,14 @@ export function SwipeRow({
       <div
         onPointerDown={down}
         onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerUp={() => up()}
+        onPointerCancel={() => up(true)}
+        onClickCapture={(e) => {
+          if (!st.current.suppressClick || e.detail === 0) return
+          st.current.suppressClick = false
+          e.preventDefault()
+          e.stopPropagation()
+        }}
         style={{
           position: 'relative',
           transform: `translateX(${tx !== 0 ? tx : kbReveal ? -DELETE_W : 0}px)`,
