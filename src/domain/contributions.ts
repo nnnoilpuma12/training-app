@@ -3,43 +3,57 @@ import { shiftDateKey, weekdayIndex } from './dateKey'
 
 export type Contributions = ReadonlyMap<DateKey, number>
 
-export function hasActivity(ex: Exercise, session: Session): boolean {
-  if (session.deletedAt) return false
+/** 筋トレ・回数は有効セット数、有酸素は有効な1セッションを1セット相当として数える。 */
+export function activitySetCount(ex: Exercise, session: Session): number {
+  if (session.deletedAt) return 0
   const positive = (n: number | undefined) => n !== undefined && Number.isFinite(n) && n > 0
   return ex.type === '有酸素'
-    ? positive(session.cardio?.durationSec) || positive(session.cardio?.distanceKm)
-    : session.sets.some((set) => positive(set.reps))
+    ? Number(positive(session.cardio?.durationSec) || positive(session.cardio?.distanceKm))
+    : session.sets.filter((set) => positive(set.reps)).length
 }
 
-/** 1日×1種目を1コミットとする。保存回数・セット数には依存しない。 */
+export function hasActivity(ex: Exercise, session: Session): boolean {
+  return activitySetCount(ex, session) > 0
+}
+
+/** 日ごとの有効セット数を集計する。有酸素は有効な1セッションを1セット相当とする。 */
 export function contributionsByDate(exercises: Exercise[], today: DateKey): Contributions {
-  const days = new Map<DateKey, Set<string>>()
+  const days = new Map<DateKey, number>()
   for (const ex of exercises) {
     if (ex.deletedAt) continue
     for (const session of ex.history) {
-      if (session.date > today || !hasActivity(ex, session)) continue
-      const ids = days.get(session.date) ?? new Set<string>()
-      ids.add(ex.id)
-      days.set(session.date, ids)
+      const count = activitySetCount(ex, session)
+      if (session.date > today || count === 0) continue
+      days.set(session.date, (days.get(session.date) ?? 0) + count)
     }
   }
-  return new Map([...days].map(([date, ids]) => [date, ids.size]))
+  return days
 }
 
-export function contributionLevel(count: number): 0 | 1 | 2 | 3 | 4 {
-  return Math.max(0, Math.min(4, Math.floor(count))) as 0 | 1 | 2 | 3 | 4
+/** 表示期間の最大値に対する比率を4段階へ変換する。0件だけはレベル0。 */
+export function contributionLevel(count: number, maxCount: number): 0 | 1 | 2 | 3 | 4 {
+  if (count <= 0 || maxCount <= 0) return 0
+  return Math.max(1, Math.min(4, Math.ceil((count / maxCount) * 4))) as 1 | 2 | 3 | 4
+}
+
+export function maxContributionCount(days: Contributions, start: DateKey, end: DateKey): number {
+  let max = 0
+  for (const [date, count] of days) {
+    if (date >= start && date <= end) max = Math.max(max, count)
+  }
+  return max
 }
 
 export function contributionSummary(days: Contributions, start: DateKey, end: DateKey) {
   let activeDays = 0
-  let commits = 0
+  let sets = 0
   for (const [date, count] of days) {
     if (date >= start && date <= end && count > 0) {
       activeDays++
-      commits += count
+      sets += count
     }
   }
-  return { activeDays, commits }
+  return { activeDays, sets }
 }
 
 export function weekStart(date: DateKey): DateKey {

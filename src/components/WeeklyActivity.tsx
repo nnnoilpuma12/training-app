@@ -4,6 +4,7 @@ import {
   contributionLevel,
   contributionsByDate,
   contributionSummary,
+  maxContributionCount,
   weekStart,
 } from '@/domain/contributions'
 import { shiftDateKey, WEEKDAYS_JA } from '@/domain/dateKey'
@@ -23,7 +24,9 @@ export function WeeklyActivity({
 }) {
   const days = useMemo(() => contributionsByDate(exercises, today), [exercises, today])
   const start = weekStart(date)
-  const summary = contributionSummary(days, start, shiftDateKey(start, 6))
+  const end = shiftDateKey(start, 6)
+  const summary = contributionSummary(days, start, end)
+  const scaleMax = maxContributionCount(days, start, end < today ? end : today)
   return (
     <section
       aria-label="週の活動"
@@ -47,7 +50,7 @@ export function WeeklyActivity({
           {start === weekStart(today) ? '今週' : 'この週'}は{' '}
           <strong style={{ color: tk.ink, fontFamily: tk.mono }}>{summary.activeDays}日</strong>
           <div style={{ fontFamily: tk.mono, color: tk.accent, marginTop: 2 }}>
-            {summary.commits}種目
+            {summary.sets}セット
           </div>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -57,7 +60,7 @@ export function WeeklyActivity({
             return (
               <div
                 key={day}
-                aria-label={`${day} ${day > today ? '未来日' : `${count}種目`}`}
+                aria-label={`${day} ${day > today ? '未来日' : `${count}セット`}`}
                 style={{ textAlign: 'center', fontSize: FS.micro, color: tk.inkSoft }}
               >
                 <div
@@ -67,7 +70,9 @@ export function WeeklyActivity({
                     height: 14,
                     borderRadius: RADIUS.cell,
                     background:
-                      day > today ? 'transparent' : tk.contributionLevels[contributionLevel(count)],
+                      day > today
+                        ? 'transparent'
+                        : tk.contributionLevels[contributionLevel(count, scaleMax)],
                     border: day > today ? `1px dashed ${tk.line}` : undefined,
                     boxShadow: day === date ? `0 0 0 1px ${tk.ink}` : undefined,
                     marginBottom: 4,

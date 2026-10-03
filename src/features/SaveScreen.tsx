@@ -28,7 +28,7 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
         position: 'relative',
       }}
     >
-      {result.date && result.commits !== undefined && (
+      {result.date && result.setCount !== undefined && result.maxSetCount !== undefined && (
         <div
           style={{
             margin: '12px 18px 0',
@@ -49,14 +49,15 @@ export function SaveScreen({ result, tk, onHome, onDetail, onHistory }: SaveScre
               height: 24,
               flexShrink: 0,
               borderRadius: 3,
-              background: tk.contributionLevels[contributionLevel(result.commits)],
+              background:
+                tk.contributionLevels[contributionLevel(result.setCount, result.maxSetCount)],
               animation: 'pop .2s ease-out',
             }}
           />
           <div style={{ fontSize: 13, color: tk.inkSoft }}>
             {result.date.replaceAll('-', '/')}
             <div style={{ fontFamily: tk.mono, fontSize: 18, color: tk.ink }}>
-              {result.commits}種目
+              {result.setCount}セット
             </div>
           </div>
         </div>

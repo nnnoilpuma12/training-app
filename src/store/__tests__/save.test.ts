@@ -46,7 +46,8 @@ describe('save: 新規（筋トレ）', () => {
     const v = useAppStore.getState().view
     expect(v?.screen).toBe('save')
     expect(v?.result?.date).toBe(todayKey())
-    expect(v?.result?.commits).toBe(1)
+    expect(v?.result?.setCount).toBe(1)
+    expect(v?.result?.maxSetCount).toBe(1)
     expect(v?.result?.pb).toEqual({ weight: 60, reps: 8 })
     expect(live(ex.id).history).toHaveLength(1)
   })

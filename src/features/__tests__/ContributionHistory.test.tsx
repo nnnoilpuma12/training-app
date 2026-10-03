@@ -41,17 +41,20 @@ afterEach(() => {
 })
 
 describe('活動マップから日別履歴へ', () => {
-  it('既存履歴から活動マップを表示し、重複する同種目を二重計上しない', () => {
+  it('既存履歴から活動マップを表示し、同じ種目の複数セッションもセット数へ反映する', () => {
     render(<History />)
     expect(
-      screen.getByRole('button', { name: '2026/09/24、1種目、今日' }).getAttribute('aria-pressed'),
+      screen
+        .getByRole('button', { name: '2026/09/24、2セット、今日' })
+        .getAttribute('aria-pressed'),
     ).toBe('true')
     const disclosure = screen.getByText('この期間は1日実施 · 集計を見る').closest('details')!
     expect(disclosure.open).toBe(false)
     fireEvent.click(within(disclosure).getByText('この期間は1日実施 · 集計を見る'))
     expect(disclosure.open).toBe(true)
     const summary = screen.getByLabelText('表示期間の実績')
-    expect(within(summary).getAllByText('1')).toHaveLength(2)
+    expect(within(summary).getByText('1')).toBeTruthy()
+    expect(within(summary).getByText('2')).toBeTruthy()
     expect(screen.getAllByText('ベンチプレス')).toHaveLength(2)
     expect(screen.getByRole('button', { name: '2026/09/25、未来日' })).toHaveProperty(
       'disabled',
@@ -61,14 +64,14 @@ describe('活動マップから日別履歴へ', () => {
 
   it('活動マップの選択とキーボード移動で詳細日を更新し、未来日へ進まない', () => {
     render(<History />)
-    fireEvent.click(screen.getByRole('button', { name: '2026/09/23、0種目' }))
+    fireEvent.click(screen.getByRole('button', { name: '2026/09/23、0セット' }))
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-23')
     expect(screen.getByText('この日は記録がありません')).toBeTruthy()
-    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/23、0種目' }), {
+    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/23、0セット' }), {
       key: 'ArrowDown',
     })
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-24')
-    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/24、1種目、今日' }), {
+    fireEvent.keyDown(screen.getByRole('button', { name: '2026/09/24、2セット、今日' }), {
       key: 'ArrowDown',
     })
     expect(screen.getByLabelText('日付を選んで記録を見る')).toHaveProperty('value', '2026-09-24')
@@ -84,7 +87,7 @@ describe('活動マップから日別履歴へ', () => {
       expect(screen.getByLabelText('活動マップの期間')).toHaveProperty('value', 'year')
       expect(screen.getByText('2024年')).toBeTruthy()
       expect(
-        screen.getByRole('button', { name: '2024/02/29、1種目' }).getAttribute('aria-pressed'),
+        screen.getByRole('button', { name: '2024/02/29、1セット' }).getAttribute('aria-pressed'),
       ).toBe('true')
       fireEvent.click(screen.getByRole('button', { name: '月' }))
       expect(screen.getByText('2024年 2月')).toBeTruthy()
@@ -97,8 +100,8 @@ describe('活動マップから日別履歴へ', () => {
   it('再読込による削除・復元を活動マップへ反映する', () => {
     const { rerender } = render(<History />)
     rerender(<History data={[]} />)
-    expect(screen.getByRole('button', { name: '2026/09/24、0種目、今日' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '2026/09/24、0セット、今日' })).toBeTruthy()
     rerender(<History />)
-    expect(screen.getByRole('button', { name: '2026/09/24、1種目、今日' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '2026/09/24、2セット、今日' })).toBeTruthy()
   })
 })

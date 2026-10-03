@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { DateKey } from '@/domain/types'
-import { contributionLevel, contributionWeeks, type Contributions } from '@/domain/contributions'
+import {
+  contributionLevel,
+  contributionWeeks,
+  maxContributionCount,
+  type Contributions,
+} from '@/domain/contributions'
 import { shiftDateKey, WEEKDAYS_JA } from '@/domain/dateKey'
 import type { Tokens } from '@/theme/tokens'
 import { FS, HIT, RADIUS, SP } from '@/theme/metrics'
@@ -24,6 +29,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
   const last = end < today ? end : today
   const focusDate = selected >= start && selected <= last ? selected : last
   const annual = weeks.length > 13
+  const scaleMax = maxContributionCount(days, start, last)
 
   useEffect(() => {
     const cell = cells.current.get(focusDate)
@@ -120,7 +126,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
                         disabled={outside || future}
                         tabIndex={date === focusDate ? 0 : -1}
                         aria-hidden={outside || undefined}
-                        aria-label={`${date.replaceAll('-', '/')}、${future ? '未来日' : `${count}種目`}${date === today ? '、今日' : ''}`}
+                        aria-label={`${date.replaceAll('-', '/')}、${future ? '未来日' : `${count}セット`}${date === today ? '、今日' : ''}`}
                         aria-pressed={date === selected}
                         onClick={() => onSelect(date)}
                         onKeyDown={(event) => navigate(event, date)}
@@ -132,7 +138,7 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
                           background:
                             outside || future
                               ? 'transparent'
-                              : tk.contributionLevels[contributionLevel(count)],
+                              : tk.contributionLevels[contributionLevel(count, scaleMax)],
                           border:
                             future && !outside
                               ? `1px dashed ${tk.lineSoft}`
@@ -181,11 +187,11 @@ export function ContributionHeatmap({ days, start, end, today, selected, onSelec
   )
 }
 
-/** 詳細を開いたときだけ表示する、活動マップの色と種目数の対応。 */
+/** 詳細を開いたときだけ表示する、活動マップの相対スケール。 */
 export function ContributionLegend({ tk }: { tk: Tokens }) {
   return (
     <div
-      aria-label="活動マップの凡例"
+      aria-label="活動マップの凡例。左から右へ、この期間内で相対的にセット数が多い"
       style={{
         display: 'flex',
         flexWrap: 'wrap',
@@ -195,15 +201,13 @@ export function ContributionLegend({ tk }: { tk: Tokens }) {
         color: tk.inkSoft,
       }}
     >
-      {tk.contributionLevels.map((color, i) => (
-        <span key={color} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-          <span
-            aria-hidden="true"
-            style={{ width: 10, height: 10, borderRadius: 2, background: color }}
-          />
-          {i === 4 ? '4+' : i}種目
+      <span>少ない</span>
+      {tk.contributionLevels.map((color) => (
+        <span key={color} aria-hidden="true" style={{ display: 'inline-flex' }}>
+          <span style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
         </span>
       ))}
+      <span>多い</span>
     </div>
   )
 }
