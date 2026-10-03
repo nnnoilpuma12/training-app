@@ -18,7 +18,8 @@ const result: SaveResult = {
   },
   pb: null,
   date: '2026-09-25',
-  commits: 2,
+  setCount: 2,
+  maxSetCount: 4,
 }
 
 afterEach(cleanup)
@@ -40,7 +41,7 @@ describe('SaveScreen', () => {
 
     expect(screen.getByRole('heading', { name: '保存しました' })).toBeTruthy()
     expect(screen.getByText('ベンチプレス')).toBeTruthy()
-    expect(screen.getByText('2種目')).toBeTruthy()
+    expect(screen.getByText('2セット')).toBeTruthy()
     expect(screen.queryByText(/コミット|積み重ね|おつかれ/)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: '履歴を見る' }))

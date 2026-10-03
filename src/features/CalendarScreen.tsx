@@ -220,7 +220,7 @@ export function CalendarScreen({
             </p>
             <p style={{ margin: `0 0 ${SP.md}px` }}>
               実施 <strong style={{ color: tk.ink }}>{summary.activeDays}</strong> 日{' · '}延べ{' '}
-              <strong style={{ color: tk.ink }}>{summary.commits}</strong> 種目
+              <strong style={{ color: tk.ink }}>{summary.sets}</strong> セット
             </p>
             {mode === 'grass' && <ContributionLegend tk={tk} />}
           </div>
@@ -262,7 +262,7 @@ export function CalendarScreen({
             aria-live="polite"
             style={{ marginLeft: 'auto', fontSize: FS.body, color: tk.inkSoft }}
           >
-            {dayRecords.length > 0 ? `${days.get(sel) ?? 0}種目` : ''}
+            {dayRecords.length > 0 ? `${days.get(sel) ?? 0}セット` : ''}
           </span>
         </div>
         {dayRecords.length === 0 ? (

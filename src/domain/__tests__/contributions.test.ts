@@ -5,6 +5,7 @@ import {
   contributionsByDate,
   contributionSummary,
   contributionWeeks,
+  maxContributionCount,
 } from '../contributions'
 
 const session = (id: string, date = '2026-09-24'): Session => ({
@@ -20,8 +21,8 @@ const exercise = (id: string, history: Session[], type: Exercise['type'] = '筋�
   history,
 })
 
-describe('トレーニングのコミット', () => {
-  it('同じ日・種目は1件。セット追加・重複履歴・再保存でも増えない', () => {
+describe('トレーニングの活動セット', () => {
+  it('有効なセットを合算し、同じ種目の同日セッションもセット数へ反映する', () => {
     const a = session('a')
     a.sets.push({ weight: 50, reps: 10 })
     const days = contributionsByDate(
@@ -36,10 +37,10 @@ describe('トレーニングのコミット', () => {
       ],
       '2026-09-24',
     )
-    expect([...days]).toEqual([['2026-09-24', 3]])
+    expect([...days]).toEqual([['2026-09-24', 5]])
     expect(contributionSummary(days, '2026-09-01', '2026-09-30')).toEqual({
       activeDays: 1,
-      commits: 3,
+      sets: 5,
     })
   })
 
@@ -81,11 +82,11 @@ describe('トレーニングのコミット', () => {
     expect(days.get('2024-02-29')).toBe(2)
     expect(contributionSummary(days, '2026-01-01', '2026-12-31')).toEqual({
       activeDays: 0,
-      commits: 0,
+      sets: 0,
     })
   })
 
-  it('最後の有効履歴を削除したときだけその種目の草が減る', () => {
+  it('セッションの削除・復元をセット数へ反映する', () => {
     const ex = exercise('bench', [session('a'), session('b')])
     ex.history[0]!.deletedAt = 'deleted'
     expect(contributionsByDate([ex], '2026-09-24').get('2026-09-24')).toBe(1)
@@ -95,13 +96,24 @@ describe('トレーニングのコミット', () => {
     expect(contributionsByDate([ex], '2026-09-24').get('2026-09-24')).toBe(1)
   })
 
-  it('4件以上でも実件数を保ち、色だけを4段階で打ち止めにする', () => {
-    expect(contributionLevel(0)).toBe(0)
-    expect(contributionLevel(3)).toBe(3)
-    expect(contributionLevel(12)).toBe(4)
+  it('表示期間の最大セット数を基準に相対レベルを計算する', () => {
+    const days = new Map([
+      ['2026-09-20', 1],
+      ['2026-09-21', 3],
+      ['2026-09-22', 5],
+      ['2026-09-23', 8],
+      ['2026-09-24', 12],
+    ])
+    expect(maxContributionCount(days, '2026-09-20', '2026-09-23')).toBe(8)
+    expect(contributionLevel(0, 8)).toBe(0)
+    expect(contributionLevel(1, 8)).toBe(1)
+    expect(contributionLevel(3, 8)).toBe(2)
+    expect(contributionLevel(5, 8)).toBe(3)
+    expect(contributionLevel(8, 8)).toBe(4)
+    expect(contributionLevel(12, 8)).toBe(4)
     expect(contributionSummary(new Map([['2026-09-24', 12]]), '2026-09-24', '2026-09-24')).toEqual({
       activeDays: 1,
-      commits: 12,
+      sets: 12,
     })
   })
 })
