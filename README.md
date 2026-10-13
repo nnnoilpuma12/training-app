@@ -74,6 +74,8 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - [`DESIGN.md`](./DESIGN.md): デザインシステム（色・タイポ・寸法・コンポーネント規約）
 - [`docs/NATIVE.md`](./docs/NATIVE.md): Capacitor ネイティブ配信の手順
 - [`docs/MONETIZATION.md`](./docs/MONETIZATION.md): 収益化戦略
+- [`docs/STORE_RELEASE_PLAN.md`](./docs/STORE_RELEASE_PLAN.md): ストア配信・副収入に向けた作業順序、費用試算、公開条件、運用計画
+- [`docs/MARKETING_PLAN.md`](./docs/MARKETING_PLAN.md): 対象ユーザー、集客施策、90日間の運用、投稿案、ストア素材と効果測定
 
 ## 開発フロー
 
