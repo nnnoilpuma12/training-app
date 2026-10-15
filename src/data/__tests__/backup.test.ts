@@ -1,5 +1,15 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { parseBackup, BACKUP_FORMAT_VERSION, type BackupFile } from '../backup'
+import { db } from '../db'
+import {
+  exportData,
+  importData,
+  importWithUndo,
+  undoLastImport,
+  saveUndoSnapshot,
+  readUndoSnapshot,
+  verifyRoundTrip,
+} from '../backup'
 
 import type { ExerciseRow, SessionRow } from '../types'
 
@@ -14,6 +24,102 @@ const exRow = (over: Partial<ExerciseRow> = {}): ExerciseRow => ({
   updatedAt: '2026-06-01T00:00:00.000Z',
   deletedAt: null,
   ...over,
+})
+
+describe('バックアップの破損・参照整合性', () => {
+  it.each([
+    ['負の版', { schemaVersion: -1 }],
+    ['文字列の版', { schemaVersion: '3' }],
+    ['小数の版', { schemaVersion: 1.5 }],
+    ['日時欠落', { exportedAt: null }],
+    ['重複種目', { exercises: [exRow(), exRow()] }],
+    ['重複記録', { sessions: [sessRow(), sessRow()] }],
+    ['孤立記録', { sessions: [sessRow({ exerciseId: 'missing' })] }],
+    ['不正な日付', { sessions: [sessRow({ date: '2026-02-30' })] }],
+    ['欠けたメタ情報', { exercises: [exRow({ updatedAt: undefined })] }],
+    ['種目タイプ欠落', { exercises: [exRow({ type: undefined })] }],
+    ['負の重量', { sessions: [sessRow({ sets: [{ weight: -1, reps: 8 }] })] }],
+    ['小数の回数', { sessions: [sessRow({ sets: [{ weight: 20, reps: 1.5 }] })] }],
+    ['無限大', { sessions: [sessRow({ sets: [{ weight: Infinity, reps: 8 }] })] }],
+    ['有酸素の破損', { sessions: [sessRow({ cardio: { durationSec: -1, distanceKm: 2 } })] }],
+  ])('%sのファイルを拒否する', (_label, patch) => {
+    expect(() => parseBackup(JSON.stringify({ ...validFile(), ...patch }))).toThrow()
+  })
+
+  it('論理削除された種目への記録も保持する', () => {
+    expect(
+      parseBackup(
+        JSON.stringify(validFile({ exercises: [exRow({ deletedAt: '2026-06-12T00:00:00Z' })] })),
+      ).sessions,
+    ).toHaveLength(1)
+  })
+
+  it('同じ件数でも値が変われば往復検証を失敗させる', () => {
+    const changed = validFile({ sessions: [sessRow({ sets: [{ weight: 100, reps: 8 }] })] })
+    expect(() => verifyRoundTrip(JSON.stringify(changed), validFile())).toThrow()
+  })
+})
+
+describe('全置換と取り消しの原子性', () => {
+  beforeEach(async () => {
+    await db.exercises.clear()
+    await db.sessions.clear()
+    await db.preferences.clear()
+    await db.undo.clear()
+    await importData(validFile())
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  const empty = () => validFile({ exercises: [], sessions: [] })
+
+  it('控え保存に失敗すると現在の記録と以前の控えを保持する', async () => {
+    await saveUndoSnapshot(empty())
+    vi.spyOn(db.undo, 'put').mockRejectedValueOnce(new Error('quota'))
+    await expect(importWithUndo(empty())).rejects.toThrow('quota')
+    expect((await exportData()).sessions).toEqual(validFile().sessions)
+    expect((await readUndoSnapshot())?.sessions).toEqual([])
+  })
+
+  it('置換中の書込失敗は種目・記録・控えすべてをロールバックする', async () => {
+    await saveUndoSnapshot(empty())
+    vi.spyOn(db.sessions, 'bulkAdd').mockRejectedValueOnce(new Error('write failed'))
+    await expect(importWithUndo(empty())).rejects.toThrow('write failed')
+    expect((await exportData()).exercises).toEqual(validFile().exercises)
+    expect((await exportData()).sessions).toEqual(validFile().sessions)
+    expect((await readUndoSnapshot())?.sessions).toEqual([])
+  })
+
+  it('全置換後も再読込から元の記録・ホーム設定を復元できる', async () => {
+    await db.preferences.put({
+      id: 'home-shortcuts',
+      updatedAt: '2026-06-10T00:00:00Z',
+      value: { mode: 'manual', exerciseIds: ['e1'] },
+    })
+    const before = await exportData()
+    await importWithUndo(empty())
+    expect(await db.sessions.count()).toBe(0)
+    expect(await undoLastImport()).toBe(true)
+    const restored = await exportData()
+    expect(restored.exercises).toEqual(before.exercises)
+    expect(restored.sessions).toEqual(before.sessions)
+    expect(restored.homeShortcuts).toEqual(before.homeShortcuts)
+    expect(await readUndoSnapshot()).toBeNull()
+  })
+
+  it('控え削除に失敗した取り消しは元の状態と控えを保つ', async () => {
+    await importWithUndo(empty())
+    vi.spyOn(db.undo, 'delete').mockRejectedValueOnce(new Error('write failed'))
+    await expect(undoLastImport()).rejects.toThrow('write failed')
+    expect(await db.sessions.count()).toBe(0)
+    expect((await readUndoSnapshot())?.sessions).toEqual(validFile().sessions)
+  })
+
+  it('直接importDataを呼んでも壊れたファイルでは全置換しない', async () => {
+    await expect(
+      importData(validFile({ sessions: [sessRow({ exerciseId: 'missing' })] })),
+    ).rejects.toThrow()
+    expect((await exportData()).sessions).toEqual(validFile().sessions)
+  })
 })
 
 const sessRow = (over: Partial<SessionRow> = {}): SessionRow => ({

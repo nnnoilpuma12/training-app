@@ -59,8 +59,13 @@ export async function initializeData(): Promise<StartupStatus> {
   const [exCount, sessCount] = await Promise.all([db.exercises.count(), db.sessions.count()])
   if (exCount > 0) return { kind: 'ok' }
 
+  // 空ファイルの読込は消失ではない。localStorage更新が失敗していても旧記録を復活させない。
+  if (sessCount === 0 && (await db.preferences.get('home-shortcuts'))?.importedEmpty)
+    return { kind: 'ok' }
+
   const backup = readAutoBackup()
-  if (backup && (backup.exercises.length > 0 || backup.sessions.length > 0)) {
+  if (backup) {
+    if (backup.exercises.length === 0 && sessCount > 0) return { kind: 'lost' }
     // bulkPut（追記・上書き型）で復元する。部分的に残ったデータがあっても消さない。
     await db.transaction('rw', db.exercises, db.sessions, db.preferences, async () => {
       await db.exercises.bulkPut(backup.exercises)
@@ -71,7 +76,9 @@ export async function initializeData(): Promise<StartupStatus> {
         updatedAt: nowISO(),
       })
     })
-    return { kind: 'restored', backupAt: backup.exportedAt }
+    return backup.exercises.length === 0 && backup.sessions.length === 0
+      ? { kind: 'ok' }
+      : { kind: 'restored', backupAt: backup.exportedAt }
   }
   if (hasDataMarker() || sessCount > 0) return { kind: 'lost' }
 
@@ -88,10 +95,14 @@ export async function saveHomeShortcutsPreference(
   value: HomeShortcutsPreference,
 ): Promise<HomeShortcutsPreference> {
   const normalized = normalizeHomeShortcutsPreference(value)
-  await db.preferences.put({
-    id: 'home-shortcuts',
-    value: normalized,
-    updatedAt: nowISO(),
+  await db.transaction('rw', db.preferences, async () => {
+    const previous = await db.preferences.get('home-shortcuts')
+    await db.preferences.put({
+      ...previous,
+      id: 'home-shortcuts',
+      value: normalized,
+      updatedAt: nowISO(),
+    })
   })
   return normalized
 }

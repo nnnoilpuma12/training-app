@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { db } from '@/data/db'
 import { initializeData, refreshSafetyNet, addExercise, addSession } from '@/data/repository'
 import { readAutoBackup, updateSafetyNet } from '@/data/safety'
-import { BACKUP_FORMAT_VERSION, type BackupFile } from '@/data/backup'
+import { BACKUP_FORMAT_VERSION, importData, type BackupFile } from '@/data/backup'
 import type { ExerciseRow, SessionRow } from '@/data/types'
 
 // 起動時のデータ初期化（ARC-27）: 真の初回起動だけシードし、
@@ -67,6 +67,28 @@ afterEach(() => {
 })
 
 describe('initializeData', () => {
+  it('空の読込後は古い自動バックアップが残っていても記録を復活させない', async () => {
+    updateSafetyNet(backup([exRow()], [sessRow()]))
+    await importData(backup([], []))
+    expect(await initializeData()).toEqual({ kind: 'ok' })
+    expect(await db.exercises.count()).toBe(0)
+    expect(await db.sessions.count()).toBe(0)
+  })
+
+  it('意図的に空にした端末内控えからは初期種目を再投入しない', async () => {
+    updateSafetyNet(backup([exRow()], [sessRow()]))
+    updateSafetyNet(backup([], []), true)
+    expect(await initializeData()).toEqual({ kind: 'ok' })
+    expect(await db.exercises.count()).toBe(0)
+  })
+
+  it('空の控えがあっても種目だけが消えた部分消失を正常扱いしない', async () => {
+    updateSafetyNet(backup([], []), true)
+    await db.sessions.add(sessRow('orphan', 'gone'))
+    expect(await initializeData()).toEqual({ kind: 'lost' })
+    expect(await db.sessions.count()).toBe(1)
+  })
+
   it('空 DB・痕跡なし → 真の初回起動としてシードする', async () => {
     const res = await initializeData()
     expect(res.kind).toBe('seeded')

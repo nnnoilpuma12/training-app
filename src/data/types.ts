@@ -48,4 +48,6 @@ export interface PreferenceRow {
   id: 'home-shortcuts'
   value: HomeShortcutsPreference
   updatedAt: string
+  /** 空のバックアップを意図的に読み込んだ印。古い端末内控えの復活を防ぐ。 */
+  importedEmpty?: boolean
 }

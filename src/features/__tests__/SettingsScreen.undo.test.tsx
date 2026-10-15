@@ -57,6 +57,8 @@ describe('設定画面: インポートの取り消し', () => {
 
     const onDataChanged = renderScreen()
     fireEvent.click(await screen.findByText('元に戻す'))
+    expect(screen.getByRole('dialog', { name: '読み込みを元に戻す' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '読み込み前に戻す' }))
 
     await waitFor(() => expect(onDataChanged).toHaveBeenCalled())
     expect(await db.exercises.count()).toBe(1)

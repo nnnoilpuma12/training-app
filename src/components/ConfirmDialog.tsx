@@ -16,6 +16,7 @@ interface ConfirmDialogProps {
   confirmLabel: string
   onConfirm: () => void
   onClose: () => void
+  busy?: boolean
 }
 
 /**
@@ -31,19 +32,42 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onClose,
+  busy = false,
 }: ConfirmDialogProps) {
   return (
-    <BottomSheet tk={tk} label={label} zIndex={60} onClose={onClose}>
+    <BottomSheet
+      tk={tk}
+      label={label}
+      zIndex={60}
+      dismissible={!busy}
+      panelStyle={{ maxHeight: '100%', overflowY: 'auto' }}
+      onClose={() => {
+        if (!busy) onClose()
+      }}
+    >
       <div style={{ fontSize: FS.ui, fontWeight: 500, color: tk.ink, marginBottom: 8 }}>
         {title}
       </div>
       <div style={{ fontSize: FS.body, color: tk.inkSoft, lineHeight: 1.6, marginBottom: 24 }}>
         {body}
       </div>
-      <Button tk={tk} variant="danger" onClick={onConfirm} style={{ marginBottom: 10 }}>
+      <Button
+        tk={tk}
+        variant="danger"
+        onClick={onConfirm}
+        busy={busy}
+        busyLabel="処理中…"
+        style={{ marginBottom: 10 }}
+      >
         {confirmLabel}
       </Button>
-      <Button tk={tk} variant="secondary" onClick={onClose} style={{ fontSize: 15 }}>
+      <Button
+        tk={tk}
+        variant="secondary"
+        onClick={onClose}
+        disabled={busy}
+        style={{ fontSize: 15 }}
+      >
         キャンセル
       </Button>
     </BottomSheet>
