@@ -187,15 +187,20 @@ export interface NewExerciseInput {
 export async function addExercise(input: NewExerciseInput): Promise<string> {
   const ts = nowISO()
   const id = uuid()
-  await db.exercises.add({
-    id,
-    name: input.name,
-    reading: input.reading?.trim() || input.name,
-    type: input.type,
-    ...normalizeExerciseFields(input),
-    createdAt: ts,
-    updatedAt: ts,
-    deletedAt: null,
+  await db.transaction('rw', db.exercises, db.preferences, async () => {
+    await db.exercises.add({
+      id,
+      name: input.name,
+      reading: input.reading?.trim() || input.name,
+      type: input.type,
+      ...normalizeExerciseFields(input),
+      createdAt: ts,
+      updatedAt: ts,
+      deletedAt: null,
+    })
+    // 空の読込後に利用を再開したら、以後の空DBは消失として復元・通知する。
+    // 種目追加と同時に解除し、印だけが残った状態で保存を完了させない。
+    await db.preferences.update('home-shortcuts', { importedEmpty: false })
   })
   return id
 }

@@ -89,6 +89,20 @@ describe('initializeData', () => {
     expect(await db.sessions.count()).toBe(1)
   })
 
+  it('空の読込後に利用を再開したら、設定だけ残るデータ消失でも新しい控えを復元する', async () => {
+    await importData(backup([], []))
+    const id = await addExercise({ name: '再開後の種目', type: '回数' })
+    await addSession(id, '2026-07-05', [{ weight: 0, reps: 10 }])
+    await refreshSafetyNet()
+    expect((await db.preferences.get('home-shortcuts'))?.importedEmpty).toBe(false)
+    await db.exercises.clear()
+    await db.sessions.clear()
+
+    expect((await initializeData()).kind).toBe('restored')
+    expect((await db.exercises.get(id))?.name).toBe('再開後の種目')
+    expect(await db.sessions.count()).toBe(1)
+  })
+
   it('空 DB・痕跡なし → 真の初回起動としてシードする', async () => {
     const res = await initializeData()
     expect(res.kind).toBe('seeded')
