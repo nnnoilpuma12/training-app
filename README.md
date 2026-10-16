@@ -74,6 +74,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - [`DESIGN.md`](./DESIGN.md): デザインシステム（色・タイポ・寸法・コンポーネント規約）
 - [`docs/NATIVE.md`](./docs/NATIVE.md): Capacitor ネイティブ配信の手順
 - [`docs/MONETIZATION.md`](./docs/MONETIZATION.md): 収益化戦略
+- [`docs/PWA_READINESS.md`](./docs/PWA_READINESS.md): ストア配信に先行するデータ保全・試用・紹介素材
 
 ## 開発フロー
 

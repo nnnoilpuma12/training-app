@@ -10,6 +10,8 @@ interface BottomSheetProps {
   /** ダイアログの aria-label。 */
   label: string
   onClose: () => void
+  /** 保存中など、背景タップやEscapeによる閉じ操作を保留する。 */
+  dismissible?: boolean
   /** 重なり順（既定 50。削除確認など最前面に出すものは 60）。 */
   zIndex?: number
   /** パネル下パディングの基準 px（safe-area を内部で加算。既定 28）。 */
@@ -41,6 +43,7 @@ export function BottomSheet({
   tk,
   label,
   onClose,
+  dismissible = true,
   zIndex = 50,
   padBottom = 28,
   panelStyle,
@@ -49,7 +52,9 @@ export function BottomSheet({
   const [closing, setClosing] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const requestClose = () => setClosing(true)
+  const requestClose = () => {
+    if (dismissible) setClosing(true)
+  }
   useDismissOnEscape(true, requestClose)
   useFocusTrap(true, panelRef)
 

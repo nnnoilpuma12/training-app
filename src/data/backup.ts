@@ -1,6 +1,12 @@
 import { db } from './db'
 import { normalizeHomeShortcutsPreference } from '@/domain/homeShortcuts'
 import type { ExerciseRow, HomeShortcutsPreference, SessionRow } from './types'
+import {
+  hasValidBackupReferences,
+  isBackupExercise,
+  isBackupSession,
+  isTimestamp,
+} from './backupValidation'
 
 /**
  * バックアップ**ファイル形式**の版。DB の SCHEMA_VERSION とは別に持つ。
@@ -26,11 +32,19 @@ export interface BackupFile {
 
 /** 全データ（論理削除分も含む＝可逆）をエクスポート用オブジェクトにする。 */
 export async function exportData(): Promise<BackupFile> {
-  const [exercises, sessions, preference] = await Promise.all([
-    db.exercises.toArray(),
-    db.sessions.toArray(),
-    db.preferences.get('home-shortcuts'),
-  ])
+  // 記録と種目を同じ時点で読む。別タブの書込が途中に入った不整合なファイルを防ぐ。
+  const [exercises, sessions, preference] = await db.transaction(
+    'r',
+    db.exercises,
+    db.sessions,
+    db.preferences,
+    () =>
+      Promise.all([
+        db.exercises.toArray(),
+        db.sessions.toArray(),
+        db.preferences.get('home-shortcuts'),
+      ]),
+  )
   return {
     app: 'training-app',
     schemaVersion: BACKUP_FORMAT_VERSION,
@@ -82,7 +96,7 @@ export class BackupVerifyError extends Error {
 /**
  * 書き出す内容を、自分のパーサで読み戻せるか検証する（ARC-19）。
  * バックアップは「取れているつもり」が最も危険なので、ファイルにする前に
- * 往復させ、件数まで一致することを確かめる。壊れていれば投げて中断する
+ * 往復させ、記録の値まで一致することを確かめる。壊れていれば投げて中断する
  * （壊れたファイルを「保存しました」と言わない）。
  */
 export function verifyRoundTrip(json: string, data: BackupFile): void {
@@ -93,8 +107,8 @@ export function verifyRoundTrip(json: string, data: BackupFile): void {
     throw new BackupVerifyError()
   }
   if (
-    parsed.exercises.length !== data.exercises.length ||
-    parsed.sessions.length !== data.sessions.length ||
+    JSON.stringify(parsed.exercises) !== JSON.stringify(data.exercises) ||
+    JSON.stringify(parsed.sessions) !== JSON.stringify(data.sessions) ||
     JSON.stringify(parsed.homeShortcuts) !==
       JSON.stringify(normalizeHomeShortcutsPreference(data.homeShortcuts))
   ) {
@@ -125,7 +139,7 @@ export async function saveBackup(data: BackupFile): Promise<SaveResult> {
   }
 
   const file = new File([json], fileName, { type: 'application/json' })
-  if (navigator.canShare?.({ files: [file] })) {
+  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'トレーニング記録のバックアップ' })
       return { method: 'share', fileName }
@@ -139,28 +153,12 @@ export async function saveBackup(data: BackupFile): Promise<SaveResult> {
   const a = document.createElement('a')
   a.href = url
   a.download = fileName
+  document.body.append(a)
   a.click()
-  URL.revokeObjectURL(url)
+  a.remove()
+  // ブラウザーがファイルを取り出す前にURLを無効化しない。
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
   return { method: 'download', fileName }
-}
-
-/** 行の最低限の形チェック（取込は全置換なので、壊れた行で現データを潰さない）。 */
-function isExerciseRow(r: unknown): r is ExerciseRow {
-  const row = r as ExerciseRow
-  return (
-    !!row && typeof row === 'object' && typeof row.id === 'string' && typeof row.name === 'string'
-  )
-}
-function isSessionRow(r: unknown): r is SessionRow {
-  const row = r as SessionRow
-  return (
-    !!row &&
-    typeof row === 'object' &&
-    typeof row.id === 'string' &&
-    typeof row.exerciseId === 'string' &&
-    typeof row.date === 'string' &&
-    Array.isArray(row.sets)
-  )
 }
 
 /**
@@ -185,11 +183,19 @@ export function parseBackup(text: string): BackupFile {
   ) {
     throw new Error('対応していないバックアップ形式です')
   }
-  const version = typeof b.schemaVersion === 'number' ? b.schemaVersion : 1
+  const version = b.schemaVersion === undefined ? 1 : b.schemaVersion
+  if (!Number.isSafeInteger(version) || version < 1) {
+    throw new Error('対応していないバックアップ形式です')
+  }
   if (version > BACKUP_FORMAT_VERSION) {
     throw new Error('新しいバージョンのバックアップです。アプリを更新してから読み込んでください')
   }
-  if (!b.exercises.every(isExerciseRow) || !b.sessions.every(isSessionRow)) {
+  if (
+    !isTimestamp(b.exportedAt) ||
+    !b.exercises.every((row) => isBackupExercise(row, version)) ||
+    !b.sessions.every(isBackupSession) ||
+    !hasValidBackupReferences(b.exercises, b.sessions)
+  ) {
     throw new Error('バックアップのデータが壊れています')
   }
   return {
@@ -202,16 +208,19 @@ export function parseBackup(text: string): BackupFile {
 
 /** 全データを置換（インポート）。 */
 export async function importData(data: BackupFile): Promise<void> {
+  // UI以外の呼び出しからも、未検証の入力で現在のデータを消さない。
+  const verified = parseBackup(JSON.stringify(data))
   await db.transaction('rw', db.exercises, db.sessions, db.preferences, async () => {
     await db.exercises.clear()
     await db.sessions.clear()
     await db.preferences.clear()
-    await db.exercises.bulkAdd(data.exercises)
-    await db.sessions.bulkAdd(data.sessions)
+    await db.exercises.bulkAdd(verified.exercises)
+    await db.sessions.bulkAdd(verified.sessions)
     await db.preferences.put({
       id: 'home-shortcuts',
-      value: normalizeHomeShortcutsPreference(data.homeShortcuts),
+      value: normalizeHomeShortcutsPreference(verified.homeShortcuts),
       updatedAt: new Date().toISOString(),
+      importedEmpty: verified.exercises.length === 0 && verified.sessions.length === 0,
     })
   })
 }
@@ -229,7 +238,7 @@ const UNDO_ID = 'import'
 /** 控えは全データの複製なので、いつまでも持たない。 */
 const UNDO_KEEP_DAYS = 14
 
-/** インポート直前の全データを控える。失敗してもインポート自体は止めない想定。 */
+/** インポート直前の全データを控える。UIからの置換は importWithUndo で一括実行する。 */
 export async function saveUndoSnapshot(data: BackupFile): Promise<void> {
   await db.undo.put({ id: UNDO_ID, savedAt: new Date().toISOString(), data })
 }
@@ -244,10 +253,33 @@ export async function readUndoSnapshot(): Promise<BackupFile | null> {
     await clearUndoSnapshot()
     return null
   }
-  return row.data
+  return parseBackup(JSON.stringify(row.data))
 }
 
 /** 控えを捨てる（取り消し実行後・不要になったとき）。 */
 export async function clearUndoSnapshot(): Promise<void> {
   await db.undo.delete(UNDO_ID)
+}
+
+/** 控えの保存と全置換は一つのトランザクション。どちらかが失敗すれば両方を戻す。 */
+export async function importWithUndo(data: BackupFile): Promise<void> {
+  const verified = parseBackup(JSON.stringify(data))
+  await db.transaction('rw', db.exercises, db.sessions, db.preferences, db.undo, async () => {
+    const before = await exportData()
+    // 壊れた現データから復元不能な控えを作らない。
+    verifyRoundTrip(JSON.stringify(before), before)
+    await saveUndoSnapshot(before)
+    await importData(verified)
+  })
+}
+
+/** 復元完了と控えの削除も一括処理し、途中失敗時に再試行できるようにする。 */
+export async function undoLastImport(): Promise<boolean> {
+  return db.transaction('rw', db.exercises, db.sessions, db.preferences, db.undo, async () => {
+    const before = await readUndoSnapshot()
+    if (!before) return false
+    await importData(before)
+    await clearUndoSnapshot()
+    return true
+  })
 }
