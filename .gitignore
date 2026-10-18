@@ -6,6 +6,8 @@ dist/
 build/
 dev-dist/
 coverage/
+playwright-report/
+test-results/
 
 # Porting reference (extracted from prototype HTML; not product source)
 _prototype-src/

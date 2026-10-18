@@ -45,6 +45,7 @@ npm run lint          # ESLint（論理バグ・React 規約）
 npm run format:check  # Prettier 整形チェック（npm run format で自動整形）
 npm test              # vitest 全テスト
 npm run build         # tsc --noEmit && vite build（ビルド成立まで確認）
+npm run test:e2e      # 本番PWAのバックアップ・オフライン記録
 ```
 
 これらは PR でも CI（GitHub Actions）が自動実行する。CI が赤い PR はマージしない。

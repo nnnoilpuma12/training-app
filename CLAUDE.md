@@ -19,6 +19,7 @@ npm run format       # Prettier で src を整形（format:check は検査のみ
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
 npm run test:coverage # カバレッジ付き（CI はこれを実行。閾値割れで失敗する）
+npm run test:e2e     # 本番PWAでバックアップ・オフライン記録を確認（Playwright）
 npm run preview      # ビルド成果物のローカル確認
 
 # ネイティブ（Capacitor）配信。CAP_BUILD=1 で Service Worker を外してビルドする
@@ -38,7 +39,7 @@ npx vitest run -t "est1RM"                                   # テスト名で�
 
 カバレッジは `src/**` 全体を分母にする設定（未テストファイルが分母から消えて実態より高く見えるのを防ぐ）。`vite.config.ts` の `thresholds` は後退防止ライン **引き上げはするが下げない**。
 
-CI（`.github/workflows/ci.yml`、job 名 `build-and-test`）は typecheck → lint → format:check → test:coverage → build を回す。PR を出す前にローカルで同じものを green にする（`CONTRIBUTING.md`）。
+CI（`.github/workflows/ci.yml`、job 名 `build-and-test`）は typecheck → lint → format:check → test:coverage → build → test:e2e を回す。E2E は本番ビルドに対してバックアップ往復とオフライン記録を検証する。PR を出す前にローカルで同じものを green にする（`CONTRIBUTING.md`）。
 
 パスエイリアス `@/*` → `src/*`（tsconfig と vite.config 双方に定義）。
 

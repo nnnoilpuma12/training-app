@@ -27,6 +27,7 @@
 
 ```bash
 npm install
+npx playwright install chromium # E2Eを実行する端末で初回のみ
 npm run dev          # Vite dev サーバ
 ```
 
@@ -38,6 +39,7 @@ npm run build        # tsc --noEmit で型チェック → vite build（Web/PWA 
 npm run typecheck    # 型チェックのみ
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
+npm run test:e2e     # 本番PWAでバックアップ・オフライン記録を確認
 npm run preview      # ビルド成果物のローカル確認
 
 # ネイティブ（Capacitor）配信。CAP_BUILD=1 で Service Worker を外してビルドする

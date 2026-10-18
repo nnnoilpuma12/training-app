@@ -37,7 +37,7 @@
 
 ## 検証とマージ前確認
 
-固定シナリオの結果と画像は [pwa-readiness/README.md](pwa-readiness/README.md)。自動検証は実端末でのOS共有シート・片手操作の承認を代替しない。
+固定シナリオの結果と画像は [pwa-readiness/README.md](pwa-readiness/README.md)。バックアップ往復とオフライン記録は `npm run test:e2e` で本番ビルドに対して再現でき、PRのCIでも実行する。自動検証は実端末でのOS共有シート・片手操作の承認を代替しない。
 
 人間のPreview確認では、本番の記録を使わず、別ブラウザーのサンプルデータで次を実施する。
 
