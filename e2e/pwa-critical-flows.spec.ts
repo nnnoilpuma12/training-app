@@ -101,7 +101,7 @@ test('一度読み込んだPWAはオフラインで記録し、再起動後も�
   await page.reload()
   await expect(page.getByText('今日の記録', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'ほかの種目を選ぶ' }).click()
-  await page.getByRole('button', { name: 'ベンチプレス 未記録', exact: true }).click()
+  await page.getByRole('button', { name: /^(?:胸 )?ベンチプレス 未記録$/ }).click()
   await page.getByRole('button', { name: '3セットを保存' }).click()
   await expect(page.getByText(/自己ベスト更新|保存しました/)).toBeVisible()
   await page.getByRole('button', { name: '今日に戻る' }).click()
