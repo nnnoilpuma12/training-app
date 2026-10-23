@@ -2,6 +2,12 @@
   "name": "training-app",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=24.22.1 <25"
+  },
+  "volta": {
+    "node": "24.22.1"
+  },
   "type": "module",
   "description": "TSUMU — トレーニング記録。今日のひとつを、積み重ねる。",
   "scripts": {
@@ -22,10 +28,10 @@
     "cap:android": "npm run cap:sync && cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.4.0",
+    "@capacitor/android": "^8.4.3",
     "@capacitor/app": "^8.1.0",
     "@capacitor/core": "^8.4.0",
-    "@capacitor/ios": "^8.4.0",
+    "@capacitor/ios": "^8.4.3",
     "@capacitor/local-notifications": "^8.2.0",
     "dexie": "^4.4.3",
     "react": "^18.3.1",
@@ -38,7 +44,7 @@
     "@playwright/test": "^1.62.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
-    "@types/node": "^20.19.42",
+    "@types/node": "^24",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
