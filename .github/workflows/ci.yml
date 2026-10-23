@@ -36,3 +36,17 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install E2E browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Critical PWA flows
+        run: npm run test:e2e
+
+      - name: Upload E2E failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          retention-days: 7

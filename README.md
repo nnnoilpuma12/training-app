@@ -27,6 +27,7 @@
 
 ```bash
 npm install
+npx playwright install chromium # E2Eを実行する端末で初回のみ
 npm run dev          # Vite dev サーバ
 ```
 
@@ -38,6 +39,7 @@ npm run build        # tsc --noEmit で型チェック → vite build（Web/PWA 
 npm run typecheck    # 型チェックのみ
 npm test             # vitest run（全テスト1回）
 npm run test:watch   # vitest watch
+npm run test:e2e     # 本番PWAでバックアップ・オフライン記録を確認
 npm run preview      # ビルド成果物のローカル確認
 
 # ネイティブ（Capacitor）配信。CAP_BUILD=1 で Service Worker を外してビルドする
@@ -76,6 +78,7 @@ UI (features/*) → appStore action → repository.ts (Dexie 書込) → reload(
 - [`docs/MONETIZATION.md`](./docs/MONETIZATION.md): 収益化戦略
 - [`docs/STORE_RELEASE_PLAN.md`](./docs/STORE_RELEASE_PLAN.md): ストア配信・副収入に向けた作業順序、費用試算、公開条件、運用計画
 - [`docs/MARKETING_PLAN.md`](./docs/MARKETING_PLAN.md): 対象ユーザー、集客施策、90日間の運用、投稿案、ストア素材と効果測定
+- [`docs/PWA_READINESS.md`](./docs/PWA_READINESS.md): ストア配信に先行するデータ保全・試用・紹介素材
 
 ## 開発フロー
 

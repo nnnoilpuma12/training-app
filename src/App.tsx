@@ -9,6 +9,7 @@ import { TopBanner } from '@/components/TopBanner'
 import { HomeShortcutsSheet } from '@/components/HomeShortcutsSheet'
 import { OverlayRoutes } from '@/features/OverlayRoutes'
 import { TabRoutes } from '@/features/TabRoutes'
+import { canApplyUpdate } from '@/lib/pwaUpdate'
 
 /**
  * アプリのシェル。画面の中身は view / tab に応じて OverlayRoutes・TabRoutes に委ね、
@@ -72,6 +73,9 @@ export default function App() {
   const viewKey = view
     ? view.screen + (view.ex ? view.ex.id : '') + (view.editSession ? view.editSession.id : '')
     : tab
+  const showUpdate =
+    updateReady &&
+    canApplyUpdate({ ready, view, addOpen, confirmDel, copyFrom, homeShortcutsOpen, error, notice })
 
   return (
     <div
@@ -176,7 +180,7 @@ export default function App() {
               onClose={clearNotice}
             />
           )}
-          {updateReady && !error && !notice && (
+          {showUpdate && (
             <TopBanner
               tk={tk}
               tone="neutral"

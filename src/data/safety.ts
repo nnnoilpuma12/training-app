@@ -88,9 +88,10 @@ export function hasDataMarker(): boolean {
  * 空データでは何もしない: 消失直後に空スナップショットで
  * 復元材料を潰してしまわないための重要なガード。
  */
-export function updateSafetyNet(data: BackupFile): void {
+export function updateSafetyNet(data: BackupFile, allowEmpty = false): void {
   const snapshot = liveOnly(data)
-  if (snapshot.exercises.length === 0 && snapshot.sessions.length === 0) return
+  // 明示的なインポート/取り消しだけは空状態も反映し、以前の記録の再出現を防ぐ。
+  if (!allowEmpty && snapshot.exercises.length === 0 && snapshot.sessions.length === 0) return
   const ls = storage()
   if (!ls) return
   try {
