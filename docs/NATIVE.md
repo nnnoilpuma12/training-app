@@ -3,6 +3,10 @@
 ストア（App Store / Google Play）配信に向けた **Phase 1：ネイティブシェル化** の手順。
 既存の Vite/React コードはそのまま、Capacitor で WebView に同梱する（書き直し不要）。
 
+**現状（2026-10-13）**: 導入済みなのは依存・設定・ビルドスクリプト。この作業ツリーには
+`ios/`・`android/` がなく、プラットフォーム生成・署名・実機検証は未完了。
+公開までの作業全体は [STORE_RELEASE_PLAN.md](./STORE_RELEASE_PLAN.md) を参照。
+
 ## 前提
 - iOS ビルドには **macOS + Xcode** が必要。
 - Android ビルドには **Android Studio + Android SDK** が必要。
@@ -38,4 +42,4 @@ npm run cap:android   # ビルド → 同期 → Android Studio を開く
 
 ## 次フェーズ
 - **Phase 2**：課金基盤（RevenueCat）＋ `src/store/entitlement.ts`（`settings.ts` を踏襲）＋ ペイウォール画面。
-- リマインダー：`@capacitor/local-notifications`（導入済み）でサーバ不要のワークアウト通知。
+- リマインダー：`@capacitor/local-notifications`（依存のみ導入済み）でサーバ不要のワークアウト通知。許可・予約・画面は未実装。
